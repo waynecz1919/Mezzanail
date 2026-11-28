@@ -160,7 +160,8 @@ async function findDrawByRequest(campaignId: string, requestId: string) {
        FROM jackpot_draws d
        JOIN jackpot_prizes pr ON pr.id = d.prize_id
        JOIN jackpot_participants pa ON pa.id = d.participant_id
-      WHERE d.campaign_id = $1 AND d.request_id = $2::uuid
+      WHERE d.campaign_id::text = $1::text
+        AND d.request_id::text = $2::text
       LIMIT 1`,
     [campaignId, requestId],
   ) as QueryRow[];
@@ -230,7 +231,7 @@ export async function createSecureDraw(
      campaign AS (
        SELECT c.*
          FROM jackpot_campaigns c, draw_lock
-        WHERE c.id = $1
+        WHERE c.id::text = $1::text
           AND c.participant_list_locked = TRUE
      ),
      prize AS (
@@ -305,7 +306,7 @@ export async function createSecureDraw(
          campaign_id, prize_id, participant_id, request_id, result_token,
          draw_sequence, status, drawn_by
        )
-       SELECT c.id, pr.id, selected.id, $3::uuid, $5,
+       SELECT c.id, pr.id, selected.id, $3, $5,
               next_sequence.value, 'pending', $6
          FROM campaign c
          JOIN prize pr ON TRUE
@@ -402,7 +403,7 @@ export async function updateDrawStatus(
        SELECT d.*
          FROM jackpot_draws d, draw_lock
         WHERE d.id = $1
-          AND d.campaign_id = $2
+          AND d.campaign_id::text = $2::text
           AND d.status IN ('pending', 'unreachable')
      ),
      prize_updated AS (
@@ -478,7 +479,7 @@ export async function redrawWinner(
        SELECT d.*
          FROM jackpot_draws d, draw_lock
         WHERE d.id = $1
-          AND d.campaign_id = $2
+          AND d.campaign_id::text = $2::text
           AND d.status IN ('pending', 'unreachable')
      ),
      voided AS (
@@ -497,7 +498,7 @@ export async function redrawWinner(
          FROM jackpot_participants pa
          JOIN jackpot_campaigns c ON c.id = pa.campaign_id
          JOIN jackpot_prizes pr ON pr.id = (SELECT prize_id FROM voided)
-        WHERE pa.campaign_id = $2
+        WHERE pa.campaign_id::text = $2::text
           AND pa.eligible = TRUE
           AND pa.ticket_count > 0
           AND NOT EXISTS (
@@ -532,7 +533,7 @@ export async function redrawWinner(
          campaign_id, prize_id, participant_id, request_id, result_token,
          draw_sequence, status, drawn_by
        )
-       SELECT $2, voided.prize_id, selected.id, $3::uuid, $6,
+       SELECT voided.campaign_id, voided.prize_id, selected.id, $3, $6,
               next_sequence.value, 'pending', $7
          FROM voided, selected, next_sequence
        ON CONFLICT (campaign_id, request_id) DO NOTHING

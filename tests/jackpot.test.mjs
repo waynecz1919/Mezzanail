@@ -76,6 +76,19 @@ test("draw requests are idempotent and concurrent draws are database-guarded", (
   assert.match(service, /status IN \('pending', 'unreachable'\)/);
 });
 
+test("advisory-lock comparisons support UUID and text campaign identifiers", () => {
+  const advisoryLocks = [...service.matchAll(/hashtextextended\((\$[12])::text, 0\)/g)];
+  assert.equal(advisoryLocks.length, 3);
+  assert.match(service, /hashtextextended\(\$1::text, 0\)[\s\S]*?WHERE c\.id::text = \$1::text/);
+  assert.match(service, /hashtextextended\(\$2::text, 0\)[\s\S]*?WHERE d\.id = \$1\s+AND d\.campaign_id::text = \$2::text/);
+  assert.match(service, /pa\.campaign_id::text = \$2::text/);
+  assert.match(service, /d\.request_id::text = \$2::text/);
+  assert.doesNotMatch(service, /request_id = \$\d+::uuid/);
+  assert.doesNotMatch(service, /selected\.id, \$3::uuid/);
+  assert.match(service, /SELECT voided\.campaign_id, voided\.prize_id, selected\.id/);
+  assert.doesNotMatch(service, /hashtextextended\(\$[12]::uuid::text/);
+});
+
 test("the frontend receives the server result before starting animation", () => {
   assert.match(consolePage, /const result = await api<DrawResponse>\("\/api\/anniversary-jackpot\/draw"/);
   assert.match(consolePage, /showWinnerAfterAnimation\(result\.winner\)/);
