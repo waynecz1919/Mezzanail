@@ -16,6 +16,7 @@ const prizeRoute = read("app/api/anniversary-jackpot/prizes/route.ts");
 const settingsRoute = read("app/api/anniversary-jackpot/settings/route.ts");
 const auth = read("lib/redeem/auth.ts");
 const config = read("next.config.ts");
+const jackpotHttp = read("lib/jackpot/http.ts");
 const css = read("app/anniversary-jackpot/jackpot.css");
 
 test("jackpot route is private and reuses role-based staff authentication", () => {
@@ -121,8 +122,40 @@ test("the Jackpot is single-unit, final, and blocked by unfinished ordinary priz
   assert.match(service, /pr\.draw_order = \(/);
   assert.match(service, /ordinary\.is_jackpot = FALSE/);
   assert.match(service, /ordinary\.remaining_quantity > 0/);
+  assert.match(service, /last_prize.status = 'active'/);
+  assert.match(service, /ordinary.status = 'active'/);
 });
 
+
+test("inactive ordinary prizes with remaining quantity do not block the final jackpot", () => {
+  const ordinaryBlock = service.match(/NOT EXISTS \(\s*SELECT 1 FROM jackpot_prizes ordinary[\s\S]*?\n\s*\)/)?.[0];
+  assert.ok(ordinaryBlock);
+  assert.match(ordinaryBlock, /ordinary\.status = 'active'/);
+  assert.match(ordinaryBlock, /ordinary\.remaining_quantity > 0/);
+});
+
+test("an active ordinary prize with remaining quantity still blocks the final jackpot", () => {
+  const ordinaryBlock = service.match(/NOT EXISTS \(\s*SELECT 1 FROM jackpot_prizes ordinary[\s\S]*?\n\s*\)/)?.[0];
+  assert.ok(ordinaryBlock);
+  assert.match(ordinaryBlock, /ordinary\.status = 'active'/);
+  assert.match(ordinaryBlock, /ordinary\.is_jackpot = FALSE/);
+  assert.match(ordinaryBlock, /ordinary\.remaining_quantity > 0/);
+});
+
+test("an inactive higher-order prize does not become the final jackpot order", () => {
+  const finalOrder = service.match(/pr\.draw_order = \(\s*SELECT MAX\(last_prize\.draw_order\)[\s\S]*?\n\s*\)/)?.[0];
+  assert.ok(finalOrder);
+  assert.match(finalOrder, /last_prize\.status = 'active'/);
+});
+
+test("a real pending draw keeps the pending-draw conflict", () => {
+  assert.match(service, /open_draw\.status IN \('pending', 'unreachable'\)/);
+  assert.match(service, /pendingDraws[\s\S]*?status IN \('pending', 'unreachable'\)/);
+  assert.match(service, /if \(!pendingDraws\[0\]\) throw new Error\("PRIZE_NOT_AVAILABLE"\)/);
+  assert.match(service, /throw new Error\("DRAW_CONFLICT"\)/);
+  assert.match(jackpotHttp, /DRAW_CONFLICT: \{ message: "Another draw is already pending\. Refresh before continuing\."/);
+  assert.match(jackpotHttp, /PRIZE_NOT_AVAILABLE: \{ message: "This prize is not available for drawing\."/);
+});
 test("redraw preserves the old result and requires a reason", () => {
   assert.match(redrawRoute, /redrawReasons/);
   assert.match(redrawRoute, /reason\.startsWith\("Other:"\)/);

@@ -256,11 +256,13 @@ export async function createSecureDraw(
                 SELECT MAX(last_prize.draw_order)
                   FROM jackpot_prizes last_prize
                  WHERE last_prize.campaign_id = pr.campaign_id
+                   AND last_prize.status = 'active'
               )
               AND NOT EXISTS (
                 SELECT 1 FROM jackpot_prizes ordinary
                  WHERE ordinary.campaign_id = pr.campaign_id
                    AND ordinary.is_jackpot = FALSE
+                   AND ordinary.status = 'active'
                    AND ordinary.remaining_quantity > 0
               )
             )
@@ -358,7 +360,16 @@ export async function createSecureDraw(
   const winner = rows[0]
     ? winnerFromRow(rows[0])
     : await findDrawByRequest(campaign.id, requestId);
-  if (!winner) throw new Error("DRAW_CONFLICT");
+  if (!winner) {
+    if (pool.is_jackpot) {
+      const pendingDraws = await sql.query(
+        "SELECT 1 FROM jackpot_draws WHERE campaign_id::text = $1::text AND status IN ('pending', 'unreachable') LIMIT 1",
+        [campaign.id],
+      ) as QueryRow[];
+      if (!pendingDraws[0]) throw new Error("PRIZE_NOT_AVAILABLE");
+    }
+    throw new Error("DRAW_CONFLICT");
+  }
   return { winner, idempotent: !rows[0] };
 }
 
