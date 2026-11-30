@@ -604,6 +604,12 @@
   min-width: 0;
 }
 
+.shortcutActions {
+  display: grid;
+  justify-items: stretch;
+  gap: 12px;
+}
+
 .shortcutEyebrow {
   display: inline-flex;
   border-radius: 999px;
@@ -693,6 +699,12 @@
 
   .shortcutButton {
     width: fit-content;
+  }
+
+  .shortcutActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
   }
 
   .shortcutTicket {

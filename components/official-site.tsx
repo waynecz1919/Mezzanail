@@ -14,6 +14,7 @@ import { FindUsDirections } from "@/components/find-us-directions";
 import { GoogleReviewsPreview } from "@/components/home/GoogleReviewsPreview";
 import type { HomepageStartingPrices } from "@/lib/homepage-service-prices";
 import { HomeHero } from "@/components/home/HomeHero";
+import { MemberPrivilegesShortcut } from "@/components/home/MemberPrivilegesShortcut";
 import { MembershipBanner } from "@/components/home/MembershipBanner";
 import { SelectedNailWork } from "@/components/home/SelectedNailWork";
 import { SignatureServices } from "@/components/home/SignatureServices";
@@ -193,6 +194,7 @@ export function OfficialHome({ startingPrices }: { startingPrices: HomepageStart
     <WhyMezzanail locale={locale}/>
     <GoogleReviewsPreview locale={locale}/>
     <MembershipBanner locale={locale}/>
+    <MemberPrivilegesShortcut />
     <StudioLocationBooking locale={locale}/>
   </div></OfficialFrame>;
 }

@@ -99,3 +99,22 @@ test("the header inserts Member Privileges after Offers without changing Book no
     assert.ok(messages.includes(label));
   }
 });
+
+test("the homepage shortcut appears once after MembershipBanner and before the studio section", () => {
+  const shell = read("components/official-site.tsx");
+  const shortcut = read("components/home/MemberPrivilegesShortcut.tsx");
+  const membershipIndex = shell.indexOf("<MembershipBanner");
+  const shortcutIndex = shell.indexOf("<MemberPrivilegesShortcut");
+  const studioIndex = shell.indexOf("<StudioLocationBooking");
+  assert.ok(membershipIndex >= 0 && membershipIndex < shortcutIndex && shortcutIndex < studioIndex);
+  assert.equal((shell.match(/<MemberPrivilegesShortcut\s*\/>/g) ?? []).length, 1);
+  for (const copy of [
+    "New · For Mezzanail members",
+    "Member Privileges",
+    "会员专享",
+    "Including our Lucky Draw: see the next draw and the winners of every past round.",
+    "See Member Privileges",
+  ]) assert.ok(shortcut.includes(copy));
+  assert.match(shortcut, /getLuckyDrawStatusLabel\(\)/);
+  assert.match(shortcut, /TicketIllustration/);
+});
