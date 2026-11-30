@@ -118,3 +118,12 @@ test("the homepage shortcut appears once after MembershipBanner and before the s
   assert.match(shortcut, /getLuckyDrawStatusLabel\(\)/);
   assert.match(shortcut, /TicketIllustration/);
 });
+
+test("the footer Explore list adds Member Privileges immediately after Offers", () => {
+  const shell = read("components/official-site.tsx");
+  const footer = shell.slice(shell.indexOf("function SiteFooter()"), shell.indexOf("function MobileNav()"));
+  const offersIndex = footer.indexOf('<Link href="/promotion">{t.nav.promo}</Link>');
+  const privilegesIndex = footer.indexOf('<Link href="/member-privileges">{t.nav.memberPrivileges}</Link>');
+  const membershipIndex = footer.indexOf("<NavigationLink href={MEMBER_CENTER_URL}>");
+  assert.ok(offersIndex >= 0 && offersIndex < privilegesIndex && privilegesIndex < membershipIndex);
+});
