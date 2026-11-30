@@ -58,7 +58,9 @@ test("the routes are static, canonical, listed in the sitemap and contain no API
   const roundRoute = read("app/member-privileges/lucky-draw/[slug]/page.tsx");
   const sitemap = read("app/sitemap.ts");
   const metadataHelper = read("lib/metadata.ts");
-  const allPages = `${landingRoute}\n${hubRoute}\n${roundRoute}\n${sitemap}\n${metadataHelper}`;
+  const pageComponents = read("components/member-privileges/MemberPrivilegesPages.tsx");
+  const ticket = read("components/member-privileges/TicketIllustration.tsx");
+  const allPages = `${landingRoute}\n${hubRoute}\n${roundRoute}\n${sitemap}\n${metadataHelper}\n${pageComponents}\n${ticket}`;
 
   for (const path of [
     "/member-privileges",
@@ -68,7 +70,7 @@ test("the routes are static, canonical, listed in the sitemap and contain no API
   assert.match(roundRoute, /generateStaticParams/);
   assert.match(roundRoute, /dynamicParams = false/);
   assert.match(allPages, /alternates: \{ canonical/);
-  assert.doesNotMatch(allPages, /fetch\s*\(|\/api\//);
+  assert.doesNotMatch(allPages, /fetch\s*\(|\/api\/|DATABASE_URL|@\/lib\/db/);
 });
 
 test("Preview copy has owner markers and production omits empty optional sections", () => {
