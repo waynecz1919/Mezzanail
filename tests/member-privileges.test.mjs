@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 
 const read = (path) => readFileSync(path, "utf8");
 const roundIndex = read("content/lucky-draw/rounds/index.ts");
+const roundJsonFiles = readdirSync("content/lucky-draw/rounds").filter((file) => file.endsWith(".json"));
 const roundFiles = [...roundIndex.matchAll(/from "\.\/([^\"]+\.json)"/g)].map((match) => match[1]);
 const rounds = roundFiles.map((file) => JSON.parse(read(`content/lucky-draw/rounds/${file}`)));
 
@@ -31,6 +32,12 @@ test("all indexed round data is masked and winner counts match prize groups", ()
     for (const group of round.groups.filter(({ title }) => title.startsWith("Bonus Credits"))) {
       assert.equal("titleZh" in group, false);
     }
+  }
+});
+
+test("all round JSON contains no TODO markers", () => {
+  for (const file of roundJsonFiles) {
+    assert.doesNotMatch(read(`content/lucky-draw/rounds/${file}`), /TODO/);
   }
 });
 
@@ -80,10 +87,40 @@ test("Preview copy has owner markers and production omits empty optional section
   assert.match(pages, /Membership details to be supplied by Mezzanail/);
   assert.match(pages, /Entry rule to be confirmed by Mezzanail/);
   assert.match(pages, /process\.env\.VERCEL_ENV !== "production"/);
-  assert.match(pages, /if \(!membershipText \|\| !entryText\) return null/);
+  assert.match(pages, /if \(!copy\.membershipText \|\| !copy\.entryText\) return null/);
+  assert.match(pages, /hasHowItWorks = Boolean\(howItWorksCopy\.membershipText && howItWorksCopy\.entryText\)/);
+  assert.match(pages, /\{hasHowItWorks && <a className=\{styles\.outlineButton\} href="#how-it-works">How it works<\/a>\}/);
+  assert.match(pages, /<HowItWorks copy=\{howItWorksCopy\} \/>/);
+  assert.match(pages, /\{becomeMemberText && \(/);
+  assert.match(pages, /href=\{MEMBER_CENTER_URL\}/);
   assert.match(config, /becomeMemberText: ""/);
   assert.match(config, /membershipDetails: ""/);
   assert.match(config, /entryRule: ""/);
+});
+
+test("round intro copy is optional data instead of anniversary-specific page text", () => {
+  const pages = read("components/member-privileges/MemberPrivilegesPages.tsx");
+  const roundIndexSource = read("content/lucky-draw/rounds/index.ts");
+  const firstRound = rounds[0];
+  assert.equal(firstRound.intro, "Thank you to everyone who joined our 7th Anniversary celebration.");
+  assert.equal(firstRound.introZh, undefined);
+  assert.match(pages, /round\.intro && <p className=\{styles\.lede\}>\{round\.intro\}<\/p>/);
+  assert.match(pages, /round\.introZh &&/);
+  assert.doesNotMatch(pages, /Thank you to everyone who joined our 7th Anniversary celebration\./);
+  assert.match(roundIndexSource, /intro\?: string/);
+  assert.match(roundIndexSource, /introZh\?: string/);
+});
+
+test("Lucky Draw landing card spans one full desktop column and stacks on phones", () => {
+  const pages = read("components/member-privileges/MemberPrivilegesPages.tsx");
+  const styles = read("components/member-privileges/member-privileges.module.css");
+  const desktopStyles = styles.split("@media (min-width: 700px)")[1]?.split("@media (min-width: 900px)")[0] ?? "";
+  const mobileStyles = styles.split("@media (max-width: 640px)")[1] ?? "";
+  assert.match(pages, /className=\{styles\.privilegeCardContent\}/);
+  assert.match(pages, /<MemberStatusChip \/>/);
+  assert.match(desktopStyles, /\.privilegeGrid\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\);/);
+  assert.match(desktopStyles, /\.privilegeCard\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) auto;/s);
+  assert.match(mobileStyles, /\.privilegeCard \.goldButton\s*\{\s*width: 100%;/);
 });
 
 test("the header inserts Member Privileges after Offers without changing Book now", () => {

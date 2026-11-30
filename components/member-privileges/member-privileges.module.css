@@ -81,6 +81,14 @@
   box-shadow: 0 18px 46px rgba(42, 38, 36, .12);
 }
 
+.privilegeCardContent {
+  min-width: 0;
+}
+
+.privilegeCardContent .statusChip {
+  margin-top: 14px;
+}
+
 .cardTopline,
 .roundCardHeader {
   display: flex;
@@ -679,10 +687,25 @@
 }
 
 @media (min-width: 700px) {
-  .privilegeGrid,
   .roundGrid,
   .stepGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .privilegeGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .privilegeCard {
+    display: grid;
+    min-height: 250px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .privilegeCard .goldButton {
+    margin-top: 0;
   }
 
   .summaryGrid {
@@ -738,8 +761,15 @@
   }
 
   .privilegeCard {
+    display: flex;
     min-height: 0;
     border-radius: 19px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .privilegeCard .goldButton {
+    width: 100%;
   }
 
   .cardTopline {

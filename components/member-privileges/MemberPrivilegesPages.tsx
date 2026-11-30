@@ -9,7 +9,7 @@ import {
   memberPrivileges,
 } from "@/config/member-privileges";
 import { MEMBER_CENTER_URL } from "@/config/member-center";
-import { luckyDrawRounds } from "@/content/lucky-draw/rounds";
+import { luckyDrawRounds, type LuckyDrawRound } from "@/content/lucky-draw/rounds";
 import { siteConfig } from "@/lib/site";
 
 const isPreviewBuild = process.env.VERCEL_ENV !== "production";
@@ -59,13 +59,13 @@ export function MemberPrivilegesLanding() {
           <div className={styles.privilegeGrid}>
             {memberPrivileges.map((privilege) => (
               <article className={styles.privilegeCard} key={privilege.slug}>
-                <div className={styles.cardTopline}>
+                <div className={styles.privilegeCardContent}>
                   <span className={styles.membersOnly}>Members only</span>
+                  <h2>{privilege.title}</h2>
+                  <p className={styles.cardChinese}>{privilege.titleZh}</p>
+                  <p className={styles.cardDescription}>{privilege.description}</p>
                   <MemberStatusChip />
                 </div>
-                <h2>{privilege.title}</h2>
-                <p className={styles.cardChinese}>{privilege.titleZh}</p>
-                <p className={styles.cardDescription}>{privilege.description}</p>
                 <Link className={styles.goldButton} href={privilege.href}>
                   Enter Lucky Draw
                 </Link>
@@ -76,17 +76,19 @@ export function MemberPrivilegesLanding() {
         </div>
       </section>
 
-      <section className={styles.joinSection}>
-        <div className={`${styles.shell} ${styles.joinCard}`}>
-          <div>
-            <h2>Not a member yet?</h2>
-            {becomeMemberText && <p>{becomeMemberText}</p>}
+      {becomeMemberText && (
+        <section className={styles.joinSection}>
+          <div className={`${styles.shell} ${styles.joinCard}`}>
+            <div>
+              <h2>Not a member yet?</h2>
+              <p>{becomeMemberText}</p>
+            </div>
+            <a className={styles.darkButton} href={MEMBER_CENTER_URL}>
+              Become a member
+            </a>
           </div>
-          <a className={styles.darkButton} href={MEMBER_CENTER_URL}>
-            Become a member
-          </a>
-        </div>
-      </section>
+        </section>
+      )}
     </PageShell>
   );
 }
@@ -108,12 +110,18 @@ function NextDrawCard() {
   );
 }
 
-function HowItWorks() {
+type HowItWorksCopy = { membershipText: string; entryText: string };
+
+function getHowItWorksCopy(): HowItWorksCopy {
   const membershipText = memberPrivilegeCopy.howItWorks.membershipDetails ||
     (isPreviewBuild ? "[Membership details to be supplied by Mezzanail]" : "");
   const entryText = memberPrivilegeCopy.howItWorks.entryRule ||
     (isPreviewBuild ? "[Entry rule to be confirmed by Mezzanail]" : "");
-  if (!membershipText || !entryText) return null;
+  return { membershipText, entryText };
+}
+
+function HowItWorks({ copy }: { copy: HowItWorksCopy }) {
+  if (!copy.membershipText || !copy.entryText) return null;
 
   return (
     <section id="how-it-works" className={styles.section} aria-labelledby="how-title">
@@ -127,12 +135,12 @@ function HowItWorks() {
           <article className={styles.stepCard}>
             <span>01</span>
             <h3>Join as a member</h3>
-            <p>{membershipText}</p>
+            <p>{copy.membershipText}</p>
           </article>
           <article className={styles.stepCard}>
             <span>02</span>
             <h3>Collect your entries</h3>
-            <p>{entryText}</p>
+            <p>{copy.entryText}</p>
           </article>
           <article className={styles.stepCard}>
             <span>03</span>
@@ -171,6 +179,8 @@ function RoundCard({ round }: { round: (typeof luckyDrawRounds)[number] }) {
 
 export function LuckyDrawHub() {
   const latestRound = luckyDrawRounds[0];
+  const howItWorksCopy = getHowItWorksCopy();
+  const hasHowItWorks = Boolean(howItWorksCopy.membershipText && howItWorksCopy.entryText);
 
   return (
     <PageShell>
@@ -187,7 +197,7 @@ export function LuckyDrawHub() {
             <p className={styles.lede}>Every draw, every winner, listed here for everyone to see.</p>
             <div className={styles.heroActions}>
               {latestRound && <Link className={styles.goldButton} href={`/member-privileges/lucky-draw/${latestRound.slug}`}>See latest winners</Link>}
-              <a className={styles.outlineButton} href="#how-it-works">How it works</a>
+              {hasHowItWorks && <a className={styles.outlineButton} href="#how-it-works">How it works</a>}
             </div>
           </div>
           <TicketIllustration className={styles.ticketIllustration} />
@@ -198,7 +208,7 @@ export function LuckyDrawHub() {
         <div className={styles.shell}><NextDrawCard /></div>
       </section>
 
-      <HowItWorks />
+      <HowItWorks copy={howItWorksCopy} />
 
       <section className={styles.section} aria-labelledby="past-draws-title">
         <div className={styles.shell}>
@@ -224,7 +234,7 @@ export function LuckyDrawHub() {
   );
 }
 
-type RoundData = (typeof luckyDrawRounds)[number];
+type RoundData = LuckyDrawRound;
 
 function RoundWinnerGroups({ round, showPhone = true }: { round: RoundData; showPhone?: boolean }) {
   return (
@@ -278,7 +288,8 @@ export function LuckyDrawRoundPage({ round }: { round: RoundData }) {
           <p className={styles.eyebrow}>Lucky Draw</p>
           <h1 className={styles.display}>{round.headline.en}</h1>
           <p className={styles.chineseLine}>{round.headline.zh}</p>
-          <p className={styles.lede}>Thank you to everyone who joined our 7th Anniversary celebration.</p>
+          {round.intro && <p className={styles.lede}>{round.intro}</p>}
+          {round.introZh && <p className={styles.chineseLine} lang="zh">{round.introZh}</p>}
           <div className={styles.summaryGrid}>
             <div><span>Campaign period</span><strong>{round.campaignPeriodText}</strong></div>
             <div><span>Draws completed</span><strong>{round.drawDatesText}</strong></div>

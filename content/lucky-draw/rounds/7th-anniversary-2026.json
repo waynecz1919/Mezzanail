@@ -11,6 +11,7 @@
   "campaignPeriodText": "26 Jul – 30 Sep 2026",
   "drawDatesText": "29 – 30 Nov 2026",
   "lastUpdated": "30 Nov 2026",
+  "intro": "Thank you to everyone who joined our 7th Anniversary celebration.",
   "winnerCount": 11,
   "groups": [
     {
@@ -18,7 +19,7 @@
       "titleZh": "头奖",
       "winners": [
         {
-          "prize": "Dyson — TODO: confirm exact model with owner",
+          "prize": "Dyson",
           "name": "Ong S*** Y*",
           "phoneLast4": "0123"
         }
