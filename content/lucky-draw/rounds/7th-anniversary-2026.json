@@ -17,9 +17,16 @@
     {
       "title": "Grand Jackpot",
       "titleZh": "头奖",
+      "presentation": "featured-prize",
       "winners": [
         {
           "prize": "Dyson",
+          "prizeImage": {
+            "src": "/lucky-draw/7th-anniversary-2026/dyson.webp",
+            "alt": "Dyson hair dryer prize",
+            "width": 299,
+            "height": 168
+          },
           "name": "Ong S*** Y*",
           "phoneLast4": "0123"
         }
@@ -28,14 +35,27 @@
     {
       "title": "Big Prizes",
       "titleZh": "大奖",
+      "presentation": "product-grid",
       "winners": [
         {
           "prize": "Apple Watch SE 3",
+          "prizeImage": {
+            "src": "/lucky-draw/7th-anniversary-2026/apple-watch-se-3.webp",
+            "alt": "Apple Watch SE 3",
+            "width": 1000,
+            "height": 1000
+          },
           "name": "Ong S**** S***",
           "phoneLast4": "5262"
         },
         {
           "prize": "Xiaomi Robot Vacuum S40C",
+          "prizeImage": {
+            "src": "/lucky-draw/7th-anniversary-2026/xiaomi-robot-vacuum-s40c.webp",
+            "alt": "Xiaomi Robot Vacuum S40C",
+            "width": 447,
+            "height": 447
+          },
           "name": "Sajaratul A****",
           "phoneLast4": "1304"
         }

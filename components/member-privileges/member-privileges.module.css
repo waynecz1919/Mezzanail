@@ -561,6 +561,77 @@
   font-size: 12px;
 }
 
+.featuredPrizeCards,
+.productPrizeCards {
+  display: grid;
+  gap: 14px;
+}
+
+.featuredPrizeCards {
+  grid-template-columns: 1fr;
+}
+
+.productPrizeCards {
+  grid-template-columns: 1fr;
+}
+
+.productPrizeCard {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+  border: 1px solid rgba(42, 38, 36, .1);
+  border-radius: 16px;
+  background: #fff;
+  padding: 14px;
+}
+
+.prizeImageFrame {
+  position: relative;
+  display: grid;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--priv-bg);
+}
+
+.prizeImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.prizePhotoPlaceholder {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  place-items: center;
+  border: 1px dashed rgba(92, 85, 80, .35);
+  border-radius: 12px;
+  color: var(--priv-muted);
+  font-size: 12px;
+}
+
+.productPrizeDetails {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 7px;
+}
+
+.productPrizeDetails strong {
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.productPrizeDetails small {
+  color: var(--priv-muted);
+  font-size: 12px;
+}
+
 .whatsappCta {
   display: flex;
   width: 100%;
@@ -716,6 +787,20 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .winnerGroup:has(.featuredPrizeCards),
+  .winnerGroup:has(.productPrizeCards) {
+    grid-column: 1 / -1;
+  }
+
+  .productPrizeCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .productPrizeCard[data-featured="true"][data-has-photo="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
   .shortcutCard {
     grid-template-columns: minmax(0, 1fr) minmax(180px, 280px);
   }
@@ -801,6 +886,14 @@
   .stepGrid,
   .summaryGrid,
   .winnerGroups {
+    grid-template-columns: 1fr;
+  }
+
+  .productPrizeCards {
+    grid-template-columns: 1fr;
+  }
+
+  .productPrizeCard[data-featured="true"] {
     grid-template-columns: 1fr;
   }
 

@@ -13,7 +13,13 @@ export type LuckyDrawRound = {
   groups: Array<{
     title: string;
     titleZh?: string;
-    winners: Array<{ name: string; phoneLast4: string; prize?: string }>;
+    presentation?: string;
+    winners: Array<{
+      name: string;
+      phoneLast4: string;
+      prize?: string;
+      prizeImage?: { src: string; alt: string; width: number; height: number };
+    }>;
   }>;
 };
 

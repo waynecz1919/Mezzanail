@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { OfficialFrame } from "@/components/official-site";
 import { TicketIllustration } from "@/components/member-privileges/TicketIllustration";
 import styles from "@/components/member-privileges/member-privileges.module.css";
@@ -246,7 +247,43 @@ function RoundWinnerGroups({ round, showPhone = true }: { round: RoundData; show
             {"titleZh" in group && group.titleZh && <span lang="zh">{group.titleZh}</span>}
             <small>{group.winners.length} {group.winners.length === 1 ? "winner" : "winners"}</small>
           </div>
-          <div className={styles.tableWrap}>
+          {group.presentation && (
+            <div className={group.presentation === "featured-prize" ? styles.featuredPrizeCards : styles.productPrizeCards}>
+              {group.winners.map((winner) => (
+                <article
+                  className={styles.productPrizeCard}
+                  data-featured={group.presentation === "featured-prize"}
+                  data-has-photo={Boolean(winner.prizeImage)}
+                  key={winner.name + winner.phoneLast4}
+                >
+                  {winner.prizeImage ? (
+                    <div className={styles.prizeImageFrame}>
+                      <Image
+                        src={winner.prizeImage.src}
+                        alt={winner.prizeImage.alt}
+                        width={winner.prizeImage.width}
+                        height={winner.prizeImage.height}
+                        sizes={group.presentation === "featured-prize"
+                          ? "(max-width: 640px) 100vw, 42vw"
+                          : "(max-width: 640px) 100vw, 34vw"}
+                        className={styles.prizeImage}
+                        loading="lazy"
+                      />
+                    </div>
+                  ) : isPreviewBuild ? (
+                    <div className={styles.prizePhotoPlaceholder}>Photo to be added</div>
+                  ) : null}
+                  <div className={styles.productPrizeDetails}>
+                    <span className={styles.winnerPrize}>{"prize" in winner && winner.prize ? winner.prize : group.title}</span>
+                    <strong>{winner.name}</strong>
+                    {showPhone && <small>Phone ****{winner.phoneLast4}</small>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+          {!group.presentation && (
+            <div className={styles.tableWrap}>
             <table className={styles.winnerTable}>
               <thead><tr><th scope="col">Prize</th><th scope="col">Winner</th>{showPhone && <th scope="col">Phone</th>}</tr></thead>
               <tbody>
@@ -259,8 +296,10 @@ function RoundWinnerGroups({ round, showPhone = true }: { round: RoundData; show
                 ))}
               </tbody>
             </table>
-          </div>
-          <div className={styles.winnerCards}>
+            </div>
+          )}
+          {!group.presentation && (
+            <div className={styles.winnerCards}>
             {group.winners.map((winner) => (
               <article className={styles.winnerCard} key={`${winner.name}-${winner.phoneLast4}`}>
                 <span className={styles.winnerPrize}>{"prize" in winner && winner.prize ? winner.prize : group.title}</span>
@@ -268,7 +307,8 @@ function RoundWinnerGroups({ round, showPhone = true }: { round: RoundData; show
                 {showPhone && <small>Phone ****{winner.phoneLast4}</small>}
               </article>
             ))}
-          </div>
+            </div>
+          )}
         </section>
       ))}
     </div>

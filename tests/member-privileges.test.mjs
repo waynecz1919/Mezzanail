@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { resolve } from "node:path";
 import test from "node:test";
 
 const read = (path) => readFileSync(path, "utf8");
@@ -7,6 +8,7 @@ const roundIndex = read("content/lucky-draw/rounds/index.ts");
 const roundJsonFiles = readdirSync("content/lucky-draw/rounds").filter((file) => file.endsWith(".json"));
 const roundFiles = [...roundIndex.matchAll(/from "\.\/([^\"]+\.json)"/g)].map((match) => match[1]);
 const rounds = roundFiles.map((file) => JSON.parse(read(`content/lucky-draw/rounds/${file}`)));
+const allRoundJson = roundJsonFiles.map((file) => JSON.parse(read(`content/lucky-draw/rounds/${file}`)));
 
 function assertRoundPrivacyAndCount(round) {
   const slugs = new Set();
@@ -41,6 +43,26 @@ test("all round JSON contains no TODO markers", () => {
   }
 });
 
+test("all configured prize photos exist locally, have alt text, and stay below 300 KB", () => {
+  const prizeImages = allRoundJson.flatMap((round) =>
+    round.groups.flatMap((group) =>
+      group.winners.flatMap((winner) => winner.prizeImage ? [winner.prizeImage] : []),
+    ),
+  );
+
+  assert.ok(prizeImages.length > 0);
+  for (const image of prizeImages) {
+    assert.ok(image.src.startsWith("/"), "prize images must use local public paths");
+    const relativePath = image.src.replace(/^\/+/, "");
+    assert.ok(!relativePath.split(/[\\/]/).includes(".."), "prize image paths must stay under public");
+    assert.ok(existsSync(resolve("public", relativePath)), `missing prize image: ${image.src}`);
+    assert.ok(image.alt.trim().length > 0, "every prize image needs alt text");
+    assert.ok(Number.isInteger(image.width) && image.width > 0);
+    assert.ok(Number.isInteger(image.height) && image.height > 0);
+    assert.ok(statSync(resolve("public", relativePath)).size <= 300 * 1024);
+  }
+});
+
 test("a fake fixture round passes the same privacy and winner-count assertions", () => {
   const fixtureRound = {
     slug: "fixture-only-round",
@@ -57,6 +79,21 @@ test("the public round page renders semantic prize, winner and optional phone co
   assert.match(page, /showPhone && <th scope="col">Phone<\/th>/);
   assert.match(page, /function RoundWinnerGroups\(\{ round, showPhone = true \}/);
   assert.match(page, /Phone \*\*\*\*/);
+  assert.match(page, /import Image from "next\/image"/);
+  assert.match(page, /loading="lazy"/);
+  assert.match(page, /Photo to be added/);
+  assert.match(page, /!group\.presentation/);
+});
+
+test("Grand Jackpot and Big Prizes use photo cards while credits keep existing tables", () => {
+  const round = allRoundJson.find(({ slug }) => slug === "7th-anniversary-2026");
+  const roundRoute = read("app/member-privileges/lucky-draw/[slug]/page.tsx");
+  assert.equal(round.groups.find(({ title }) => title === "Grand Jackpot").presentation, "featured-prize");
+  assert.equal(round.groups.find(({ title }) => title === "Big Prizes").presentation, "product-grid");
+  assert.ok(round.groups.filter(({ title }) => title.startsWith("Bonus Credits")).every(({ presentation }) => presentation === undefined));
+  assert.match(roundRoute, /const grandJackpotImage = round\.groups/);
+  assert.match(roundRoute, /if \(!grandJackpotImage\) return metadata/);
+  assert.match(roundRoute, /images: \[\{[\s\S]*url: grandJackpotImage\.src/);
 });
 
 test("the routes are static, canonical, listed in the sitemap and contain no API fetches", () => {

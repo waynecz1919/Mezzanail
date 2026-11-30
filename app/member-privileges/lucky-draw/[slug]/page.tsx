@@ -19,13 +19,31 @@ export async function generateMetadata({ params }: RouteProps): Promise<Metadata
   const round = luckyDrawRounds.find((item) => item.slug === slug);
   if (!round) return {};
 
-  return {
+  const metadata = {
     ...createPublicMetadata({
       title: "7th Anniversary Lucky Draw Winners | Mezzanail Nail Studio",
       description: "View the 7th Anniversary Lucky Draw winners and public prize details.",
       path: `/member-privileges/lucky-draw/${round.slug}`,
     }),
     title: { absolute: "7th Anniversary Lucky Draw Winners | Mezzanail Nail Studio" },
+  };
+  const grandJackpotImage = round.groups
+    .find((group) => group.title === "Grand Jackpot")
+    ?.winners.find((winner) => winner.prizeImage)?.prizeImage;
+
+  if (!grandJackpotImage) return metadata;
+
+  return {
+    ...metadata,
+    openGraph: {
+      ...(metadata.openGraph ?? {}),
+      images: [{
+        url: grandJackpotImage.src,
+        width: grandJackpotImage.width,
+        height: grandJackpotImage.height,
+        alt: grandJackpotImage.alt,
+      }],
+    },
   };
 }
 
