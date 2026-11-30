@@ -23,7 +23,7 @@ import { useLanguage } from "@/components/providers";
 import { ServicesCatalog } from "@/components/services-catalog";
 import { MEMBER_CENTER_URL } from "@/config/member-center";
 import { currentOffer, getOfferEndDateLabel } from "@/config/current-offer";
-import { primaryNavigation } from "@/config/navigation";
+import { MEMBER_PRIVILEGES_NEW_BADGE_ENABLED, primaryNavigation } from "@/config/navigation";
 import type { Locale } from "@/lib/i18n";
 import { officialMessages } from "@/lib/official-i18n";
 import { getWhatsappUrl, isConfiguredUrl, siteConfig } from "@/lib/site";
@@ -66,11 +66,11 @@ function ExternalOrPending({ href, children, className = "", ariaLabel }: { href
   return <a href={href} className={className} target="_blank" rel="noopener noreferrer" aria-label={ariaLabel}>{children}</a>;
 }
 
-function NavigationLink({ href, children, className = "", onClick }: { href: string; children: React.ReactNode; className?: string; onClick?: () => void }) {
+function NavigationLink({ href, children, className = "", onClick, ariaCurrent }: { href: string; children: React.ReactNode; className?: string; onClick?: () => void; ariaCurrent?: "page" }) {
   if (href.startsWith("https://")) {
-    return <a href={href} className={className} target="_self" onClick={onClick}>{children}</a>;
+    return <a href={href} className={className} target="_self" onClick={onClick} aria-current={ariaCurrent}>{children}</a>;
   }
-  return <Link href={href} className={className} onClick={onClick}>{children}</Link>;
+  return <Link href={href} className={className} onClick={onClick} aria-current={ariaCurrent}>{children}</Link>;
 }
 
 function LanguageMenu() {
@@ -94,6 +94,7 @@ function SiteHeader() {
   const nav = primaryNavigation.map((item) => ({
     href: item.href,
     label: t.nav[item.labelKey],
+    showNewBadge: item.href === "/member-privileges" && MEMBER_PRIVILEGES_NEW_BADGE_ENABLED,
   }));
   return <>
     {!isHome && !pathname.startsWith("/job") && offerActive && <div className="announcement announcement--offer"><span className="announcement-label"><span className="announcement-title">{currentOffer.copy[locale].title}</span><span aria-hidden="true"> · </span>{currentOffer.copy[locale].service} RM{currentOffer.offerPrice} · {t.announcement.until}{locale === "zh" ? "" : " "}{getOfferEndDateLabel(locale)}</span><Link href="/promotion#current-offer">{t.announcement.action}<ArrowRight size={13}/></Link></div>}
@@ -103,10 +104,20 @@ function SiteHeader() {
         <Link href="/" className="official-header-brand" aria-label={`${siteConfig.brandName} home`}>
           <BrandLogo compact/>
         </Link>
-        <nav className="official-desktop-nav" aria-label="Primary navigation">{nav.map(({href,label}) => <NavigationLink key={href} href={href} className={`nav-link ${pathname === href ? "is-current" : ""}`}>{label}</NavigationLink>)}</nav>
+        <nav className="official-desktop-nav" aria-label="Primary navigation">{nav.map(({href,label,showNewBadge}) => {
+          const isCurrent = pathname === href || (href === "/member-privileges" && pathname.startsWith("/member-privileges/"));
+          return <NavigationLink key={href} href={href} ariaCurrent={isCurrent ? "page" : undefined} className={`nav-link ${isCurrent ? "is-current" : ""} ${showNewBadge ? "inline-flex items-center gap-1.5" : ""}`}>
+            {label}{showNewBadge && <span className="rounded-full border border-[#E7C27A] bg-[#E7C27A] px-1.5 py-0.5 font-sans text-[9px] font-bold normal-case tracking-normal text-[#2A2624]">New</span>}
+          </NavigationLink>;
+        })}</nav>
         <div className="official-header-tools"><LanguageMenu/><a href={siteConfig.bookingUrl} className="header-book" target="_blank" rel="noopener noreferrer" onClick={() => trackPublicAction("book_appointment_click", siteConfig.bookingUrl, "header")}>{t.nav.book}</a></div>
       </div>
-      <AnimatePresence>{open && <motion.nav initial={{height:0,opacity:0}} animate={{height:"auto",opacity:1}} exit={{height:0,opacity:0}} className="official-mobile-drawer"><div className="shell grid gap-1 py-4"><a href={siteConfig.bookingUrl} target="_blank" rel="noopener noreferrer" className="mobile-drawer-book" onClick={()=>{trackPublicAction("book_appointment_click", siteConfig.bookingUrl, "mobile_drawer");setOpen(false)}}>{t.nav.book}<ArrowRight size={16}/></a>{nav.map(({href,label})=><NavigationLink key={href} href={href} className="mobile-drawer-link" onClick={()=>setOpen(false)}>{label}</NavigationLink>)}</div></motion.nav>}</AnimatePresence>
+      <AnimatePresence>{open && <motion.nav initial={{height:0,opacity:0}} animate={{height:"auto",opacity:1}} exit={{height:0,opacity:0}} className="official-mobile-drawer"><div className="shell grid gap-1 py-4"><a href={siteConfig.bookingUrl} target="_blank" rel="noopener noreferrer" className="mobile-drawer-book" onClick={()=>{trackPublicAction("book_appointment_click", siteConfig.bookingUrl, "mobile_drawer");setOpen(false)}}>{t.nav.book}<ArrowRight size={16}/></a>{nav.map(({href,label,showNewBadge}) => {
+        const isCurrent = pathname === href || (href === "/member-privileges" && pathname.startsWith("/member-privileges/"));
+        return <NavigationLink key={href} href={href} ariaCurrent={isCurrent ? "page" : undefined} className={`mobile-drawer-link ${showNewBadge ? "flex w-full items-center gap-2" : ""}`} onClick={()=>setOpen(false)}>
+          {label}{showNewBadge && <span className="rounded-full border border-[#E7C27A] bg-[#E7C27A] px-1.5 py-0.5 font-sans text-[9px] font-bold normal-case tracking-normal text-[#2A2624]">New</span>}
+        </NavigationLink>;
+      })}</div></motion.nav>}</AnimatePresence>
     </header>
   </>;
 }
