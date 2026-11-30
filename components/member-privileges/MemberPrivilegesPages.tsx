@@ -274,7 +274,7 @@ function RoundWinnerGroups({ round, showPhone = true }: { round: RoundData; show
                     <div className={styles.prizePhotoPlaceholder}>Photo to be added</div>
                   ) : null}
                   <div className={styles.productPrizeDetails}>
-                    <span className={styles.winnerPrize}>{"prize" in winner && winner.prize ? winner.prize : group.title}</span>
+                    <h3 className={styles.productPrizeTitle}>{"prize" in winner && winner.prize ? winner.prize : group.title}</h3>
                     <strong>{winner.name}</strong>
                     {showPhone && <small>Phone ****{winner.phoneLast4}</small>}
                   </div>

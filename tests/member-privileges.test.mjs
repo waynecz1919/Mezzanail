@@ -96,6 +96,27 @@ test("Grand Jackpot and Big Prizes use photo cards while credits keep existing t
   assert.match(roundRoute, /images: \[\{[\s\S]*url: grandJackpotImage\.src/);
 });
 
+test("product prize photos stay contained in even tiles and featured photos keep their source scale", () => {
+  const styles = read("components/member-privileges/member-privileges.module.css");
+  const pages = read("components/member-privileges/MemberPrivilegesPages.tsx");
+  const desktopStyles = styles.split("@media (min-width: 700px)")[1]?.split("@media (min-width: 900px)")[0] ?? "";
+  const photoFrameStyles = styles.split(".prizeImageFrame {")[1]?.split("}")[0] ?? "";
+  const imageStyles = styles.split(".prizeImage {")[1]?.split("}")[0] ?? "";
+  const featuredFrameStyles = styles.split(".productPrizeCard[data-featured=\"true\"][data-has-photo=\"true\"] .prizeImageFrame {")[1]?.split("}")[0] ?? "";
+
+  assert.match(photoFrameStyles, /aspect-ratio:\s*4\s*\/\s*3/);
+  assert.match(photoFrameStyles, /padding:\s*14px/);
+  assert.match(photoFrameStyles, /background:\s*#fffdfa/);
+  assert.match(imageStyles, /width:\s*auto/);
+  assert.match(imageStyles, /height:\s*auto/);
+  assert.match(imageStyles, /max-width:\s*100%/);
+  assert.match(imageStyles, /object-fit:\s*contain/);
+  assert.match(featuredFrameStyles, /width:\s*min\(100%,\s*360px\)/);
+  assert.match(featuredFrameStyles, /aspect-ratio:\s*auto/);
+  assert.match(desktopStyles, /grid-template-columns:\s*minmax\(0,\s*360px\)\s+minmax\(0,\s*1fr\)/);
+  assert.match(pages, /<h3 className=\{styles\.productPrizeTitle\}>/);
+});
+
 test("the routes are static, canonical, listed in the sitemap and contain no API fetches", () => {
   const landingRoute = read("app/member-privileges/page.tsx");
   const hubRoute = read("app/member-privileges/lucky-draw/page.tsx");
