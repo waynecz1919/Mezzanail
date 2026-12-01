@@ -111,18 +111,45 @@ function NextDrawCard() {
   );
 }
 
-type HowItWorksCopy = { membershipText: string; entryText: string };
+type HowItWorksStepCopy = { title: string; titleZh: string; text: string; textZh: string };
+type HowItWorksCopy = { join: HowItWorksStepCopy; topUp: HowItWorksStepCopy };
+
+const previewOrEmpty = (value: string, placeholder: string) =>
+  value || (isPreviewBuild ? `[${placeholder}]` : "");
 
 function getHowItWorksCopy(): HowItWorksCopy {
-  const membershipText = memberPrivilegeCopy.howItWorks.membershipDetails ||
-    (isPreviewBuild ? "[Membership details to be supplied by Mezzanail]" : "");
-  const entryText = memberPrivilegeCopy.howItWorks.entryRule ||
-    (isPreviewBuild ? "[Entry rule to be confirmed by Mezzanail]" : "");
-  return { membershipText, entryText };
+  const copy = memberPrivilegeCopy.howItWorks;
+  return {
+    join: {
+      title: previewOrEmpty(copy.join.title, "Membership step title to be supplied by Mezzanail"),
+      titleZh: previewOrEmpty(copy.join.titleZh, "会员步骤标题待 Mezzanail 提供"),
+      text: previewOrEmpty(copy.join.text, "Membership details to be supplied by Mezzanail"),
+      textZh: previewOrEmpty(copy.join.textZh, "会员详情待 Mezzanail 提供"),
+    },
+    topUp: {
+      title: previewOrEmpty(copy.topUp.title, "Top-up step title to be supplied by Mezzanail"),
+      titleZh: previewOrEmpty(copy.topUp.titleZh, "充值步骤标题待 Mezzanail 提供"),
+      text: previewOrEmpty(copy.topUp.text, "Entry rule to be confirmed by Mezzanail"),
+      textZh: previewOrEmpty(copy.topUp.textZh, "参与规则待 Mezzanail 确认"),
+    },
+  };
+}
+
+function hasHowItWorksCopy(copy: HowItWorksCopy) {
+  return [
+    copy.join.title,
+    copy.join.titleZh,
+    copy.join.text,
+    copy.join.textZh,
+    copy.topUp.title,
+    copy.topUp.titleZh,
+    copy.topUp.text,
+    copy.topUp.textZh,
+  ].every(Boolean);
 }
 
 function HowItWorks({ copy }: { copy: HowItWorksCopy }) {
-  if (!copy.membershipText || !copy.entryText) return null;
+  if (!hasHowItWorksCopy(copy)) return null;
 
   return (
     <section id="how-it-works" className={styles.section} aria-labelledby="how-title">
@@ -135,13 +162,17 @@ function HowItWorks({ copy }: { copy: HowItWorksCopy }) {
         <div className={styles.stepGrid}>
           <article className={styles.stepCard}>
             <span>01</span>
-            <h3>Join as a member</h3>
-            <p>{copy.membershipText}</p>
+            <h3>{copy.join.title}</h3>
+            <p className={styles.cardChinese} lang="zh">{copy.join.titleZh}</p>
+            <p>{copy.join.text}</p>
+            <p className={styles.cardChinese} lang="zh">{copy.join.textZh}</p>
           </article>
           <article className={styles.stepCard}>
             <span>02</span>
-            <h3>Collect your entries</h3>
-            <p>{copy.entryText}</p>
+            <h3>{copy.topUp.title}</h3>
+            <p className={styles.cardChinese} lang="zh">{copy.topUp.titleZh}</p>
+            <p>{copy.topUp.text}</p>
+            <p className={styles.cardChinese} lang="zh">{copy.topUp.textZh}</p>
           </article>
           <article className={styles.stepCard}>
             <span>03</span>
@@ -181,7 +212,7 @@ function RoundCard({ round }: { round: (typeof luckyDrawRounds)[number] }) {
 export function LuckyDrawHub() {
   const latestRound = luckyDrawRounds[0];
   const howItWorksCopy = getHowItWorksCopy();
-  const hasHowItWorks = Boolean(howItWorksCopy.membershipText && howItWorksCopy.entryText);
+  const hasHowItWorks = hasHowItWorksCopy(howItWorksCopy);
 
   return (
     <PageShell>

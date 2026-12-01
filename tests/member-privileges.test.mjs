@@ -138,22 +138,67 @@ test("the routes are static, canonical, listed in the sitemap and contain no API
   assert.doesNotMatch(allPages, /fetch\s*\(|\/api\/|DATABASE_URL|@\/lib\/db/);
 });
 
-test("Preview copy has owner markers and production omits empty optional sections", () => {
+test("Preview placeholders remain fallbacks and Production omits the empty become-member block", () => {
   const pages = read("components/member-privileges/MemberPrivilegesPages.tsx");
   const config = read("config/member-privileges.ts");
   assert.match(pages, /How to become a member: to be supplied by Mezzanail/);
-  assert.match(pages, /Membership details to be supplied by Mezzanail/);
-  assert.match(pages, /Entry rule to be confirmed by Mezzanail/);
+  assert.match(pages, /const previewOrEmpty = \(value: string, placeholder: string\) =>/);
+  assert.doesNotMatch(pages, /\[Membership details to be supplied by Mezzanail\]/);
+  assert.doesNotMatch(pages, /\[Entry rule to be confirmed by Mezzanail\]/);
   assert.match(pages, /process\.env\.VERCEL_ENV !== "production"/);
-  assert.match(pages, /if \(!copy\.membershipText \|\| !copy\.entryText\) return null/);
-  assert.match(pages, /hasHowItWorks = Boolean\(howItWorksCopy\.membershipText && howItWorksCopy\.entryText\)/);
+  assert.match(pages, /if \(!hasHowItWorksCopy\(copy\)\) return null/);
+  assert.match(pages, /const hasHowItWorks = hasHowItWorksCopy\(howItWorksCopy\)/);
   assert.match(pages, /\{hasHowItWorks && <a className=\{styles\.outlineButton\} href="#how-it-works">How it works<\/a>\}/);
   assert.match(pages, /<HowItWorks copy=\{howItWorksCopy\} \/>/);
   assert.match(pages, /\{becomeMemberText && \(/);
   assert.match(pages, /href=\{MEMBER_CENTER_URL\}/);
   assert.match(config, /becomeMemberText: ""/);
-  assert.match(config, /membershipDetails: ""/);
-  assert.match(config, /entryRule: ""/);
+  assert.doesNotMatch(config, /becomeMemberText: "[^"]+"/);
+});
+
+test("Production-default How it works uses the approved bilingual copy without placeholders", () => {
+  const pages = read("components/member-privileges/MemberPrivilegesPages.tsx");
+  const config = read("config/member-privileges.ts");
+  const howItWorks = config.match(/howItWorks:\s*\{([\s\S]*?)\n  \},\n  becomeMemberText/)?.[1];
+  assert.ok(howItWorks, "memberPrivilegeCopy.howItWorks must be configured");
+
+  const readStep = (name) => {
+    const block = howItWorks.match(new RegExp(`${name}: \\{([\\s\\S]*?)\\n    \\}`))?.[1];
+    assert.ok(block, `${name} copy must be configured`);
+    return Object.fromEntries(
+      [...block.matchAll(/^\s*(title|titleZh|text|textZh): "([^"]*)",?$/gm)]
+        .map(([, key, value]) => [key, value]),
+    );
+  };
+  const join = readStep("join");
+  const topUp = readStep("topUp");
+  assert.deepEqual(join, {
+    title: "Join as a member",
+    titleZh: "加入会员",
+    text: "Joining Mezzanail as a member automatically enters you into that month's Lucky Draw.",
+    textZh: "加入 Mezzanail 会员，即自动参与该月份的幸运抽奖。",
+  });
+  assert.deepEqual(topUp, {
+    title: "Top up your member credits",
+    titleZh: "会员充值",
+    text: "Topping up your member credits also automatically enters you into that month's Lucky Draw.",
+    textZh: "会员充值也会自动参与该月份的幸运抽奖。",
+  });
+
+  const productionCopy = [...Object.values(join), ...Object.values(topUp)].map((value) => value || "");
+  assert.ok(productionCopy.every(Boolean));
+  assert.doesNotMatch(productionCopy.join("\n"), /\[[^\]]+\]/);
+  assert.match(pages, /<h3>\{copy\.join\.title\}<\/h3>/);
+  assert.match(pages, /<p className=\{styles\.cardChinese\} lang="zh">\{copy\.join\.titleZh\}<\/p>/);
+  assert.match(pages, /<p>\{copy\.join\.text\}<\/p>/);
+  assert.match(pages, /<p className=\{styles\.cardChinese\} lang="zh">\{copy\.join\.textZh\}<\/p>/);
+  assert.match(pages, /<h3>\{copy\.topUp\.title\}<\/h3>/);
+  assert.match(pages, /<p>\{copy\.topUp\.text\}<\/p>/);
+  assert.match(pages, /<p className=\{styles\.cardChinese\} lang="zh">\{copy\.topUp\.textZh\}<\/p>/);
+  assert.match(pages, /<h3>We draw, then announce<\/h3>/);
+  assert.match(config, /return "Next draw details coming soon"/);
+  assert.match(pages, /becomeMemberText && \(/);
+  assert.match(config, /becomeMemberText: ""/);
 });
 
 test("round intro copy is optional data instead of anniversary-specific page text", () => {
