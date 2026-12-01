@@ -88,9 +88,13 @@ test("the public round page renders semantic prize, winner and optional phone co
 test("Grand Jackpot and Big Prizes use photo cards while credits keep existing tables", () => {
   const round = allRoundJson.find(({ slug }) => slug === "7th-anniversary-2026");
   const roundRoute = read("app/member-privileges/lucky-draw/[slug]/page.tsx");
-  assert.equal(round.groups.find(({ title }) => title === "Grand Jackpot").presentation, "featured-prize");
+  const grandJackpot = round.groups.find(({ title }) => title === "Grand Jackpot");
+  assert.equal(grandJackpot.presentation, "featured-prize");
+  assert.equal(grandJackpot.winners[0].prize, "Dyson Supersonic™ Travel hair dryer");
+  assert.equal(grandJackpot.winners[0].prizeImage.alt, "Dyson Supersonic Travel hair dryer");
   assert.equal(round.groups.find(({ title }) => title === "Big Prizes").presentation, "product-grid");
   assert.ok(round.groups.filter(({ title }) => title.startsWith("Bonus Credits")).every(({ presentation }) => presentation === undefined));
+  assert.match(roundRoute, /title: \{ absolute: "7th Anniversary Lucky Draw Winners \| Mezzanail Nail Studio" \}/);
   assert.match(roundRoute, /const grandJackpotImage = round\.groups/);
   assert.match(roundRoute, /if \(!grandJackpotImage\) return metadata/);
   assert.match(roundRoute, /images: \[\{[\s\S]*url: grandJackpotImage\.src/);
