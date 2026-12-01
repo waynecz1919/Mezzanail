@@ -9,9 +9,8 @@ import {
   memberPrivilegeCopy,
   memberPrivileges,
 } from "@/config/member-privileges";
-import { MEMBER_CENTER_URL } from "@/config/member-center";
 import { luckyDrawRounds, type LuckyDrawRound } from "@/content/lucky-draw/rounds";
-import { siteConfig } from "@/lib/site";
+import { getWhatsappUrl, siteConfig } from "@/lib/site";
 
 const isPreviewBuild = process.env.VERCEL_ENV !== "production";
 
@@ -41,8 +40,11 @@ function MemberStatusChip() {
 }
 
 export function MemberPrivilegesLanding() {
-  const becomeMemberText = memberPrivilegeCopy.becomeMemberText ||
-    (isPreviewBuild ? "[How to become a member: to be supplied by Mezzanail]" : "");
+  const joinWhatsappUrl = getWhatsappUrl(
+    "en",
+    "membership",
+    "Hi Mezzanail, I'd like to become a member.",
+  );
 
   return (
     <PageShell>
@@ -77,19 +79,22 @@ export function MemberPrivilegesLanding() {
         </div>
       </section>
 
-      {becomeMemberText && (
-        <section className={styles.joinSection}>
-          <div className={`${styles.shell} ${styles.joinCard}`}>
-            <div>
-              <h2>Not a member yet?</h2>
-              <p>{becomeMemberText}</p>
-            </div>
-            <a className={styles.darkButton} href={MEMBER_CENTER_URL}>
-              Become a member
-            </a>
+      <section className={styles.joinSection}>
+        <div className={`${styles.shell} ${styles.joinCard}`}>
+          <div>
+            <h2>Not a member yet?</h2>
+            <p className={styles.cardChinese} lang="zh">还不是会员？</p>
+            <p>Message us on WhatsApp to join.</p>
+            <p className={styles.cardChinese} lang="zh">请通过 WhatsApp 联系我们加入。</p>
           </div>
-        </section>
-      )}
+          <a className={styles.darkButton} href={joinWhatsappUrl} target="_blank" rel="noopener noreferrer">
+            <span className={styles.joinButtonText}>
+              <span>Join via WhatsApp</span>
+              <span lang="zh">WhatsApp 加入</span>
+            </span>
+          </a>
+        </div>
+      </section>
     </PageShell>
   );
 }

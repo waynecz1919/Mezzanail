@@ -18,19 +18,18 @@ export const luckyDrawStatus = {
 export const memberPrivilegeCopy = {
   howItWorks: {
     join: {
-      title: "Join as a member",
-      titleZh: "加入会员",
-      text: "Joining Mezzanail as a member automatically enters you into that month's Lucky Draw.",
-      textZh: "加入 Mezzanail 会员，即自动参与该月份的幸运抽奖。",
+      title: "New members",
+      titleZh: "新会员",
+      text: "Every new member is automatically entered into that month's Lucky Draw.",
+      textZh: "每位新会员加入后，自动参与该月份的幸运抽奖。",
     },
     topUp: {
-      title: "Top up your member credits",
-      titleZh: "会员充值",
-      text: "Topping up your member credits also automatically enters you into that month's Lucky Draw.",
-      textZh: "会员充值也会自动参与该月份的幸运抽奖。",
+      title: "Every top-up counts",
+      titleZh: "每次充值",
+      text: "Every time you top up your member credits, you are automatically entered into that month's Lucky Draw.",
+      textZh: "每次会员充值，都会自动参与该月份的幸运抽奖。",
     },
   },
-  becomeMemberText: "",
 };
 
 export function getLuckyDrawStatusLabel() {

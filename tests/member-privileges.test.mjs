@@ -110,7 +110,7 @@ test("product prize photos stay contained in even tiles and featured photos keep
 
   assert.match(photoFrameStyles, /aspect-ratio:\s*4\s*\/\s*3/);
   assert.match(photoFrameStyles, /padding:\s*14px/);
-  assert.match(photoFrameStyles, /background:\s*#fffdfa/);
+  assert.match(photoFrameStyles, /background:\s*#fff(?:;|\s)/);
   assert.match(imageStyles, /width:\s*auto/);
   assert.match(imageStyles, /height:\s*auto/);
   assert.match(imageStyles, /max-width:\s*100%/);
@@ -142,10 +142,9 @@ test("the routes are static, canonical, listed in the sitemap and contain no API
   assert.doesNotMatch(allPages, /fetch\s*\(|\/api\/|DATABASE_URL|@\/lib\/db/);
 });
 
-test("Preview placeholders remain fallbacks and Production omits the empty become-member block", () => {
+test("the member join block always uses bilingual WhatsApp copy and no membership-center CTA", () => {
   const pages = read("components/member-privileges/MemberPrivilegesPages.tsx");
   const config = read("config/member-privileges.ts");
-  assert.match(pages, /How to become a member: to be supplied by Mezzanail/);
   assert.match(pages, /const previewOrEmpty = \(value: string, placeholder: string\) =>/);
   assert.doesNotMatch(pages, /\[Membership details to be supplied by Mezzanail\]/);
   assert.doesNotMatch(pages, /\[Entry rule to be confirmed by Mezzanail\]/);
@@ -154,16 +153,35 @@ test("Preview placeholders remain fallbacks and Production omits the empty becom
   assert.match(pages, /const hasHowItWorks = hasHowItWorksCopy\(howItWorksCopy\)/);
   assert.match(pages, /\{hasHowItWorks && <a className=\{styles\.outlineButton\} href="#how-it-works">How it works<\/a>\}/);
   assert.match(pages, /<HowItWorks copy=\{howItWorksCopy\} \/>/);
-  assert.match(pages, /\{becomeMemberText && \(/);
-  assert.match(pages, /href=\{MEMBER_CENTER_URL\}/);
-  assert.match(config, /becomeMemberText: ""/);
-  assert.doesNotMatch(config, /becomeMemberText: "[^"]+"/);
+  assert.match(pages, /<section className=\{styles\.joinSection\}>/);
+  assert.match(pages, /<h2>Not a member yet\?<\/h2>/);
+  assert.match(pages, /还不是会员？/);
+  assert.match(pages, /Message us on WhatsApp to join\./);
+  assert.match(pages, /请通过 WhatsApp 联系我们加入。/);
+  assert.match(pages, /Join via WhatsApp/);
+  assert.match(pages, /WhatsApp 加入/);
+  assert.match(pages, /href=\{joinWhatsappUrl\} target="_blank" rel="noopener noreferrer"/);
+  assert.match(pages, /getWhatsappUrl\(\s*"en",\s*"membership",\s*"Hi Mezzanail, I'd like to become a member\."/);
+  assert.doesNotMatch(pages, /MEMBER_CENTER_URL|Become a member|How to become a member: to be supplied by Mezzanail/);
+  assert.doesNotMatch(config, /becomeMemberText/);
+});
+
+test("member join WhatsApp href uses the configured WhatsApp destination and exact prefilled message", () => {
+  const site = read("lib/site.ts");
+  const pages = read("components/member-privileges/MemberPrivilegesPages.tsx");
+  const baseUrl = site.match(/whatsappUrl:\s*"([^"]+)"/)?.[1];
+  assert.ok(baseUrl, "the shared WhatsApp URL must remain in site config");
+  assert.match(site, /message(?:: string)? = siteConfig\.whatsappMessages\[context\]\[locale\]/);
+  assert.match(site, /siteConfig\.whatsappUrl[\s\S]*encodeURIComponent\(message\)/);
+  assert.match(pages, /getWhatsappUrl\([\s\S]*"Hi Mezzanail, I'd like to become a member\."/);
+  assert.doesNotMatch(pages, /https:\/\/api\.whatsapp\.com|phone=\d{8,}/);
+  assert.ok(baseUrl.startsWith("https://"));
 });
 
 test("Production-default How it works uses the approved bilingual copy without placeholders", () => {
   const pages = read("components/member-privileges/MemberPrivilegesPages.tsx");
   const config = read("config/member-privileges.ts");
-  const howItWorks = config.match(/howItWorks:\s*\{([\s\S]*?)\n  \},\n  becomeMemberText/)?.[1];
+  const howItWorks = config.match(/howItWorks:\s*\{([\s\S]*?)\n  \},\n};/)?.[1];
   assert.ok(howItWorks, "memberPrivilegeCopy.howItWorks must be configured");
 
   const readStep = (name) => {
@@ -177,16 +195,16 @@ test("Production-default How it works uses the approved bilingual copy without p
   const join = readStep("join");
   const topUp = readStep("topUp");
   assert.deepEqual(join, {
-    title: "Join as a member",
-    titleZh: "加入会员",
-    text: "Joining Mezzanail as a member automatically enters you into that month's Lucky Draw.",
-    textZh: "加入 Mezzanail 会员，即自动参与该月份的幸运抽奖。",
+    title: "New members",
+    titleZh: "新会员",
+    text: "Every new member is automatically entered into that month's Lucky Draw.",
+    textZh: "每位新会员加入后，自动参与该月份的幸运抽奖。",
   });
   assert.deepEqual(topUp, {
-    title: "Top up your member credits",
-    titleZh: "会员充值",
-    text: "Topping up your member credits also automatically enters you into that month's Lucky Draw.",
-    textZh: "会员充值也会自动参与该月份的幸运抽奖。",
+    title: "Every top-up counts",
+    titleZh: "每次充值",
+    text: "Every time you top up your member credits, you are automatically entered into that month's Lucky Draw.",
+    textZh: "每次会员充值，都会自动参与该月份的幸运抽奖。",
   });
 
   const productionCopy = [...Object.values(join), ...Object.values(topUp)].map((value) => value || "");
@@ -201,8 +219,57 @@ test("Production-default How it works uses the approved bilingual copy without p
   assert.match(pages, /<p className=\{styles\.cardChinese\} lang="zh">\{copy\.topUp\.textZh\}<\/p>/);
   assert.match(pages, /<h3>We draw, then announce<\/h3>/);
   assert.match(config, /return "Next draw details coming soon"/);
-  assert.match(pages, /becomeMemberText && \(/);
-  assert.match(config, /becomeMemberText: ""/);
+  assert.match(pages, /We draw, then announce/);
+  assert.doesNotMatch(config, /monthly/i);
+});
+
+test("production-default Member Privileges build output has no bracketed placeholder text", (t) => {
+  const appRoot = resolve(".next/server/app");
+  if (!existsSync(appRoot)) {
+    t.skip("run the production build first to inspect rendered HTML");
+    return;
+  }
+
+  const collectFiles = (directory) => readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = resolve(directory, entry.name);
+    return entry.isDirectory() ? collectFiles(path) : [path];
+  });
+  const htmlFiles = collectFiles(appRoot).filter((path) => {
+    const relativePath = path.slice(appRoot.length).replaceAll("\\", "/");
+    return path.endsWith(".html") && /(?:^|\/)member-privileges(?:\/|\.html$)/.test(relativePath);
+  });
+  if (htmlFiles.length === 0) {
+    t.skip("the production build has no static Member Privileges HTML output");
+    return;
+  }
+
+  const placeholderText = /\[[^\]]*(?:to be supplied|to be confirmed|membership details|entry rule|待[^\]]*(?:提供|确认))[^\]]*\]/iu;
+  const builtPages = htmlFiles.map((path) => [path, read(path)]);
+  assert.ok(builtPages.length >= 3, "the landing page, hub, and round should be statically rendered");
+  for (const [path, html] of builtPages) {
+    assert.doesNotMatch(html, placeholderText, `bracketed placeholder rendered in ${path}`);
+  }
+
+  const landingHtml = builtPages.find(([path]) => /member-privileges\.html$/.test(path))?.[1];
+  assert.ok(landingHtml, "production Member Privileges landing HTML must be present");
+  assert.match(landingHtml, /Not a member yet\?/);
+  assert.match(landingHtml, /Join via WhatsApp/);
+
+  const joinLabelIndex = landingHtml.indexOf("Join via WhatsApp");
+  const anchorStart = landingHtml.lastIndexOf("<a ", joinLabelIndex);
+  const anchorEnd = landingHtml.indexOf("</a>", joinLabelIndex);
+  const joinAnchor = landingHtml.slice(anchorStart, anchorEnd + 4);
+  const builtHref = joinAnchor.match(/href="([^"]+)"/)?.[1]
+    ?.replaceAll("&amp;", "&")
+    .replaceAll("&#x27;", "'");
+  const configUrl = read("lib/site.ts").match(/whatsappUrl:\s*"([^"]+)"/)?.[1];
+  assert.ok(builtHref && configUrl, "rendered join button and configured WhatsApp URL must exist");
+  const actual = new URL(builtHref);
+  const configured = new URL(configUrl);
+  assert.equal(actual.origin, configured.origin);
+  assert.equal(actual.pathname, configured.pathname);
+  assert.equal(actual.searchParams.get("phone"), configured.searchParams.get("phone"));
+  assert.equal(actual.searchParams.get("text"), "Hi Mezzanail, I'd like to become a member.");
 });
 
 test("round intro copy is optional data instead of anniversary-specific page text", () => {
@@ -230,12 +297,13 @@ test("Lucky Draw landing card spans one full desktop column and stacks on phones
   assert.match(mobileStyles, /\.privilegeCard \.goldButton\s*\{\s*width: 100%;/);
 });
 
-test("the header inserts Member Privileges after Offers without changing Book now", () => {
+test("the header places Member Privileges after Membership without changing Book now", () => {
   const navigation = read("config/navigation.ts");
   const shell = read("components/official-site.tsx");
   const messages = read("lib/official-i18n.ts");
-  assert.ok(navigation.indexOf('href: "/promotion"') < navigation.indexOf('href: "/member-privileges"'));
-  assert.ok(navigation.indexOf('href: "/member-privileges"') < navigation.indexOf('href: "/about"'));
+  assert.ok(navigation.indexOf('labelKey: "rewards"') < navigation.indexOf('href: "/member-privileges"'));
+  assert.ok(navigation.indexOf('href: "/member-privileges"') < navigation.indexOf('href: "/promotion"'));
+  assert.ok(navigation.indexOf('href: "/promotion"') < navigation.indexOf('href: "/about"'));
   assert.match(navigation, /MEMBER_PRIVILEGES_NEW_BADGE_ENABLED = true/);
   assert.match(shell, /className="official-desktop-nav"/);
   assert.match(shell, /className="official-mobile-drawer"/);
@@ -244,6 +312,14 @@ test("the header inserts Member Privileges after Offers without changing Book no
   for (const label of ["Member Privileges", "会员专享", "Keistimewaan Ahli"]) {
     assert.ok(messages.includes(label));
   }
+});
+
+test("How it works uses three equal cards on wide screens and keeps tablet layout", () => {
+  const styles = read("components/member-privileges/member-privileges.module.css");
+  const tabletStyles = styles.split("@media (min-width: 700px)")[1]?.split("@media (min-width: 900px)")[0] ?? "";
+  const wideStyles = styles.split("@media (min-width: 1024px)")[1]?.split("@media (max-width: 640px)")[0] ?? "";
+  assert.match(tabletStyles, /\.stepGrid\s*\{\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\);/);
+  assert.match(wideStyles, /\.stepGrid\s*\{\s*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);/);
 });
 
 test("the homepage shortcut appears once after MembershipBanner and before the studio section", () => {
@@ -265,11 +341,12 @@ test("the homepage shortcut appears once after MembershipBanner and before the s
   assert.match(shortcut, /TicketIllustration/);
 });
 
-test("the footer Explore list adds Member Privileges immediately after Offers", () => {
+test("the footer Explore list places Member Privileges immediately after Membership", () => {
   const shell = read("components/official-site.tsx");
   const footer = shell.slice(shell.indexOf("function SiteFooter()"), shell.indexOf("function MobileNav()"));
-  const offersIndex = footer.indexOf('<Link href="/promotion">{t.nav.promo}</Link>');
-  const privilegesIndex = footer.indexOf('<Link href="/member-privileges">{t.nav.memberPrivileges}</Link>');
   const membershipIndex = footer.indexOf("<NavigationLink href={MEMBER_CENTER_URL}>");
-  assert.ok(offersIndex >= 0 && offersIndex < privilegesIndex && privilegesIndex < membershipIndex);
+  const privilegesIndex = footer.indexOf('<Link href="/member-privileges">{t.nav.memberPrivileges}</Link>');
+  const careerIndex = footer.indexOf('<Link href="/job">{t.nav.jobs}</Link>');
+  assert.ok(membershipIndex >= 0 && membershipIndex < privilegesIndex && privilegesIndex < careerIndex);
+  assert.ok(footer.indexOf('<Link href="/promotion">{t.nav.promo}</Link>') < membershipIndex);
 });

@@ -80,8 +80,9 @@ export function isConfiguredUrl(url: string) {
 export function getWhatsappUrl(
   locale: Locale = "en",
   context: WhatsappContext = "general",
+  message: string = siteConfig.whatsappMessages[context][locale],
 ) {
-  return `${siteConfig.whatsappUrl}${siteConfig.whatsappUrl.includes("?") ? "&" : "?"}text=${encodeURIComponent(siteConfig.whatsappMessages[context][locale])}`;
+  return `${siteConfig.whatsappUrl}${siteConfig.whatsappUrl.includes("?") ? "&" : "?"}text=${encodeURIComponent(message)}`;
 }
 
 // Compatibility properties used by the existing membership experience.
