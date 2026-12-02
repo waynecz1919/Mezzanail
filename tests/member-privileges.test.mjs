@@ -88,6 +88,8 @@ test("the public round page renders semantic prize, winner and optional phone co
 test("Grand Jackpot and Big Prizes use photo cards while credits keep existing tables", () => {
   const round = allRoundJson.find(({ slug }) => slug === "7th-anniversary-2026");
   const roundRoute = read("app/member-privileges/lucky-draw/[slug]/page.tsx");
+  const pages = read("components/member-privileges/MemberPrivilegesPages.tsx");
+  const styles = read("components/member-privileges/member-privileges.module.css");
   const grandJackpot = round.groups.find(({ title }) => title === "Grand Jackpot");
   assert.equal(grandJackpot.presentation, "featured-prize");
   assert.equal(grandJackpot.winners[0].prize, "Dyson Supersonic™ Travel hair dryer");
@@ -98,6 +100,14 @@ test("Grand Jackpot and Big Prizes use photo cards while credits keep existing t
   assert.match(roundRoute, /const grandJackpotImage = round\.groups/);
   assert.match(roundRoute, /if \(!grandJackpotImage\) return metadata/);
   assert.match(roundRoute, /images: \[\{[\s\S]*url: grandJackpotImage\.src/);
+  assert.match(pages, /roundAlt: "Illustration of the Round 1 prizes in front of the Mezzanail Nail Studio sign\. The actual prize models are listed on this page\."/);
+  assert.match(pages, /hubAlt: "Illustration of the Round 1 prizes in front of the Mezzanail Nail Studio sign\. The actual prize models are shown on the winners page\."/);
+  assert.match(pages, /Illustration only\. Actual prize models are shown on the <Link href=\{winnersPageHref\}>winners page<\/Link>\./);
+  assert.match(pages, /图片仅供示意，实际奖品型号请见<Link href=\{winnersPageHref\}>得奖名单页<\/Link>。/);
+  assert.match(pages, /<LuckyDrawHeroPhoto winnersPageHref=\{`\/member-privileges\/lucky-draw\/\$\{latestRound\.slug\}`\} \/>/);
+  assert.match(pages, /Illustration only\. Actual prize models are listed below\./);
+  assert.match(pages, /图片仅供示意，实际奖品型号以下方列出为准。/);
+  assert.match(styles, /\.luckyDrawHeroCaption a\s*\{[^}]*text-decoration:\s*underline;/s);
 });
 
 test("product prize photos stay contained in even tiles and featured photos keep their source scale", () => {

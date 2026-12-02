@@ -62,6 +62,18 @@
   text-align: center;
 }
 
+.luckyDrawHeroCaption a {
+  color: var(--priv-gold-dark);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.luckyDrawHeroCaption a:focus-visible {
+  outline: 3px solid var(--priv-gold-dark);
+  outline-offset: 3px;
+}
+
 .luckyDrawHeroImage {
   display: block;
   width: 100%;
