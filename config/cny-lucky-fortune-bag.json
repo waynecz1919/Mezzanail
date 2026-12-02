@@ -1,0 +1,202 @@
+{
+  "route": "/cny/lucky-draw",
+  "feature": {
+    "productionEnabled": false
+  },
+  "translationReviewNote": "Chinese and BM strings are machine-written for this Preview prototype and need Wayne's review.",
+  "campaignNamePlaceholder": {
+    "en": "[Campaign name to be confirmed]",
+    "zh": "[活动名称待确认]",
+    "ms": "[Nama kempen perlu disahkan]"
+  },
+  "assets": {
+    "logo": { "src": "/cny/lucky-draw/mezzanail-wordmark.webp", "width": 720, "height": 240 },
+    "goat": { "src": "/cny/lucky-draw/goat-celebrate.webp", "width": 182, "height": 186 },
+    "bag": { "src": "/cny/lucky-draw/fortune-bag.webp", "width": 117, "height": 113 },
+    "openBag": { "src": "/cny/lucky-draw/fortune-bag-open.webp", "width": 118, "height": 115 },
+    "lantern": { "src": "/cny/lucky-draw/lantern.webp", "width": 148, "height": 302 },
+    "blossoms": { "src": "/cny/lucky-draw/blossoms.webp", "width": 195, "height": 79 }
+  },
+  "copy": {
+    "en": {
+      "year": "Chinese New Year 2027",
+      "ribbon": "Happy Chinese New Year",
+      "title": "Lucky Fortune Bag Draw",
+      "campaignLabel": "Campaign",
+      "wallHeading": "Your fortune bag wall",
+      "wallDescription": "A festive wall of fortune bags, ready for a demo draw.",
+      "drawNow": "Draw Now",
+      "drawing": "Your fortune bags are being drawn…",
+      "tapToOpen": "Tap to open",
+      "openBag": "Open your selected fortune bag",
+      "oneTimeLine": "One-time link for you only",
+      "demoBadge": "DEMO",
+      "demoNotice": "Preview demo only — no real draw, prize, or redemption is issued.",
+      "howToPlay": "How to Play",
+      "steps": [
+        { "title": "Check your entitlement", "text": "[entitlement rule — to be confirmed]" },
+        { "title": "Tap Draw Now", "text": "Tap the button to start your demo draw." },
+        { "title": "Open a fortune bag", "text": "Open the highlighted bag to reveal your sample reward." }
+      ],
+      "prizesInclude": "Prizes Include",
+      "whatCouldBeInside": "What could be inside",
+      "selectPrizeType": "Choose a reward type to read its sample description.",
+      "prizeTypes": [
+        { "id": "service-voucher", "label": "Service Voucher", "description": "Demo sample: a service voucher type. Final details to be confirmed." },
+        { "id": "bonus-credit", "label": "Bonus Credit", "description": "Demo sample: a bonus credit type. Final details to be confirmed." },
+        { "id": "product-gift", "label": "Product Gift", "description": "Demo sample: a product gift type. Final details to be confirmed." },
+        { "id": "surprises", "label": "And more surprises", "description": "Demo sample: another reward type. Final details to be confirmed." }
+      ],
+      "viewFullRules": "View Full Rules",
+      "rulesTitle": "Full Rules",
+      "rules": [
+        "Prizes cannot be exchanged for cash.",
+        "The shop's decision is final.",
+        "One draw per link.",
+        "Link validity: [10] minutes."
+      ],
+      "close": "Close",
+      "invalidTitle": "This link is not valid.",
+      "expiredTitle": "This link has expired. Please ask our team for a new one.",
+      "usedTitle": "This draw has already been used.",
+      "usedAfterDone": "Your draw has been used.",
+      "resultTitle": "Your demo reward",
+      "prizeName": "Sample reward name — to be confirmed",
+      "prizeType": "Service Voucher — demo sample",
+      "referenceCodeLabel": "Reference code",
+      "validityLabel": "Validity",
+      "demoValidity": "Demo only — prize validity to be confirmed.",
+      "showThisScreen": "Show this screen to our team.",
+      "done": "Done",
+      "demoResultNote": "Demo sample only. This is not a real reward.",
+      "wallAccessibleName": "Wall of 50 closed fortune bags",
+      "selectedBagAnnouncement": "Bag selected. Tap the open button to reveal your demo result."
+    },
+    "zh": {
+      "year": "2027年农历新年",
+      "ribbon": "新春快乐",
+      "title": "幸运抽福袋",
+      "campaignLabel": "活动",
+      "wallHeading": "幸运福袋墙",
+      "wallDescription": "喜庆的福袋墙，供您体验演示抽奖。",
+      "drawNow": "立即抽奖",
+      "drawing": "福袋正在抽取中……",
+      "tapToOpen": "点击打开",
+      "openBag": "打开选中的福袋",
+      "oneTimeLine": "此链接仅供您本人使用一次",
+      "demoBadge": "演示",
+      "demoNotice": "仅供预览演示——不会进行真实抽奖、发放奖品或兑换。",
+      "howToPlay": "游戏方式",
+      "steps": [
+        { "title": "确认参与资格", "text": "[entitlement rule — to be confirmed]" },
+        { "title": "点击立即抽奖", "text": "点击按钮开始体验演示抽奖。" },
+        { "title": "打开福袋", "text": "打开高亮福袋，查看示例奖励。" }
+      ],
+      "prizesInclude": "奖品类型",
+      "whatCouldBeInside": "福袋可能包含什么",
+      "selectPrizeType": "选择奖励类型，查看示例说明。",
+      "prizeTypes": [
+        { "id": "service-voucher", "label": "服务礼券", "description": "演示示例：服务礼券类型。最终详情待确认。" },
+        { "id": "bonus-credit", "label": "奖励积分", "description": "演示示例：奖励积分类型。最终详情待确认。" },
+        { "id": "product-gift", "label": "产品礼品", "description": "演示示例：产品礼品类型。最终详情待确认。" },
+        { "id": "surprises", "label": "更多惊喜", "description": "演示示例：其他奖励类型。最终详情待确认。" }
+      ],
+      "viewFullRules": "查看完整规则",
+      "rulesTitle": "完整规则",
+      "rules": [
+        "奖品不可兑换现金。",
+        "本店保留最终决定权。",
+        "每个链接限抽一次。",
+        "链接有效期：[10]分钟。"
+      ],
+      "close": "关闭",
+      "invalidTitle": "此链接无效。",
+      "expiredTitle": "此链接已过期。请向我们的团队索取新链接。",
+      "usedTitle": "此抽奖链接已使用。",
+      "usedAfterDone": "您的抽奖已使用。",
+      "resultTitle": "您的演示奖励",
+      "prizeName": "示例奖励名称——待确认",
+      "prizeType": "服务礼券——演示示例",
+      "referenceCodeLabel": "参考编号",
+      "validityLabel": "有效期",
+      "demoValidity": "仅供演示——奖品有效期待确认。",
+      "showThisScreen": "请向我们的团队出示此画面。",
+      "done": "完成",
+      "demoResultNote": "仅供演示示例，不是真实奖励。",
+      "wallAccessibleName": "由50个未打开福袋组成的福袋墙",
+      "selectedBagAnnouncement": "已选中福袋。点击打开按钮查看演示结果。"
+    },
+    "ms": {
+      "year": "Tahun Baharu Cina 2027",
+      "ribbon": "Selamat Tahun Baharu Cina",
+      "title": "Cabutan Beg Tuah",
+      "campaignLabel": "Kempen",
+      "wallHeading": "Dinding beg tuah anda",
+      "wallDescription": "Dinding beg tuah perayaan untuk cabutan demo.",
+      "drawNow": "Cabut Sekarang",
+      "drawing": "Beg tuah sedang dicabut…",
+      "tapToOpen": "Ketik untuk buka",
+      "openBag": "Buka beg tuah yang dipilih",
+      "oneTimeLine": "Pautan sekali guna untuk anda sahaja",
+      "demoBadge": "DEMO",
+      "demoNotice": "Demo pratonton sahaja — tiada cabutan, hadiah atau penebusan sebenar.",
+      "howToPlay": "Cara Bermain",
+      "steps": [
+        { "title": "Semak kelayakan anda", "text": "[entitlement rule — to be confirmed]" },
+        { "title": "Ketik Cabut Sekarang", "text": "Ketik butang untuk memulakan cabutan demo." },
+        { "title": "Buka beg tuah", "text": "Buka beg yang diserlahkan untuk melihat ganjaran sampel." }
+      ],
+      "prizesInclude": "Jenis Hadiah",
+      "whatCouldBeInside": "Apa yang mungkin ada di dalam",
+      "selectPrizeType": "Pilih jenis ganjaran untuk membaca penerangan sampelnya.",
+      "prizeTypes": [
+        { "id": "service-voucher", "label": "Baucar Perkhidmatan", "description": "Sampel demo: jenis baucar perkhidmatan. Butiran akhir akan disahkan." },
+        { "id": "bonus-credit", "label": "Kredit Bonus", "description": "Sampel demo: jenis kredit bonus. Butiran akhir akan disahkan." },
+        { "id": "product-gift", "label": "Hadiah Produk", "description": "Sampel demo: jenis hadiah produk. Butiran akhir akan disahkan." },
+        { "id": "surprises", "label": "Dan kejutan lain", "description": "Sampel demo: jenis ganjaran lain. Butiran akhir akan disahkan." }
+      ],
+      "viewFullRules": "Lihat Peraturan Penuh",
+      "rulesTitle": "Peraturan Penuh",
+      "rules": [
+        "Hadiah tidak boleh ditukar dengan wang tunai.",
+        "Keputusan kedai adalah muktamad.",
+        "Satu cabutan bagi setiap pautan.",
+        "Pautan sah selama [10] minit."
+      ],
+      "close": "Tutup",
+      "invalidTitle": "Pautan ini tidak sah.",
+      "expiredTitle": "Pautan ini telah tamat tempoh. Sila minta pautan baharu daripada pasukan kami.",
+      "usedTitle": "Cabutan ini telah digunakan.",
+      "usedAfterDone": "Cabutan anda telah digunakan.",
+      "resultTitle": "Ganjaran demo anda",
+      "prizeName": "Nama hadiah sampel — untuk disahkan",
+      "prizeType": "Baucar Perkhidmatan — sampel demo",
+      "referenceCodeLabel": "Kod rujukan",
+      "validityLabel": "Tempoh sah",
+      "demoValidity": "Demo sahaja — tempoh sah hadiah perlu disahkan.",
+      "showThisScreen": "Tunjukkan skrin ini kepada pasukan kami.",
+      "done": "Selesai",
+      "demoResultNote": "Sampel demo sahaja. Ini bukan ganjaran sebenar.",
+      "wallAccessibleName": "Dinding dengan 50 beg tuah yang belum dibuka",
+      "selectedBagAnnouncement": "Beg telah dipilih. Ketik butang buka untuk melihat hasil demo."
+    }
+  },
+  "steps": [
+    { "icon": "/cny/lucky-draw/step-one.webp", "width": 55, "height": 52 },
+    { "icon": "/cny/lucky-draw/step-two.webp", "width": 57, "height": 52 },
+    { "icon": "/cny/lucky-draw/step-three.webp", "width": 58, "height": 52 }
+  ],
+  "prizeIcons": {
+    "service-voucher": { "src": "/cny/lucky-draw/prize-voucher.webp", "width": 109, "height": 74 },
+    "bonus-credit": { "src": "/cny/lucky-draw/prize-gift.webp", "width": 90, "height": 82 },
+    "product-gift": { "src": "/cny/lucky-draw/prize-gift.webp", "width": 90, "height": 82 },
+    "surprises": { "src": "/cny/lucky-draw/prize-surprise.webp", "width": 95, "height": 83 }
+  },
+  "demoResult": {
+    "nameKey": "prizeName",
+    "typeKey": "prizeType",
+    "referenceCode": "DEMO-CNY27-001",
+    "validityKey": "demoValidity",
+    "isDemo": true
+  }
+}
