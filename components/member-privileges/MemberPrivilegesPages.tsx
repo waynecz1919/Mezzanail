@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { OfficialFrame } from "@/components/official-site";
-import { TicketIllustration } from "@/components/member-privileges/TicketIllustration";
 import styles from "@/components/member-privileges/member-privileges.module.css";
 import {
   getLuckyDrawStatusLabel,
@@ -13,6 +12,13 @@ import { luckyDrawRounds, type LuckyDrawRound } from "@/content/lucky-draw/round
 import { getWhatsappUrl, siteConfig } from "@/lib/site";
 
 const isPreviewBuild = process.env.VERCEL_ENV !== "production";
+const luckyDrawHeroImage = {
+  src: "/lucky-draw/7th-anniversary-2026/hero-prizes.webp",
+  roundAlt: "Illustration of the Round 1 prizes in front of the Mezzanail Nail Studio sign. The actual prize models are listed on this page.",
+  hubAlt: "Illustration of the Round 1 prizes in front of the Mezzanail Nail Studio sign. The actual prize models are shown on the winners page.",
+  width: 1280,
+  height: 1280,
+};
 
 function PageShell({ children }: { children: React.ReactNode }) {
   return (
@@ -37,6 +43,38 @@ function Breadcrumbs({ items }: { items: Array<{ label: string; href?: string }>
 
 function MemberStatusChip() {
   return <span className={styles.statusChip}>{getLuckyDrawStatusLabel()}</span>;
+}
+
+function LuckyDrawHeroPhoto({ compact = false, winnersPageHref }: { compact?: boolean; winnersPageHref?: string }) {
+  return (
+    <figure className={`${styles.luckyDrawHeroPhoto}${compact ? ` ${styles.luckyDrawHeroPhotoCompact}` : ""}`}>
+      <div className={styles.luckyDrawHeroFrame}>
+        <Image
+          src={luckyDrawHeroImage.src}
+          alt={compact ? luckyDrawHeroImage.roundAlt : luckyDrawHeroImage.hubAlt}
+          width={luckyDrawHeroImage.width}
+          height={luckyDrawHeroImage.height}
+          sizes="(max-width: 640px) calc(100vw - 28px), (max-width: 899px) calc(100vw - 40px), 45vw"
+          quality={80}
+          priority
+          className={styles.luckyDrawHeroImage}
+        />
+      </div>
+      <figcaption className={styles.luckyDrawHeroCaption}>
+        {compact ? (
+          <>
+            <span>Illustration only. Actual prize models are listed below.</span>
+            <span lang="zh">图片仅供示意，实际奖品型号以下方列出为准。</span>
+          </>
+        ) : winnersPageHref ? (
+          <>
+            <span>Illustration only. Actual prize models are shown on the <Link href={winnersPageHref}>winners page</Link>.</span>
+            <span lang="zh">图片仅供示意，实际奖品型号请见<Link href={winnersPageHref}>得奖名单页</Link>。</span>
+          </>
+        ) : null}
+      </figcaption>
+    </figure>
+  );
 }
 
 export function MemberPrivilegesLanding() {
@@ -222,8 +260,8 @@ export function LuckyDrawHub() {
   return (
     <PageShell>
       <section className={styles.hero}>
-        <div className={`${styles.shell} ${styles.hubHero}`}>
-          <div>
+        <div className={`${styles.shell} ${styles.luckyDrawHeroLayout}`}>
+          <div className={styles.luckyDrawHeroCopy}>
             <Breadcrumbs items={[
               { label: "Member Privileges", href: "/member-privileges" },
               { label: "Lucky Draw" },
@@ -237,7 +275,7 @@ export function LuckyDrawHub() {
               {hasHowItWorks && <a className={styles.outlineButton} href="#how-it-works">How it works</a>}
             </div>
           </div>
-          <TicketIllustration className={styles.ticketIllustration} />
+          {latestRound && <LuckyDrawHeroPhoto winnersPageHref={`/member-privileges/lucky-draw/${latestRound.slug}`} />}
         </div>
       </section>
 
@@ -355,22 +393,25 @@ export function LuckyDrawRoundPage({ round }: { round: RoundData }) {
   return (
     <PageShell>
       <section className={styles.hero}>
-        <div className={styles.shell}>
-          <Breadcrumbs items={[
-            { label: "Member Privileges", href: "/member-privileges" },
-            { label: "Lucky Draw", href: "/member-privileges/lucky-draw" },
-            { label: round.title.en },
-          ]} />
-          <p className={styles.eyebrow}>Lucky Draw</p>
-          <h1 className={styles.display}>{round.headline.en}</h1>
-          <p className={styles.chineseLine}>{round.headline.zh}</p>
-          {round.intro && <p className={styles.lede}>{round.intro}</p>}
-          {round.introZh && <p className={styles.chineseLine} lang="zh">{round.introZh}</p>}
-          <div className={styles.summaryGrid}>
-            <div><span>Campaign period</span><strong>{round.campaignPeriodText}</strong></div>
-            <div><span>Draws completed</span><strong>{round.drawDatesText}</strong></div>
-            <div><span>Winners</span><strong>{round.winnerCount}</strong></div>
+        <div className={`${styles.shell} ${styles.luckyDrawHeroLayout} ${styles.luckyDrawHeroLayoutCompact}`}>
+          <div className={styles.luckyDrawHeroCopy}>
+            <Breadcrumbs items={[
+              { label: "Member Privileges", href: "/member-privileges" },
+              { label: "Lucky Draw", href: "/member-privileges/lucky-draw" },
+              { label: round.title.en },
+            ]} />
+            <p className={styles.eyebrow}>Lucky Draw</p>
+            <h1 className={styles.display}>{round.headline.en}</h1>
+            <p className={styles.chineseLine}>{round.headline.zh}</p>
+            {round.intro && <p className={styles.lede}>{round.intro}</p>}
+            {round.introZh && <p className={styles.chineseLine} lang="zh">{round.introZh}</p>}
+            <div className={styles.summaryGrid}>
+              <div><span>Campaign period</span><strong>{round.campaignPeriodText}</strong></div>
+              <div><span>Draws completed</span><strong>{round.drawDatesText}</strong></div>
+              <div><span>Winners</span><strong>{round.winnerCount}</strong></div>
+            </div>
           </div>
+          <LuckyDrawHeroPhoto compact />
         </div>
       </section>
 
