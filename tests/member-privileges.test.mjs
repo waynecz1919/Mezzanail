@@ -181,7 +181,7 @@ test("member join WhatsApp href uses the configured WhatsApp destination and exa
 test("Production-default How it works uses the approved bilingual copy without placeholders", () => {
   const pages = read("components/member-privileges/MemberPrivilegesPages.tsx");
   const config = read("config/member-privileges.ts");
-  const howItWorks = config.match(/howItWorks:\s*\{([\s\S]*?)\n  \},\n};/)?.[1];
+  const howItWorks = config.match(/howItWorks:\s*\{([\s\S]*?)\r?\n  \},\r?\n};/)?.[1];
   assert.ok(howItWorks, "memberPrivilegeCopy.howItWorks must be configured");
 
   const readStep = (name) => {
