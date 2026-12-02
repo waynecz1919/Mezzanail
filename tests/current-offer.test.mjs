@@ -170,6 +170,16 @@ test("ZH and MS service names stay in English for offers and homepage service ca
 test("the homepage hero slideshow uses the supplied localized images in approved order", () => {
   const slides = [
     {
+      src: "/brand/hero/hero-lucky-draw.jpg",
+      position: "50% 60%",
+      alt: [
+        "Illustration of the Lucky Draw prizes on a display podium",
+        "幸运抽奖奖品展示示意图",
+        "Ilustrasi hadiah Cabutan Bertuah di atas pentas paparan",
+      ],
+      slogan: ["Our member Lucky Draw.", "会员幸运抽奖", "Cabutan Bertuah untuk ahli."],
+    },
+    {
       src: "/brand/hero/hero-1-v2.jpg",
       position: "50% 70%",
       alt: [
@@ -212,7 +222,7 @@ test("the homepage hero slideshow uses the supplied localized images in approved
   ];
   const heroImageList = homepageConfig.match(/heroImages:\s*\[([\s\S]*?)\n  \],/)?.[1] ?? "";
 
-  assert.equal((heroImageList.match(/src:\s*"\/brand\/hero\/hero-(?:1-v2|[234])\.jpg"/g) ?? []).length, 4);
+  assert.equal((heroImageList.match(/src:\s*"\/brand\/hero\/hero-(?:lucky-draw|1-v2|[234])\.jpg"/g) ?? []).length, 5);
   let previousImageIndex = -1;
   for (const slide of slides) {
     const imageIndex = heroImageList.indexOf(`src: "${slide.src}"`);

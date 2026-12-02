@@ -187,8 +187,9 @@ test("hero eyebrow, accessible title and booking action are localized in en, zh 
   assert.doesNotMatch(homeHero, /heroCopy\.lede/);
 });
 
-test("premium slogans rotate with the four images without adding headings or live announcements", () => {
+test("premium slogans rotate with the five images without adding headings or live announcements", () => {
   for (const slogan of [
+    "Our member Lucky Draw.", "会员幸运抽奖", "Cabutan Bertuah untuk ahli.",
     "Artistry at your fingertips.", "指尖上的艺术", "Seni di hujung jari.",
     "Precision in every stroke.", "每一笔，都是讲究", "Teliti dalam setiap sapuan.",
     "Effortless elegance, every day.", "优雅，成为日常", "Anggun, setiap hari.",
