@@ -14,7 +14,7 @@ import { getWhatsappUrl, siteConfig } from "@/lib/site";
 const isPreviewBuild = process.env.VERCEL_ENV !== "production";
 const luckyDrawHeroImage = {
   src: "/lucky-draw/7th-anniversary-2026/hero-prizes.webp",
-  alt: "Round 1 prizes: Xiaomi Robot Vacuum S40C, Dyson Supersonic hair dryer and Apple Watch, displayed in front of the Mezzanail Nail Studio sign.",
+  alt: "Illustration of the Round 1 prizes in front of the Mezzanail Nail Studio sign. The actual prize models are listed on this page.",
   width: 1280,
   height: 1280,
 };
@@ -46,18 +46,24 @@ function MemberStatusChip() {
 
 function LuckyDrawHeroPhoto({ compact = false }: { compact?: boolean }) {
   return (
-    <div className={`${styles.luckyDrawHeroPhoto}${compact ? ` ${styles.luckyDrawHeroPhotoCompact}` : ""}`}>
-      <Image
-        src={luckyDrawHeroImage.src}
-        alt={luckyDrawHeroImage.alt}
-        width={luckyDrawHeroImage.width}
-        height={luckyDrawHeroImage.height}
-        sizes="(max-width: 640px) calc(100vw - 28px), (max-width: 899px) calc(100vw - 40px), 45vw"
-        quality={80}
-        priority
-        className={styles.luckyDrawHeroImage}
-      />
-    </div>
+    <figure className={`${styles.luckyDrawHeroPhoto}${compact ? ` ${styles.luckyDrawHeroPhotoCompact}` : ""}`}>
+      <div className={styles.luckyDrawHeroFrame}>
+        <Image
+          src={luckyDrawHeroImage.src}
+          alt={luckyDrawHeroImage.alt}
+          width={luckyDrawHeroImage.width}
+          height={luckyDrawHeroImage.height}
+          sizes="(max-width: 640px) calc(100vw - 28px), (max-width: 899px) calc(100vw - 40px), 45vw"
+          quality={80}
+          priority
+          className={styles.luckyDrawHeroImage}
+        />
+      </div>
+      <figcaption className={styles.luckyDrawHeroCaption}>
+        <span>Illustration only. Actual prize models are listed below.</span>
+        <span lang="zh">图片仅供示意，实际奖品型号以下方列出为准。</span>
+      </figcaption>
+    </figure>
   );
 }
 

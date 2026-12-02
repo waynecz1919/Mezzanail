@@ -35,8 +35,12 @@
   grid-area: photo;
   width: 100%;
   max-width: 520px;
-  aspect-ratio: 1;
   justify-self: center;
+  margin: 0;
+}
+
+.luckyDrawHeroFrame {
+  aspect-ratio: 1;
   overflow: hidden;
   border-radius: 28px;
   background: #fffdfa;
@@ -45,6 +49,17 @@
 
 .luckyDrawHeroPhotoCompact {
   max-width: 420px;
+}
+
+.luckyDrawHeroCaption {
+  display: grid;
+  gap: 3px;
+  margin-top: 12px;
+  color: var(--priv-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .luckyDrawHeroImage {
