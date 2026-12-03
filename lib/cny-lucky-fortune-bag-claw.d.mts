@@ -1,0 +1,39 @@
+export type BagPosition = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  canvasWidth: number;
+  canvasHeight: number;
+  tilt: number;
+};
+
+export type FortuneBag = {
+  id: string;
+  color: "red" | "gold" | "pink" | "orange" | "jade";
+  grabbable: boolean;
+  depth: number;
+  phone: BagPosition;
+  pad: BagPosition;
+};
+
+export type DemoState = "ready" | "result" | "used" | "expired" | "invalid";
+export declare const DEMO_STATES: DemoState[];
+export declare const DRAW_BEAT_SECONDS: number[];
+export declare function createBagLayout(): FortuneBag[];
+export declare function pickBagUnderClaw(
+  layout: FortuneBag[],
+  clawXPercent: number,
+  layoutName: "phone" | "pad",
+): FortuneBag | null;
+export declare function isClawDemoEnabled(
+  environment: string | undefined,
+  featureFlag: { developmentEnabled?: boolean; previewEnabled?: boolean; productionEnabled?: boolean },
+): boolean;
+export declare function canStartDemoDraw(phase: string, alreadyStarted: boolean): boolean;
+export declare function parseDemoState(
+  demoValue: string | string[] | undefined,
+  prizeValue: string | string[] | undefined,
+  allowedPrizeIds?: string[],
+): { state: DemoState; demoMode: boolean; prizeId: string | null };
+export declare function buildDemoUrl(state: DemoState, prizeId?: string | null): string;

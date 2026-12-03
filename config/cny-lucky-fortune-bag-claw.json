@@ -1,0 +1,60 @@
+{
+  "featureFlag": {
+    "developmentEnabled": true,
+    "previewEnabled": true,
+    "productionEnabled": false
+  },
+  "campaign": {
+    "year": 2027,
+    "name": "羊羊得亿",
+    "pageTitle": "Lucky Fortune Bag Draw"
+  },
+  "howToPlay": [
+    {
+      "title": "Check your entitlement",
+      "text": "[entitlement rule — to be confirmed]"
+    },
+    {
+      "title": "Tap Draw Now",
+      "text": "The claw will grab a bag. Joystick nudges are visual only and do not change your sample result."
+    },
+    {
+      "title": "Open a fortune bag",
+      "text": "Tap the bag to reveal your sample reward."
+    }
+  ],
+  "prizeTypes": [
+    {
+      "name": "Service Voucher",
+      "description": "Sample category only. Final CNY reward details are to be confirmed."
+    },
+    {
+      "name": "Bonus Credit",
+      "description": "Sample category only. Final CNY reward details are to be confirmed."
+    },
+    {
+      "name": "Product Gift",
+      "description": "Sample category only. Final CNY reward details are to be confirmed."
+    },
+    {
+      "name": "More surprises",
+      "description": "Sample category only. Final CNY reward details are to be confirmed."
+    }
+  ],
+  "sampleResults": [
+    {
+      "id": "sample-extra-service",
+      "name": "Sample service voucher",
+      "type": "Service Voucher",
+      "referenceCode": "DEMO-CNY27-001",
+      "validity": "Demo only — final prize validity is to be confirmed."
+    }
+  ],
+  "rules": [
+    "Sample rules only — final wording is to be confirmed.",
+    "Prizes cannot be exchanged for cash.",
+    "The shop's decision is final.",
+    "One draw per link.",
+    "This link is valid for [10] minutes."
+  ]
+}
