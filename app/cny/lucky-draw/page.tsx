@@ -7,8 +7,8 @@ import { isClawDemoEnabled, parseDemoState } from "@/lib/cny-lucky-fortune-bag-c
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Lucky Fortune Bag Draw Demo",
-  description: "A private sample draw prototype.",
+  title: drawSettings.copy.en.documentTitle,
+  description: drawSettings.copy.en.metaDescription,
   robots: { index: false, follow: false, noarchive: true, nocache: true },
   referrer: "no-referrer",
 };

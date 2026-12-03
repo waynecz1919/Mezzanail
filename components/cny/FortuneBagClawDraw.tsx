@@ -9,6 +9,7 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { useLanguage } from "@/components/providers";
 import drawSettings from "@/config/cny-lucky-fortune-bag-claw.json";
 import { fortuneBagClawAssetMap as assets } from "@/config/cny-lucky-fortune-bag-claw-assets";
 import {
@@ -25,21 +26,6 @@ type Phase = DemoState | "requesting" | "sweeping" | "dropping" | "carrying" | "
 type DialogName = "howToPlay" | "prizes" | "rules" | null;
 type SampleResult = (typeof drawSettings.sampleResults)[number];
 type CustomStyle = CSSProperties & Record<string, string | number | undefined>;
-
-const blessings = [
-  "新年快乐",
-  "万事如意",
-  "羊年大吉",
-  "恭喜发财",
-  "心想事成",
-  "财源广进",
-  "吉祥如意",
-  "大吉大利",
-  "福星高照",
-  "步步高升",
-  "羊羊得亿",
-  "平安喜乐",
-];
 
 const blessingPositions = [
   [18, 18], [82, 24], [50, 30], [16, 40], [84, 43], [16, 59],
@@ -74,6 +60,8 @@ export default function FortuneBagClawDraw({
   demoMode: initialDemoMode,
   initialPrizeId,
 }: FortuneBagClawDrawProps) {
+  const { locale } = useLanguage();
+  const copy = drawSettings.copy[locale];
   const layout = useMemo(() => createBagLayout(), []);
   const priorityBagIds = useMemo(
     () => new Set(layout.filter((bag) => bag.grabbable).slice(0, 5).map((bag) => bag.id)),
@@ -377,7 +365,7 @@ export default function FortuneBagClawDraw({
       setDrawStartedState(false);
       setPhase("ready");
       replaceDemoUrl("ready");
-      setDrawError("The sample draw could not start. Please try again.");
+      setDrawError(copy.drawError);
     }
   }
 
@@ -451,28 +439,34 @@ export default function FortuneBagClawDraw({
   }
 
   const currentBag = winnerBagId ? layout.find((bag) => bag.id === winnerBagId) ?? null : null;
+  const displayResult = drawResult
+    ? copy.sampleResults.find((result) => result.id === drawResult.id) ?? copy.sampleResults[0]
+    : null;
+  const resultCategory = drawResult
+    ? copy.prizeTypes.find((type) => type.id === drawResult.categoryId)
+    : null;
   const isDrawing = phase === "requesting" || phase === "sweeping" || phase === "dropping" || phase === "carrying";
   const isTerminalState = phase === "invalid" || phase === "expired" || phase === "used";
   const hasPrizeDialog = phase === "result" && drawResult !== null;
 
   return (
-    <main className={styles.page} aria-label="Lucky Fortune Bag Draw demo">
+    <main className={styles.page} aria-label={copy.pageLabel}>
       <section className={styles.machineScreen}>
         <header className={styles.titleArea}>
           <div className={styles.titleCopy}>
             <p className={styles.campaignName}>
-              CHINESE NEW YEAR {drawSettings.campaign.year} <span aria-hidden="true">·</span> {drawSettings.campaign.name}
+              {copy.campaignEyebrow} {drawSettings.campaignYear} <span aria-hidden="true">·</span> {drawSettings.campaignName}
             </p>
-            <h1>{drawSettings.campaign.pageTitle}</h1>
+            <h1>{copy.pageTitle}</h1>
           </div>
-          {demoMode ? <span className={styles.demoBadge}>DEMO</span> : null}
+          {demoMode ? <span className={styles.demoBadge}>{copy.demoBadge}</span> : null}
         </header>
 
         <div
           className={styles.machineStage}
           ref={stageRef}
           role="group"
-          aria-label="Fortune bag claw machine"
+          aria-label={copy.machineLabel}
         >
           <Image
             className={cx(styles.lantern, styles.leftLantern)}
@@ -497,7 +491,7 @@ export default function FortuneBagClawDraw({
           <div className={styles.machineRail} aria-hidden="true">
             <span className={styles.railLight} />
           </div>
-          <div className={styles.pileArea} role="group" aria-label="16 grabbable fortune bags with decorative bags">
+          <div className={styles.pileArea} role="group" aria-label={copy.bagPileLabel}>
             {layout.map((bag) => {
               const hiddenByClaw = bag.grabbable && bagLifted && bag.id === winnerBagId;
               return (
@@ -557,7 +551,7 @@ export default function FortuneBagClawDraw({
 
           {countdown !== null ? (
             <div className={styles.countdown} role="status" aria-live="assertive" aria-atomic="true">
-              {["", "一", "二", "三", "四", "五"][countdown]}
+              {copy.countdownWords[countdown]}
             </div>
           ) : null}
           {beatIndex >= 0 && isDrawing ? (
@@ -571,12 +565,12 @@ export default function FortuneBagClawDraw({
                 <Image src={assets.decorations.burst} width={150} height={150} sizes="150px" alt="" loading="lazy" />
                 <Image src={assets.decorations.petal} width={34} height={34} sizes="34px" alt="" loading="lazy" />
               </div>
-              <p className={styles.stageEyebrow}>羊年大吉</p>
+              <p className={styles.stageEyebrow}>{copy.stageGreeting}</p>
               {currentBag ? (
                 <button
                   className={cx(styles.stageBag, phase === "opening" && styles.suspenseBag)}
                   type="button"
-                  aria-label="Tap to open your fortune bag"
+                  aria-label={copy.openBagLabel}
                   onClick={revealSampleResult}
                   onKeyDown={handleBagKeyDown}
                   disabled={phase !== "landed"}
@@ -593,13 +587,13 @@ export default function FortuneBagClawDraw({
                 </button>
               ) : null}
               {phase === "landed" ? (
-                <p className={styles.tapBagHint}>Tap the bag to reveal your sample reward</p>
+                <p className={styles.tapBagHint}>{copy.tapBagHint}</p>
               ) : (
-                <p className={styles.tapBagHint} aria-live="polite">揭晓祝福 · Your sample reward is on its way</p>
+                <p className={styles.tapBagHint} aria-live="polite">{copy.openingHint}</p>
               )}
               {phase === "opening" ? (
                 <>
-                  {blessings.map((blessing, index) => (
+                  {copy.blessings.map((blessing, index) => (
                     <span
                       key={blessing}
                       className={styles.blessing}
@@ -625,14 +619,14 @@ export default function FortuneBagClawDraw({
           {isTerminalState ? (
             <div className={styles.statusOverlay} role="status" aria-live="polite">
               <div className={styles.statusCard}>
-                {phase === "used" ? <h2>Your draw has been used</h2> : null}
-                {phase === "expired" ? <h2>This link has expired. Please ask our team for a new one.</h2> : null}
-                {phase === "invalid" ? <h2>This link is not valid.</h2> : null}
-                {phase === "used" && drawResult ? (
+                {phase === "used" ? <h2>{copy.terminal.usedTitle}</h2> : null}
+                {phase === "expired" ? <h2>{copy.terminal.expiredTitle}</h2> : null}
+                {phase === "invalid" ? <h2>{copy.terminal.invalidTitle}</h2> : null}
+                {phase === "used" && displayResult ? (
                   <p>
-                    Sample result: <strong>{drawResult.name}</strong>
+                    {copy.terminal.sampleResultLabel} <strong>{displayResult.name}</strong>
                     <br />
-                    Reference code: <strong>{drawResult.referenceCode}</strong>
+                    {copy.terminal.referenceCodeLabel} <strong>{displayResult.referenceCode}</strong>
                   </p>
                 ) : null}
               </div>
@@ -642,17 +636,7 @@ export default function FortuneBagClawDraw({
 
         <footer className={styles.console}>
           <p className={cx(styles.hintPill, isDrawing && styles.hintActive)} aria-live="polite">
-            {phase === "ready" ? "Use the joystick to nudge the claw while it moves." : null}
-            {phase === "requesting" ? "Preparing your sample draw…" : null}
-            {phase === "sweeping" ? "五 · 四 · 三 · 二 · 一" : null}
-            {phase === "dropping" ? "The claw is reaching for a bag…" : null}
-            {phase === "carrying" ? "Bringing your bag to the centre…" : null}
-            {phase === "landed" ? "Your fortune bag is ready." : null}
-            {phase === "opening" ? "揭晓祝福 · A sample reward is on its way." : null}
-            {phase === "result" ? "Your sample result is ready." : null}
-            {phase === "used" ? "This draw has already been used." : null}
-            {phase === "expired" ? "Please ask our team for a new link." : null}
-            {phase === "invalid" ? "Open a valid demo link to begin." : null}
+            {copy.hints[phase]}
           </p>
 
           <div className={styles.controlConsole}>
@@ -669,7 +653,7 @@ export default function FortuneBagClawDraw({
             <div
               className={cx(styles.joystickPad, phase === "sweeping" && styles.joystickActive)}
               role="slider"
-              aria-label="Claw joystick. Arrow keys or horizontal movement nudge the claw; this does not change the reward."
+              aria-label={copy.joystickLabel}
               aria-valuemin={-1}
               aria-valuemax={1}
               aria-valuenow={Number(steerValue.toFixed(1))}
@@ -692,9 +676,8 @@ export default function FortuneBagClawDraw({
                 <span className={styles.joystickBall} />
               </span>
             </div>
-            <div className={styles.goodLuckSeal} aria-label="羊年大吉">
-              <span>羊年</span>
-              <span>大吉</span>
+            <div className={styles.goodLuckSeal} aria-label={copy.sealLabel}>
+              {copy.sealLines.map((line) => <span key={line}>{line}</span>)}
             </div>
           </div>
 
@@ -704,10 +687,10 @@ export default function FortuneBagClawDraw({
             onClick={handleDrawNow}
             disabled={phase !== "ready"}
           >
-            {phase === "requesting" ? "Preparing…" : phase === "sweeping" ? "五、四、三、二、一" : "Draw Now"}
+            {phase === "requesting" ? copy.preparing : phase === "sweeping" ? copy.drawCountdown : copy.drawButton}
           </button>
           <p className={styles.demoNotice}>
-            One-time link for you only. Preview demo only; no real draw or redemption is issued.
+            {copy.demoNotice}
           </p>
           {drawError ? <p className={styles.drawError} role="alert">{drawError}</p> : null}
 
@@ -721,10 +704,10 @@ export default function FortuneBagClawDraw({
               }}
               aria-haspopup="dialog"
             >
-              What could be inside?
+              {copy.actions.whatCouldBeInside}
             </button>
             <button className={styles.secondaryButton} type="button" onClick={handleReplay} disabled={drawStartedState}>
-              Replay demo
+              {copy.actions.replay}
             </button>
           </div>
           <div className={styles.consoleUtilities}>
@@ -734,13 +717,13 @@ export default function FortuneBagClawDraw({
               aria-pressed={soundOn}
               onClick={() => setSoundOn((current) => !current)}
             >
-              Sound: {soundOn ? "on" : "off"}
+              {copy.actions.sound}: {soundOn ? copy.actions.soundOn : copy.actions.soundOff}
             </button>
             <button className={styles.rulesButton} type="button" onClick={() => setDialog("howToPlay")}>
-              How to Play
+              {copy.actions.howToPlay}
             </button>
             <button className={styles.rulesButton} type="button" onClick={() => setDialog("rules")}>
-              View Full Rules
+              {copy.actions.viewRules}
             </button>
           </div>
         </footer>
@@ -761,25 +744,25 @@ export default function FortuneBagClawDraw({
           >
             <div className={styles.dialogHeader}>
               <h2 id={dialog === "howToPlay" ? "how-to-play-heading" : dialog === "prizes" ? "prize-types-heading" : "full-rules-heading"}>
-                {dialog === "howToPlay" ? "How to Play" : dialog === "prizes" ? "What could be inside?" : "View Full Rules"}
+                {dialog === "howToPlay" ? copy.actions.howToPlay : dialog === "prizes" ? copy.actions.whatCouldBeInside : copy.actions.viewRules}
               </h2>
-              <button className={styles.closeButton} type="button" onClick={() => setDialog(null)} aria-label="Close">
+              <button className={styles.closeButton} type="button" onClick={() => setDialog(null)} aria-label={copy.dialogs.close}>
                 ×
               </button>
             </div>
             {dialog === "howToPlay" ? (
               <ol className={styles.rulesList}>
-                {drawSettings.howToPlay.map((step) => (
+                {copy.howToPlay.map((step) => (
                   <li key={step.title}>
-                    <strong>{step.title}</strong> — {step.text}
+                    <strong>{step.title}</strong>{step.text ? <> — {step.text}</> : null}
                   </li>
                 ))}
               </ol>
             ) : dialog === "prizes" ? (
               <>
-                <p className={styles.dialogIntro}>Sample reward categories. Final CNY details are to be confirmed.</p>
+                <p className={styles.dialogIntro}>{copy.dialogs.prizeIntro}</p>
                 <div className={styles.prizeTypeList}>
-                  {drawSettings.prizeTypes.map((item, index) => (
+                  {copy.prizeTypes.map((item, index) => (
                     <button
                       className={cx(styles.prizeType, expandedPrize === index && styles.prizeTypeExpanded)}
                       type="button"
@@ -795,35 +778,35 @@ export default function FortuneBagClawDraw({
               </>
             ) : (
               <ol className={styles.rulesList}>
-                {drawSettings.rules.map((rule) => <li key={rule}>{rule}</li>)}
+                {copy.rules.map((rule) => <li key={rule}>{rule}</li>)}
               </ol>
             )}
             <button className={styles.dialogCloseAction} type="button" onClick={() => setDialog(null)}>
-              Back to the draw
+              {copy.dialogs.backToDraw}
             </button>
           </section>
         </div>
       ) : null}
 
-      {hasPrizeDialog && drawResult ? (
+      {hasPrizeDialog && drawResult && displayResult && resultCategory ? (
         <div className={styles.dialogBackdrop}>
           <section className={cx(styles.infoDialog, styles.resultDialog)} role="dialog" aria-modal="true" aria-labelledby="result-heading">
-            <p className={styles.resultEyebrow}>YOUR SAMPLE REWARD</p>
-            <h2 id="result-heading">{drawResult.name}</h2>
-            <span className={styles.resultType}>{drawResult.type} · SAMPLE</span>
+            <p className={styles.resultEyebrow}>{copy.result.eyebrow}</p>
+            <h2 id="result-heading">{displayResult.name}</h2>
+            <span className={styles.resultType}>{resultCategory.name} · {copy.result.sampleMarker}</span>
             <dl className={styles.resultDetails}>
               <div>
-                <dt>Reference code</dt>
-                <dd>{drawResult.referenceCode}</dd>
+                <dt>{copy.result.referenceCode}</dt>
+                <dd>{displayResult.referenceCode}</dd>
               </div>
               <div>
-                <dt>Validity</dt>
-                <dd>{drawResult.validity}</dd>
+                <dt>{copy.result.validity}</dt>
+                <dd>{displayResult.validity}</dd>
               </div>
             </dl>
-            <p className={styles.showScreen}>Show this screen to our team.</p>
-            <p className={styles.resultCaveat}>Sample only. This is not a real reward.</p>
-            <button className={styles.doneButton} type="button" onClick={handleDone}>Done</button>
+            <p className={styles.showScreen}>{copy.result.showScreen}</p>
+            <p className={styles.resultCaveat}>{copy.result.caveat}</p>
+            <button className={styles.doneButton} type="button" onClick={handleDone}>{copy.result.done}</button>
           </section>
         </div>
       ) : null}
