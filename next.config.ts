@@ -38,6 +38,12 @@ const nextConfig: NextConfig = {
       { key: "Referrer-Policy", value: "no-referrer" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
     ];
+    const clawDrawHeaders = [
+      { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+      { key: "Cache-Control", value: "private, no-store, max-age=0" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "no-referrer" },
+    ];
     const tvHeaders = [
       { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
       { key: "X-Content-Type-Options", value: "nosniff" },
@@ -45,6 +51,8 @@ const nextConfig: NextConfig = {
       { key: "Permissions-Policy", value: "fullscreen=(self)" },
     ];
     return [
+      { source: "/cny/lucky-draw", headers: clawDrawHeaders },
+      { source: "/api/cny/lucky-draw/:path*", headers: clawDrawHeaders },
       { source: "/tv-slide", headers: tvHeaders },
       { source: "/slideshow", headers: tvHeaders },
       {

@@ -1,0 +1,291 @@
+{
+  "featureFlag": {
+    "developmentEnabled": true,
+    "previewEnabled": true,
+    "productionEnabled": false
+  },
+  "campaignYear": 2027,
+  "campaignName": "羊羊得亿",
+  "translationReviewNote": "Machine-written 中文 and BM copy needs owner review before publication.",
+  "sampleResults": [
+    { "id": "sample-extra-service-on-the-day", "categoryId": "extra-service-on-the-day" },
+    { "id": "sample-same-day-offer", "categoryId": "same-day-offer" },
+    { "id": "sample-product", "categoryId": "product" },
+    { "id": "sample-more-surprises", "categoryId": "more-surprises" }
+  ],
+  "copy": {
+    "en": {
+      "documentTitle": "Lucky Fortune Bag Draw Demo",
+      "metaDescription": "A private sample draw prototype.",
+      "pageLabel": "Lucky Fortune Bag Draw demo",
+      "campaignEyebrow": "CHINESE NEW YEAR",
+      "pageTitle": "Lucky Fortune Bag Draw",
+      "demoBadge": "DEMO",
+      "machineLabel": "Fortune bag claw machine",
+      "bagPileLabel": "16 grabbable fortune bags with decorative bags",
+      "countdownWords": ["", "一", "二", "三", "四", "五"],
+      "stageGreeting": "Good fortune in the Year of the Goat",
+      "openBagLabel": "Tap to open your fortune bag",
+      "tapBagHint": "Tap the bag to reveal your sample reward",
+      "openingHint": "Revealing a sample reward…",
+      "blessings": ["新年快乐", "万事如意", "羊年大吉", "恭喜发财", "心想事成", "财源广进", "吉祥如意", "大吉大利", "福星高照", "步步高升", "花开富贵", "平安喜乐"],
+      "terminal": {
+        "usedTitle": "Your draw has been used",
+        "expiredTitle": "This link has expired. Please ask our team for a new one.",
+        "invalidTitle": "This link is not valid.",
+        "sampleResultLabel": "SAMPLE result:",
+        "referenceCodeLabel": "Reference code:"
+      },
+      "hints": {
+        "ready": "Use the joystick to nudge the claw while it moves.",
+        "requesting": "Preparing your sample draw…",
+        "sweeping": "五 · 四 · 三 · 二 · 一",
+        "dropping": "The claw is reaching for a bag…",
+        "carrying": "Bringing your bag to the centre…",
+        "landed": "Your fortune bag is ready.",
+        "opening": "Revealing a sample reward…",
+        "result": "Your SAMPLE result is ready.",
+        "used": "This draw has already been used.",
+        "expired": "Please ask our team for a new link.",
+        "invalid": "Open a valid demo link to begin."
+      },
+      "joystickLabel": "Claw joystick. Arrow keys or horizontal movement nudge the claw; this does not change the reward.",
+      "sealLabel": "Good fortune",
+      "sealLines": ["Good", "fortune"],
+      "drawButton": "Draw Now",
+      "preparing": "Preparing…",
+      "drawCountdown": "五、四、三、二、一",
+      "demoNotice": "One-time link for you only. Preview demo only; no real draw or redemption is issued.",
+      "drawError": "The sample draw could not start. Please try again.",
+      "actions": {
+        "whatCouldBeInside": "What could be inside?",
+        "replay": "Replay demo",
+        "sound": "Sound",
+        "soundOn": "on",
+        "soundOff": "off",
+        "howToPlay": "How to Play",
+        "viewRules": "View Full Rules"
+      },
+      "dialogs": {
+        "close": "Close",
+        "backToDraw": "Back to the draw",
+        "prizeIntro": "SAMPLE categories only. These are not real rewards."
+      },
+      "howToPlay": [
+        { "title": "Show your Early Bird ticket to our team", "text": "" },
+        { "title": "Tap Draw Now", "text": "The claw will grab a bag. Joystick nudges are visual only." },
+        { "title": "Open a fortune bag", "text": "Tap the bag to reveal your SAMPLE reward." }
+      ],
+      "prizeTypes": [
+        { "id": "extra-service-on-the-day", "name": "Extra service on the day", "description": "SAMPLE category only. Details are to be confirmed." },
+        { "id": "same-day-offer", "name": "Same-day offer", "description": "SAMPLE category only. Details are to be confirmed." },
+        { "id": "product", "name": "Product", "description": "SAMPLE category only. Details are to be confirmed." },
+        { "id": "more-surprises", "name": "And more surprises", "description": "SAMPLE category only. Details are to be confirmed." }
+      ],
+      "rules": [
+        "SAMPLE rules only. Final wording is to be confirmed.",
+        "Prizes cannot be exchanged for cash.",
+        "The shop's decision is final.",
+        "One draw per link.",
+        "This link is valid for [10] minutes."
+      ],
+      "result": {
+        "eyebrow": "YOUR SAMPLE REWARD",
+        "sampleMarker": "SAMPLE",
+        "referenceCode": "Reference code",
+        "validity": "Validity",
+        "showScreen": "Show this screen to our team.",
+        "caveat": "SAMPLE only. This is not a real reward.",
+        "done": "Done"
+      },
+      "sampleResults": [
+        { "id": "sample-extra-service-on-the-day", "name": "SAMPLE — Extra service on the day", "referenceCode": "DEMO-CNY27-001", "validity": "Demo only — final details are to be confirmed." },
+        { "id": "sample-same-day-offer", "name": "SAMPLE — Same-day offer", "referenceCode": "DEMO-CNY27-002", "validity": "Demo only — final details are to be confirmed." },
+        { "id": "sample-product", "name": "SAMPLE — Product", "referenceCode": "DEMO-CNY27-003", "validity": "Demo only — final details are to be confirmed." },
+        { "id": "sample-more-surprises", "name": "SAMPLE — And more surprises", "referenceCode": "DEMO-CNY27-004", "validity": "Demo only — final details are to be confirmed." }
+      ]
+    },
+    "zh": {
+      "documentTitle": "幸运福袋抽奖演示",
+      "metaDescription": "私人示例抽奖页面。",
+      "pageLabel": "幸运福袋抽奖演示",
+      "campaignEyebrow": "农历新年",
+      "pageTitle": "幸运福袋抽奖",
+      "demoBadge": "DEMO",
+      "machineLabel": "福袋抓娃娃机",
+      "bagPileLabel": "16 个可抓福袋和装饰福袋",
+      "countdownWords": ["", "一", "二", "三", "四", "五"],
+      "stageGreeting": "羊年大吉",
+      "openBagLabel": "点击打开福袋",
+      "tapBagHint": "点击福袋查看示例奖励",
+      "openingHint": "正在揭晓示例奖励…",
+      "blessings": ["新年快乐", "万事如意", "羊年大吉", "恭喜发财", "心想事成", "财源广进", "吉祥如意", "大吉大利", "福星高照", "步步高升", "花开富贵", "平安喜乐"],
+      "terminal": {
+        "usedTitle": "此抽奖已使用",
+        "expiredTitle": "此链接已过期，请向我们的团队索取新链接。",
+        "invalidTitle": "此链接无效。",
+        "sampleResultLabel": "示例结果：",
+        "referenceCodeLabel": "参考编号："
+      },
+      "hints": {
+        "ready": "摇杆可左右移动抓爪。",
+        "requesting": "正在准备示例抽奖…",
+        "sweeping": "五 · 四 · 三 · 二 · 一",
+        "dropping": "抓爪正在抓取福袋…",
+        "carrying": "正在把福袋移到中间…",
+        "landed": "福袋已准备好。",
+        "opening": "正在揭晓示例奖励…",
+        "result": "示例结果已准备好。",
+        "used": "此抽奖已使用。",
+        "expired": "请向我们的团队索取新链接。",
+        "invalid": "请打开有效的演示链接。"
+      },
+      "joystickLabel": "抓爪摇杆。使用方向键或左右移动摇杆；这不会改变奖励。",
+      "sealLabel": "吉祥如意",
+      "sealLines": ["吉祥", "如意"],
+      "drawButton": "开始抽奖",
+      "preparing": "准备中…",
+      "drawCountdown": "五、四、三、二、一",
+      "demoNotice": "仅供本人使用的一次性链接。此为预览演示，不会产生真实抽奖或兑换。",
+      "drawError": "示例抽奖无法开始，请重试。",
+      "actions": {
+        "whatCouldBeInside": "福袋里有什么？",
+        "replay": "重播演示",
+        "sound": "声音",
+        "soundOn": "开",
+        "soundOff": "关",
+        "howToPlay": "玩法说明",
+        "viewRules": "查看完整规则"
+      },
+      "dialogs": {
+        "close": "关闭",
+        "backToDraw": "返回抽奖",
+        "prizeIntro": "仅为示例类别，并非真实奖励。"
+      },
+      "howToPlay": [
+        { "title": "向团队出示 Early Bird 抽奖券", "text": "" },
+        { "title": "点击开始抽奖", "text": "抓爪会抓取一个福袋。摇杆只影响画面。" },
+        { "title": "打开福袋", "text": "点击福袋查看 SAMPLE 示例奖励。" }
+      ],
+      "prizeTypes": [
+        { "id": "extra-service-on-the-day", "name": "Extra service on the day", "description": "SAMPLE 示例类别。详情待确认。" },
+        { "id": "same-day-offer", "name": "Same-day offer", "description": "SAMPLE 示例类别。详情待确认。" },
+        { "id": "product", "name": "Product", "description": "SAMPLE 示例类别。详情待确认。" },
+        { "id": "more-surprises", "name": "And more surprises", "description": "SAMPLE 示例类别。详情待确认。" }
+      ],
+      "rules": [
+        "规则仅为 SAMPLE 示例，最终内容待确认。",
+        "奖品不可兑换现金。",
+        "店方决定为最终决定。",
+        "每个链接限抽一次。",
+        "此链接有效期为 [10] 分钟。"
+      ],
+      "result": {
+        "eyebrow": "SAMPLE 示例奖励",
+        "sampleMarker": "SAMPLE",
+        "referenceCode": "参考编号",
+        "validity": "有效期",
+        "showScreen": "请向我们的团队出示此画面。",
+        "caveat": "仅为 SAMPLE 示例，并非真实奖励。",
+        "done": "完成"
+      },
+      "sampleResults": [
+        { "id": "sample-extra-service-on-the-day", "name": "SAMPLE — Extra service on the day", "referenceCode": "DEMO-CNY27-001", "validity": "仅供演示，详情待确认。" },
+        { "id": "sample-same-day-offer", "name": "SAMPLE — Same-day offer", "referenceCode": "DEMO-CNY27-002", "validity": "仅供演示，详情待确认。" },
+        { "id": "sample-product", "name": "SAMPLE — Product", "referenceCode": "DEMO-CNY27-003", "validity": "仅供演示，详情待确认。" },
+        { "id": "sample-more-surprises", "name": "SAMPLE — And more surprises", "referenceCode": "DEMO-CNY27-004", "validity": "仅供演示，详情待确认。" }
+      ]
+    },
+    "ms": {
+      "documentTitle": "Demo Cabutan Beg Bertuah",
+      "metaDescription": "Demo cabutan peribadi.",
+      "pageLabel": "Demo Cabutan Beg Bertuah",
+      "campaignEyebrow": "TAHUN BAHARU CINA",
+      "pageTitle": "Cabutan Beg Bertuah",
+      "demoBadge": "DEMO",
+      "machineLabel": "Mesin cakar beg bertuah",
+      "bagPileLabel": "16 beg untuk dicakar dan beg hiasan",
+      "countdownWords": ["", "一", "二", "三", "四", "五"],
+      "stageGreeting": "Semoga bertuah pada Tahun Kambing",
+      "openBagLabel": "Ketik untuk membuka beg bertuah",
+      "tapBagHint": "Ketik beg untuk melihat ganjaran SAMPLE",
+      "openingHint": "Mendedahkan ganjaran SAMPLE…",
+      "blessings": ["新年快乐", "万事如意", "羊年大吉", "恭喜发财", "心想事成", "财源广进", "吉祥如意", "大吉大利", "福星高照", "步步高升", "花开富贵", "平安喜乐"],
+      "terminal": {
+        "usedTitle": "Cabutan ini telah digunakan",
+        "expiredTitle": "Pautan ini telah tamat tempoh. Minta pautan baharu daripada pasukan kami.",
+        "invalidTitle": "Pautan ini tidak sah.",
+        "sampleResultLabel": "Keputusan SAMPLE:",
+        "referenceCodeLabel": "Kod rujukan:"
+      },
+      "hints": {
+        "ready": "Gunakan kayu bedik untuk menggerakkan cakar.",
+        "requesting": "Menyediakan cabutan SAMPLE…",
+        "sweeping": "五 · 四 · 三 · 二 · 一",
+        "dropping": "Cakar sedang mengambil beg…",
+        "carrying": "Membawa beg ke tengah…",
+        "landed": "Beg bertuah anda sudah sedia.",
+        "opening": "Mendedahkan ganjaran SAMPLE…",
+        "result": "Keputusan SAMPLE anda sudah sedia.",
+        "used": "Cabutan ini telah digunakan.",
+        "expired": "Minta pautan baharu daripada pasukan kami.",
+        "invalid": "Buka pautan demo yang sah untuk bermula."
+      },
+      "joystickLabel": "Kayu bedik cakar. Kekunci anak panah atau gerakan mendatar menggerakkan cakar sahaja, bukan ganjaran.",
+      "sealLabel": "Semoga bertuah",
+      "sealLines": ["Semoga", "bertuah"],
+      "drawButton": "Cabut Sekarang",
+      "preparing": "Menyediakan…",
+      "drawCountdown": "五、四、三、二、一",
+      "demoNotice": "Pautan sekali guna untuk anda. Demo pratonton sahaja; tiada cabutan atau penebusan sebenar.",
+      "drawError": "Cabutan SAMPLE tidak dapat dimulakan. Sila cuba lagi.",
+      "actions": {
+        "whatCouldBeInside": "Apa yang mungkin ada?",
+        "replay": "Ulang demo",
+        "sound": "Bunyi",
+        "soundOn": "buka",
+        "soundOff": "tutup",
+        "howToPlay": "Cara Bermain",
+        "viewRules": "Lihat Peraturan Penuh"
+      },
+      "dialogs": {
+        "close": "Tutup",
+        "backToDraw": "Kembali ke cabutan",
+        "prizeIntro": "Kategori SAMPLE sahaja. Ini bukan ganjaran sebenar."
+      },
+      "howToPlay": [
+        { "title": "Tunjukkan tiket Early Bird kepada pasukan kami", "text": "" },
+        { "title": "Ketik Cabut Sekarang", "text": "Cakar akan mengambil beg. Kayu bedik hanya kesan visual." },
+        { "title": "Buka beg bertuah", "text": "Ketik beg untuk melihat ganjaran SAMPLE anda." }
+      ],
+      "prizeTypes": [
+        { "id": "extra-service-on-the-day", "name": "Extra service on the day", "description": "Kategori SAMPLE sahaja. Butiran akan disahkan." },
+        { "id": "same-day-offer", "name": "Same-day offer", "description": "Kategori SAMPLE sahaja. Butiran akan disahkan." },
+        { "id": "product", "name": "Product", "description": "Kategori SAMPLE sahaja. Butiran akan disahkan." },
+        { "id": "more-surprises", "name": "And more surprises", "description": "Kategori SAMPLE sahaja. Butiran akan disahkan." }
+      ],
+      "rules": [
+        "Peraturan SAMPLE sahaja. Kandungan akhir akan disahkan.",
+        "Hadiah tidak boleh ditukar dengan wang tunai.",
+        "Keputusan kedai adalah muktamad.",
+        "Satu cabutan bagi setiap pautan.",
+        "Pautan ini sah selama [10] minit."
+      ],
+      "result": {
+        "eyebrow": "GANJARAN SAMPLE ANDA",
+        "sampleMarker": "SAMPLE",
+        "referenceCode": "Kod rujukan",
+        "validity": "Tempoh sah",
+        "showScreen": "Tunjukkan skrin ini kepada pasukan kami.",
+        "caveat": "SAMPLE sahaja. Ini bukan ganjaran sebenar.",
+        "done": "Selesai"
+      },
+      "sampleResults": [
+        { "id": "sample-extra-service-on-the-day", "name": "SAMPLE — Extra service on the day", "referenceCode": "DEMO-CNY27-001", "validity": "Demo sahaja — butiran akhir akan disahkan." },
+        { "id": "sample-same-day-offer", "name": "SAMPLE — Same-day offer", "referenceCode": "DEMO-CNY27-002", "validity": "Demo sahaja — butiran akhir akan disahkan." },
+        { "id": "sample-product", "name": "SAMPLE — Product", "referenceCode": "DEMO-CNY27-003", "validity": "Demo sahaja — butiran akhir akan disahkan." },
+        { "id": "sample-more-surprises", "name": "SAMPLE — And more surprises", "referenceCode": "DEMO-CNY27-004", "validity": "Demo sahaja — butiran akhir akan disahkan." }
+      ]
+    }
+  }
+}
