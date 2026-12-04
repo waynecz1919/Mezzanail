@@ -36,6 +36,22 @@ export const homepage: HomepageImages = {
   // - The first slide is priority-loaded; later slides lazy-load after page load.
   heroImages: [
     {
+      src: "/brand/hero/hero-lucky-draw.jpg",
+      width: 1080,
+      height: 1350,
+      objectPosition: "50% 60%",
+      alt: {
+        en: "Illustration of the Lucky Draw prizes on a display podium",
+        zh: "幸运抽奖奖品展示示意图",
+        ms: "Ilustrasi hadiah Cabutan Bertuah di atas pentas paparan",
+      },
+      slogan: {
+        en: "Our member Lucky Draw.",
+        zh: "会员幸运抽奖",
+        ms: "Cabutan Bertuah untuk ahli.",
+      },
+    },
+    {
       src: "/brand/hero/hero-1-v2.jpg",
       width: 816,
       height: 1020,
