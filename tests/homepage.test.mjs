@@ -209,6 +209,21 @@ test("premium slogans rotate with the four images without adding headings or liv
   assert.match(homeHeroStyles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?mobileSlogans \.sloganActive[\s\S]*?transition: none/);
 });
 
+test("homepage slideshow wires pointer swipes, click suppression, keyboard controls and vertical scrolling", () => {
+  assert.match(homeHeroSlideshow, /onPointerDown=\{handlePointerDown\}/);
+  assert.match(homeHeroSlideshow, /onPointerUp=\{handlePointerUp\}/);
+  assert.match(homeHeroSlideshow, /onPointerCancel=\{handlePointerCancel\}/);
+  assert.match(homeHeroSlideshow, /onClickCapture=\{handleClickCapture\}/);
+  assert.match(homeHeroSlideshow, /onKeyDown=\{handleKeyDown\}/);
+  assert.match(homeHeroSlideshow, /event\.target\.setPointerCapture\(event\.pointerId\)/);
+  assert.match(homeHeroSlideshow, /setReadyForLazySlides\(true\)/);
+  assert.match(homeHeroSlideshow, /pendingSlideSrc !== null/);
+  assert.match(homeHeroSlideshow, /loading=\{index === 0 \|\| pendingSlideSrc === image\.src \? undefined : "lazy"\}/);
+  assert.match(homeHeroSlideshow, /onActiveIndexChange\?\.\(reducedMotion \? 0 : activeIndex\)/);
+  assert.match(homeHeroSlideshow, /aria-label=\{`Show slide \$\{index \+ 1\}`\}/);
+  assert.match(homeHeroStyles, /\.slideshow\s*\{[^}]*touch-action:\s*pan-y;/s);
+});
+
 test("only the hero eyebrow remains among the homepage section labels", () => {
   assert.match(sectionHeading, /eyebrow\?: string/);
   assert.match(sectionHeading, /\{eyebrow \? <p className="mn-eyebrow">\{eyebrow\}<\/p> : null\}/);
