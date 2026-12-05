@@ -20,6 +20,8 @@ export type FortuneBag = {
 export type DemoState = "ready" | "result" | "used" | "expired" | "invalid";
 export declare const DEMO_STATES: DemoState[];
 export declare const DRAW_BEAT_SECONDS: number[];
+export declare const BLESSING_POSITIONS: [number, number][];
+export declare function getBlessingPosition(index: number): [number, number];
 export declare function createBagLayout(): FortuneBag[];
 export declare function pickBagUnderClaw(
   layout: FortuneBag[],

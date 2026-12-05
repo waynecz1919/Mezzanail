@@ -15,6 +15,7 @@ import { fortuneBagClawAssetMap as assets } from "@/config/cny-lucky-fortune-bag
 import {
   buildDemoUrl,
   canStartDemoDraw,
+  getBlessingPosition,
   createBagLayout,
   DRAW_BEAT_SECONDS,
   getBackgroundMusicSource,
@@ -27,11 +28,6 @@ type Phase = DemoState | "requesting" | "sweeping" | "dropping" | "carrying" | "
 type DialogName = "howToPlay" | "prizes" | "rules" | null;
 type SampleResult = (typeof drawSettings.sampleResults)[number];
 type CustomStyle = CSSProperties & Record<string, string | number | undefined>;
-
-const blessingPositions = [
-  [9, 20], [91, 20], [9, 33], [91, 34], [8, 47], [92, 48],
-  [8, 62], [92, 63], [9, 77], [91, 78], [9, 90], [91, 90],
-];
 
 const revealParticleCount = 14;
 const soundPreferenceKey = "cny-lucky-draw-sound-enabled";
@@ -484,8 +480,12 @@ export default function FortuneBagClawDraw({
       setBagLifted(true);
       setClawY(0);
       setPhase("carrying");
+      playJoystickTick();
     }, 5700);
-    schedule(() => setClawX(0.5), 6150);
+    schedule(() => {
+      setClawX(0.5);
+      playJoystickTick();
+    }, 6150);
     schedule(() => {
       setClawClosed(false);
       setPhase("landed");
@@ -701,7 +701,7 @@ export default function FortuneBagClawDraw({
               className={cx(styles.clawRig, phase === "ready" && styles.clawIdle, clawClosed && styles.clawClosed)}
               style={cssVars({
                 "--claw-y": clawY + "px",
-                "--cable-scale": Math.max(0.25, (clawY + 70) / 280),
+                "--cable-scale": phase === "ready" ? 0.52 : Math.max(0.25, (clawY + 70) / 280),
               })}
               aria-hidden="true"
             >
@@ -747,6 +747,8 @@ export default function FortuneBagClawDraw({
               </div>
               {phase === "opening" ? (
                 <>
+                  <span className={styles.suspenseGlow} aria-hidden="true" />
+                  <span className={styles.suspenseRays} aria-hidden="true" />
                   <span className={styles.revealGlow} aria-hidden="true" />
                   <span className={styles.revealBurst} aria-hidden="true">
                     <Image
@@ -760,7 +762,10 @@ export default function FortuneBagClawDraw({
                   </span>
                 </>
               ) : null}
-              <p className={styles.stageEyebrow}>{copy.stageGreeting}</p>
+              <div className={styles.stageGreeting}>
+                <span className={styles.stageGreetingMain}>{copy.stageGreeting}</span>
+                <span className={styles.stageGreetingSub}>{copy.stageGreetingSecondary}</span>
+              </div>
               {currentBag ? (
                 <button
                   className={cx(styles.stageBag, phase === "opening" && styles.suspenseBag)}
@@ -793,9 +798,9 @@ export default function FortuneBagClawDraw({
                       key={blessing}
                       className={styles.blessing}
                       style={cssVars({
-                        "--blessing-x": blessingPositions[index][0] + "%",
-                        "--blessing-y": blessingPositions[index][1] + "%",
-                        "--blessing-delay": Math.min(index * 0.08, 0.72) + "s",
+                        "--blessing-x": getBlessingPosition(index)[0] + "%",
+                        "--blessing-y": getBlessingPosition(index)[1] + "%",
+                        "--blessing-delay": index * 0.42 + "s",
                       })}
                       aria-hidden="true"
                     >

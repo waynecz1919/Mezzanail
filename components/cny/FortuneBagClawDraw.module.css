@@ -190,7 +190,7 @@
 
 .clawRig {
   position: absolute;
-  z-index: 30;
+  z-index: 32;
   top: 0;
   left: 0;
   width: 100px;
@@ -385,6 +385,33 @@
   will-change: opacity;
 }
 
+.suspenseGlow {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 52%, rgba(255, 202, 79, 0.42) 0%, rgba(220, 139, 34, 0.16) 34%, transparent 68%);
+  opacity: 0;
+  pointer-events: none;
+  animation: suspenseGlowPulse 5.9s ease-in-out both;
+  will-change: transform, opacity;
+}
+
+.suspenseRays {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: min(145cqw, 1100px);
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 221, 128, 0.15) 0deg 4deg, transparent 4deg 30deg);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.84);
+  transform-origin: center;
+  animation: suspenseRaysTurn 5.9s ease-in-out both;
+  will-change: transform, opacity;
+}
+
 .revealBurst {
   position: absolute;
   z-index: 3;
@@ -411,19 +438,36 @@
   z-index: 4;
 }
 
-.stageEyebrow {
+.stageGreeting {
   position: relative;
   z-index: 6;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: calc(100% - 24px);
   max-width: calc(100% - 24px);
   box-sizing: border-box;
   margin: 0 0 14px;
   padding: 0 12px;
   color: #f7d77b;
+  text-align: center;
+}
+
+.stageGreetingMain {
   font-family: var(--font-cjk), "Noto Serif SC", serif;
-  font-size: clamp(15px, 4.2cqw, 26px);
+  font-size: clamp(21px, 5.5cqw, 34px);
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   line-height: 1.2;
+}
+
+.stageGreetingSub {
+  max-width: 100%;
+  font-size: clamp(12px, 2.7cqw, 16px);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
   text-align: center;
 }
 
@@ -469,12 +513,12 @@
   left: var(--blessing-x);
   color: #ffe9a0;
   font-family: var(--font-cjk), "Noto Serif SC", serif;
-  font-size: clamp(15px, 4.4vw, 24px);
+  font-size: clamp(13px, 4cqw, 19px);
   font-weight: 800;
   white-space: nowrap;
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.55);
-  animation: blessingRise 2.7s cubic-bezier(0.2, 0.9, 0.3, 1) var(--blessing-delay) both;
+  animation: blessingRise 1.3s cubic-bezier(0.2, 0.9, 0.3, 1) var(--blessing-delay) both;
   will-change: transform, opacity;
 }
 
@@ -1038,10 +1082,24 @@
 }
 
 @keyframes blessingRise {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.42); }
-  22% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
-  38% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, calc(-50% - 22px)) scale(1.02); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.72); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+  66% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% - 8px)) scale(1.02); }
+}
+
+@keyframes suspenseGlowPulse {
+  0% { opacity: 0.04; transform: scale(0.86); }
+  30% { opacity: 0.11; transform: scale(0.94); }
+  62% { opacity: 0.2; transform: scale(1.04); }
+  100% { opacity: 0.42; transform: scale(1.16); }
+}
+
+@keyframes suspenseRaysTurn {
+  0% { opacity: 0.02; transform: translate(-50%, -50%) scale(0.84) rotate(0deg); }
+  35% { opacity: 0.08; }
+  72% { opacity: 0.18; }
+  100% { opacity: 0.28; transform: translate(-50%, -50%) scale(1.08) rotate(220deg); }
 }
 
 @keyframes revealGlowFade {
@@ -1253,6 +1311,8 @@
     display: none;
   }
 
+  .stageReducedReveal .suspenseGlow,
+  .stageReducedReveal .suspenseRays,
   .stageReducedReveal .revealGlow,
   .stageReducedReveal .revealBurst {
     animation: reducedRevealFade 250ms ease-out both !important;

@@ -6,6 +6,7 @@ import {
   canStartDemoDraw,
   createBagLayout,
   getBackgroundMusicSource,
+  getBlessingPosition,
   isClawDemoEnabled,
   parseDemoState,
   pickBagUnderClaw,
@@ -140,13 +141,62 @@ test("the reveal layers keep the bag above all stage effects and the result shee
     return Number(block.match(/z-index:\s*(\d+)/)?.[1]);
   };
   const bagZ = zIndex("stageBag");
-  for (const layer of ["stageDecor", "revealGlow", "revealBurst", "revealRing", "blessing", "revealParticle", "stageEyebrow", "tapBagHint"]) {
+  for (const layer of ["stageDecor", "suspenseGlow", "suspenseRays", "revealGlow", "revealBurst", "revealRing", "blessing", "revealParticle", "stageGreeting", "tapBagHint"]) {
     assert.ok(bagZ > zIndex(layer), `.stageBag must be above .${layer}`);
   }
   assert.ok(zIndex("dialogBackdrop") > zIndex("newYearStage"));
   assert.match(styles, /revealBurstExpand[^{;]*|animation:\s*revealBurstExpand/);
   assert.match(styles, /revealParticleBurst/);
   assert.doesNotMatch(styles, /\.flash\s*\{|@keyframes\s+finalFlash/);
+});
+
+test("blessing positions stay in side lanes between the greeting and hint, away from the centered bag", () => {
+  const positions = Array.from({ length: 12 }, (_, index) => getBlessingPosition(index));
+  assert.deepEqual(positions.slice(0, 6), [
+    [8, 40], [92, 40], [8, 52], [92, 52], [8, 64], [92, 64],
+  ]);
+  assert.deepEqual(positions.slice(6), positions.slice(0, 6));
+  assert.ok(positions.every(([x, y]) => (x === 8 || x === 92) && y >= 40 && y <= 64));
+  assert.match(component, /getBlessingPosition\(index\)/);
+  assert.match(component, /index \* 0\.42 \+ "s"/);
+  assert.match(styles, /animation:\s*blessingRise 1\.3s/);
+  assert.match(styles, /\.stageGreeting\s*\{[^}]*text-align:\s*center/s);
+});
+
+test("the Chinese stage greeting is centered with a compact English secondary line in every locale", () => {
+  for (const locale of ["en", "zh", "ms"]) {
+    assert.equal(settings.copy[locale].stageGreeting, "羊年大吉");
+    assert.equal(settings.copy[locale].stageGreetingSecondary, "Good fortune in the Year of the Goat");
+  }
+  assert.match(component, /copy\.stageGreetingSecondary/);
+  assert.match(styles, /\.stageGreetingMain\s*\{[^}]*letter-spacing:\s*0\.04em/s);
+});
+
+test("the resting claw renders from ready state with a longer cable and a gentle sway", () => {
+  assert.match(component, /isDrawing \|\| phase === "ready"/);
+  assert.match(component, /phase === "ready" \? 0\.52/);
+  assert.match(styles, /\.clawIdle \.clawHead\s*\{[^}]*animation:\s*idleClawSway/);
+  assert.match(styles, /\.clawRig\s*\{[^}]*z-index:\s*32/s);
+});
+
+test("the opening suspense glow and turning rays build before the existing burst", () => {
+  assert.match(component, /styles\.suspenseGlow/);
+  assert.match(component, /styles\.suspenseRays/);
+  assert.match(styles, /animation:\s*suspenseGlowPulse 5\.9s/);
+  assert.match(styles, /animation:\s*suspenseRaysTurn 5\.9s/);
+  assert.match(styles, /rotate\(220deg\)/);
+  assert.match(styles, /animation:\s*revealBurstExpand 900ms[^;]*5\.9s/);
+  for (const name of ["suspenseGlowPulse", "suspenseRaysTurn"]) {
+    const keyframes = styles.match(new RegExp(`@keyframes ${name}\\s*\\{([\\s\\S]*?)\\n\\}`))?.[1] ?? "";
+    assert.ok(keyframes);
+    assert.doesNotMatch(keyframes, /filter|box-shadow|mix-blend-mode|text-shadow/);
+  }
+});
+
+test("the claw carry uses the existing soft tick at pickup and handoff", () => {
+  assert.match(component, /setPhase\("carrying"\);\s*playJoystickTick\(\);/);
+  assert.match(component, /setClawX\(0\.5\);\s*playJoystickTick\(\);/);
+  assert.match(assets, /joystickTick:\s*"\/cny\/lucky-draw\/claw\/joystick-tick\.mp3"/);
 });
 
 test("background music stays absent while src is null and waits for a user gesture", () => {
