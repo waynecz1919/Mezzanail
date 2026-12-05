@@ -4,8 +4,8 @@ import test from "node:test";
 import {
   DRAW_BEAT_SECONDS,
   canStartDemoDraw,
-  bagsTouch,
   createBagLayout,
+  findVisibleNeighbours,
   getBackgroundMusicSource,
   getBackgroundMusicTargetVolume,
   getBlessingPosition,
@@ -68,32 +68,25 @@ test("the draw is one-shot in the client flow and the server stub returns a conf
   assert.doesNotMatch(drawStub, /DATABASE|D1|KV|localStorage|sessionStorage|neon\(/i);
 });
 
-test("the organic seeded pile keeps its size, depth and split while avoiding adjacent colour repeats", () => {
+test("the organic seeded pile has real size variety, a fuller heap and no same-colour neighbours", () => {
   const first = createBagLayout();
   const second = createBagLayout();
   assert.deepEqual(first, second);
   assert.equal(first.filter((bag) => bag.grabbable).length, 24);
-  assert.equal(first.filter((bag) => !bag.grabbable).length, 16);
-  assert.equal(first.length, 40);
-  assert.ok(first.some((bag) => !bag.grabbable));
-  assert.deepEqual(new Set(first.filter((bag) => bag.grabbable).map((bag) => bag.color)), new Set(["red", "gold", "pink", "orange", "jade"]));
-  assert.ok(first.every((bag) => bag.phone.scale >= 0.55 && bag.phone.scale <= 1.3));
-  assert.ok(first.every((bag) => bag.phone.tilt >= -18 && bag.phone.tilt <= 18));
-  assert.ok(first.some((bag) => bag.phone.scale <= 0.62));
-  assert.ok(first.some((bag) => bag.phone.scale >= 1.2));
-  assert.ok(new Set(first.map((bag) => bag.phone.scale)).size >= 20);
+  assert.equal(first.filter((bag) => !bag.grabbable).length, 22);
+  assert.equal(first.length, 46);
+  assert.deepEqual(new Set(first.map((bag) => bag.color)), new Set(["red", "wine", "gold", "pink", "orange", "jade", "teal"]));
+  assert.ok(first.every((bag) => bag.phone.scale >= 0.5 && bag.phone.scale <= 1.6));
+  assert.ok(first.every((bag) => bag.phone.tilt >= -16 && bag.phone.tilt <= 16));
+  assert.ok(first.some((bag) => bag.phone.scale <= 0.7), "has small bags");
+  assert.ok(first.some((bag) => bag.phone.scale >= 1.3), "has large bags");
+  assert.ok(new Set(first.map((bag) => bag.phone.scale)).size >= 40, "almost every bag has its own size");
   assert.deepEqual(first.map((bag) => bag.depth), first.map((bag) => bag.depth).slice().sort((a, b) => a - b));
   for (const variant of ["phone", "pad"]) {
-    for (let left = 0; left < first.length; left += 1) {
-      for (let right = left + 1; right < first.length; right += 1) {
-        if (bagsTouch(first[left], first[right], variant)) {
-          assert.notEqual(first[left].color, first[right].color, `${first[left].id} and ${first[right].id} differ where their visible bodies overlap at ${variant} width`);
-        }
-      }
+    for (const [left, right] of findVisibleNeighbours(first, variant)) {
+      assert.notEqual(first[left].color, first[right].color, `${first[left].id} and ${first[right].id} differ where they visibly touch at ${variant} width`);
     }
-  }
-  for (const variant of ["phone", "pad"]) {
-    const clawHalfWidthPercent = variant === "phone" ? 16 : 8;
+    const clawHalfWidthPercent = 16;
     const underRestingClaw = first.filter((bag) => {
       const position = bag[variant];
       const halfWidthPercent = (position.width / position.canvasWidth) * 50;
@@ -115,9 +108,8 @@ test("the claw targets a grabbable bag beneath it, with a nearest-bag fallback",
     for (let x = 18; x <= 82; x += 1) {
       const underClaw = pickBagUnderClaw(layout, x, variant);
       const position = underClaw[variant];
-      const widthLimit = variant === "pad" ? 0.24 : 0.31;
-      const visibleWidthPercent = Math.min(position.width, position.canvasWidth * widthLimit) / position.canvasWidth * 100;
-      assert.ok(Math.abs(position.x - x) <= visibleWidthPercent / 2, `${variant} draw position ${x}% has a bag directly beneath the claw`);
+      const widthPercent = (position.width / position.canvasWidth) * 100;
+      assert.ok(Math.abs(position.x - x) <= widthPercent / 2, `${variant} draw position ${x}% has a bag directly beneath the claw`);
     }
   }
 });
@@ -167,6 +159,8 @@ test("the placeholder art is mapped for future asset swaps", () => {
   assert.match(assets, /openBag:\s*\{\s*src:\s*null/);
   assert.match(assets, /ribbonIsBakedIn:\s*true/);
   assert.match(assets, /bag-red\.webp/);
+  assert.match(assets, /bag-wine\.webp/);
+  assert.match(assets, /bag-teal\.webp/);
 });
 
 test("the reveal layers keep the bag above all stage effects and the result sheet above the stage", () => {
@@ -209,29 +203,38 @@ test("the Chinese stage greeting is centered with a compact English secondary li
   assert.match(styles, /\.stageGreetingMain\s*\{[^}]*letter-spacing:\s*0\.04em/s);
 });
 
-test("the resting claw is one connected assembly with a carriage, cable, rounded head, red light and jointed prongs", () => {
+test("the claw is built from the poster's gold parts and its cable always reaches the carriage", () => {
   assert.match(component, /isDrawing \|\| phase === "ready"/);
-  assert.match(component, /className=\{styles\.clawCable\}/);
-  assert.match(component, /className=\{styles\.clawSuspension\}/);
-  assert.match(component, /viewBox="0 0 120 148"/);
-  assert.match(component, /<g className=\{styles\.clawArmBack\}>/);
-  assert.match(component, /<g className=\{styles\.clawArmRight\}>/);
-  assert.match(component, /<g className=\{styles\.clawArmLeft\}>/);
-  assert.match(component, /fill="#a51f17"/);
-  assert.ok(component.indexOf("styles.clawCarriage") < component.indexOf("styles.clawSuspension"));
-  assert.ok(component.indexOf("styles.clawCable") < component.indexOf("styles.clawHeadAssembly"));
-  assert.match(styles, /\.clawCable\s*\{[^}]*z-index:\s*2/s);
-  assert.match(styles, /\.clawHeadAssembly\s*\{[^}]*top:\s*28px/s);
-  assert.match(styles, /\.clawSuspension\s*\{[^}]*transform-origin:\s*50% 0/s);
-  assert.match(styles, /\.clawCable\s*\{[^}]*top:\s*12px[^}]*height:\s*360px/s);
-  assert.match(styles, /translateX\(-50%\) scaleY\(var\(--cable-scale/);
-  assert.match(component, /Math\.min\(1, \(clawY \+ 26\) \/ 360\)/);
-  assert.match(styles, /\.clawIdle \.clawSuspension\s*\{[^}]*animation:\s*idleClawSway/);
-  assert.match(styles, /\.clawSettling \.clawSuspension\s*\{[^}]*animation:\s*clawStopSway/);
+  for (const part of ["head", "armLeft", "armRight", "prong"]) {
+    assert.match(component, new RegExp(`assets\\.claw\\.${part}`));
+    assert.match(assets, new RegExp(`${part}:\\s*"/cny/lucky-draw/claw/claw-`));
+    assert.equal(existsSync(`public/cny/lucky-draw/claw/claw-${part.replace(/([A-Z])/g, "-$1").toLowerCase()}.webp`), true);
+  }
+  assert.equal(existsSync("public/cny/lucky-draw/claw/claw-cable.webp"), true);
+  assert.doesNotMatch(component, /<svg className=\{styles\.clawHead\}/);
+  // Everything that hangs from the carriage is clipped at the carriage and swings from it.
+  assert.ok(component.indexOf("styles.clawCarriage") < component.indexOf("styles.clawClip"));
+  assert.ok(component.indexOf("styles.clawClip") < component.indexOf("styles.clawSway"));
+  assert.ok(component.indexOf("styles.clawSway") < component.indexOf("styles.clawSuspension"));
+  assert.ok(component.indexOf("styles.clawCable") < component.indexOf("styles.clawAssembly"));
+  assert.match(styles, /\.clawClip\s*\{[^}]*clip-path:\s*inset\(0 -400px -400px -400px\)/s);
+  assert.match(styles, /\.clawSway\s*\{[^}]*transform-origin:\s*0 0/s);
+  assert.match(styles, /\.clawCable\s*\{[^}]*bottom:\s*calc\(-1 \* \(var\(--claw-head-top\)[^}]*repeat-y/s);
+  assert.match(styles, /\.clawIdle \.clawSway\s*\{[^}]*animation:\s*idleClawSway/s);
+  assert.match(styles, /\.clawSettling \.clawSway\s*\{[^}]*animation:\s*clawStopSway/s);
+  assert.match(styles, /\.clawArmLeft\s*\{[^}]*transform:\s*rotate\(var\(--arm-left/s);
+  assert.match(styles, /\.clawArmRight\s*\{[^}]*transform:\s*rotate\(var\(--arm-right/s);
+  assert.match(styles, /\.clawClosed\s*\{[^}]*--arm-left:\s*-\d+deg[^}]*--arm-right:\s*\d+deg/s);
   assert.match(styles, /\.clawRig\s*\{[^}]*z-index:\s*40/s);
   assert.match(styles, /\.pileBag\s*\{[^}]*z-index:\s*var\(--bag-depth/s);
   assert.match(styles, /\.pileArea\s*\{[^}]*z-index:\s*5/s);
-  assert.match(styles, /\.clawDescending \.clawContactShadow\s*\{[^}]*opacity:/s);
+  // Pile bags scale with the stage, with no width cap, so the size variety in the layout is visible.
+  assert.match(styles, /\.pileBag\s*\{[^}]*width:\s*calc\(var\(--phone-width\) \* 100cqw \/ 390\)/s);
+  assert.match(styles, /width:\s*calc\(var\(--pad-width\) \* 100cqw \/ 820\)/);
+  assert.doesNotMatch(styles, /width:\s*min\(var\(--(phone|pad)-(carry-)?width\)/);
+  // No blur, glow or soft focus on the claw or the pile.
+  const clawStyles = styles.slice(styles.indexOf(".clawRig {"), styles.indexOf(".countdown {"));
+  assert.doesNotMatch(clawStyles, /blur|drop-shadow|box-shadow|filter:/);
 });
 
 test("the opening suspense and burst use the configured 4-second reveal timing", () => {

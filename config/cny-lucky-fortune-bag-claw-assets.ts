@@ -1,10 +1,19 @@
 export const fortuneBagClawAssetMap = {
   closedBags: {
     red: { src: "/cny/lucky-draw/claw/bag-red.webp", placeholder: true },
+    wine: { src: "/cny/lucky-draw/claw/bag-wine.webp", placeholder: true },
     gold: { src: "/cny/lucky-draw/claw/bag-gold.webp", placeholder: true },
     pink: { src: "/cny/lucky-draw/claw/bag-pink.webp", placeholder: true },
     orange: { src: "/cny/lucky-draw/claw/bag-orange.webp", placeholder: true },
     jade: { src: "/cny/lucky-draw/claw/bag-jade.webp", placeholder: true },
+    teal: { src: "/cny/lucky-draw/claw/bag-teal.webp", placeholder: true },
+  },
+  claw: {
+    head: "/cny/lucky-draw/claw/claw-head.webp",
+    armLeft: "/cny/lucky-draw/claw/claw-arm-left.webp",
+    armRight: "/cny/lucky-draw/claw/claw-arm-right.webp",
+    prong: "/cny/lucky-draw/claw/claw-prong.webp",
+    cable: "/cny/lucky-draw/claw/claw-cable.webp",
   },
   openBag: { src: null, placeholder: true },
   goatMascot: {

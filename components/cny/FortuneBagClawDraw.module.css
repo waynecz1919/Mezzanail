@@ -169,31 +169,28 @@
   z-index: var(--bag-depth, 1);
   top: var(--phone-y);
   left: var(--phone-x);
-  width: min(var(--phone-width), 31cqw);
+  width: calc(var(--phone-width) * 100cqw / 390);
   aspect-ratio: 194 / 200;
   transform: translate(-50%, -50%) rotate(var(--phone-tilt));
   transform-origin: center;
-  transition: opacity 160ms ease;
 }
 
 .pileBag :global(img) {
   object-fit: contain;
 }
 
-.decorativeBag {
-  opacity: 0.72;
-}
-
 .bagTaken {
-  opacity: 0;
+  visibility: hidden;
 }
 
 .clawRig {
+  --claw-w: 38cqw;
+  --claw-head-top: 12px;
   position: absolute;
   z-index: 40;
   top: 0;
   left: 0;
-  width: 100px;
+  width: var(--claw-w);
   height: 100%;
   pointer-events: none;
   transform: translate3d(calc(var(--claw-x, 50cqw) - 50%), 0, 0);
@@ -252,124 +249,147 @@
   right: 4px;
 }
 
-.clawSuspension {
+/* Everything that hangs from the carriage is clipped at the carriage, so the cable always ends there. */
+.clawClip {
   position: absolute;
   z-index: 2;
+  top: 16px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  clip-path: inset(0 -400px -400px -400px);
+}
+
+/* Pivot sits on the carriage, so the whole hanging claw swings like a pendulum. */
+.clawSway {
+  position: absolute;
   top: 0;
   left: 50%;
-  width: 100px;
-  height: 100%;
-  transform: translate3d(-50%, var(--claw-y, 0px), 0) rotate(var(--claw-angle, 0deg));
-  transform-origin: 50% 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+.clawSuspension {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform: translate3d(0, var(--claw-y, 0px), 0);
   transition: transform 450ms ease-out;
   will-change: transform;
 }
 
 .clawCable {
   position: absolute;
-  z-index: 2;
-  top: 12px;
-  left: 50%;
-  width: 10px;
-  height: 360px;
-  border-right: 1px solid #805315;
-  border-left: 1px solid #805315;
-  background: repeating-linear-gradient(180deg, #805315 0 2px, #fff0b7 2px 4px, #d4a53d 4px 6px);
-  transform: translateX(-50%) scaleY(var(--cable-scale, 0.093));
-  transform-origin: top center;
-  transition: transform 450ms ease-out;
+  z-index: 0;
+  bottom: calc(-1 * (var(--claw-head-top) + 5px));
+  left: 0;
+  width: calc(var(--claw-w) * 0.0675);
+  height: 1100px;
+  background: url("/cny/lucky-draw/claw/claw-cable.webp") 50% 100% / 100% auto repeat-y;
+  transform: translateX(-50%);
 }
 
-.clawHeadAssembly {
+.clawAssembly {
   position: absolute;
-  z-index: 3;
-  top: 28px;
-  left: 50%;
-  width: 116px;
-  height: 140px;
-  transform: translateX(-50%);
+  top: var(--claw-head-top);
+  left: calc(var(--claw-w) / -2);
+  width: var(--claw-w);
+  aspect-ratio: 505 / 480.5;
+}
+
+.clawPart {
+  position: absolute;
+  display: block;
+  max-width: none;
+  height: auto;
 }
 
 .clawHead {
-  position: relative;
-  z-index: 2;
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.clawIdle .clawSuspension {
-  animation: idleClawSway 3.4s ease-in-out infinite;
-}
-
-.clawSettling .clawSuspension {
-  animation: clawStopSway 420ms ease-out both;
-}
-
-.clawArmBack,
-.clawArmLeft,
-.clawArmRight {
-  transform-box: view-box;
-  transition: transform 180ms ease-out;
-}
-
-.clawArmBack {
-  transform-origin: 61px 53px;
+  z-index: 5;
+  top: 0;
+  left: 32.38%;
+  width: 37.62%;
 }
 
 .clawArmLeft {
-  transform-origin: 42px 52px;
-  transform: rotate(-5deg);
+  z-index: 3;
+  top: 33.3%;
+  left: 0;
+  width: 36.83%;
+  transform-origin: 92.5% 5%;
+  transform: rotate(var(--arm-left, 0deg));
+  transition: transform 260ms ease-out;
 }
 
 .clawArmRight {
-  transform-origin: 79px 52px;
-  transform: rotate(5deg);
+  z-index: 3;
+  top: 33.3%;
+  left: 62.48%;
+  width: 37.62%;
+  transform-origin: 7% 5%;
+  transform: rotate(var(--arm-right, 0deg));
+  transition: transform 260ms ease-out;
 }
 
-.clawClosed .clawArmLeft {
-  transform: rotate(14deg);
+.clawProng {
+  z-index: 4;
+  top: 47.87%;
+  left: 43.96%;
+  width: 13.86%;
 }
 
-.clawClosed .clawArmRight {
-  transform: rotate(-14deg);
+.clawDescending {
+  --arm-left: 7deg;
+  --arm-right: -7deg;
 }
 
-.clawClosed .clawArmBack {
-  transform: rotate(-5deg);
+.clawClosed {
+  --arm-left: -20deg;
+  --arm-right: 20deg;
 }
 
-.clawContactShadow {
+.clawGrip {
   position: absolute;
-  z-index: 0;
-  top: 120px;
+  top: 70%;
   left: 50%;
-  width: 86px;
-  height: 13px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(20, 4, 2, 0.55) 0%, rgba(20, 4, 2, 0.2) 55%, transparent 78%);
-  opacity: 0;
-  transform: translateX(-50%);
-  transition: opacity 180ms ease-out;
+  width: 1px;
+  height: 1px;
 }
 
-.clawDescending .clawContactShadow {
-  opacity: 0.32;
+.clawIdle .clawSway {
+  animation: idleClawSway 3.4s ease-in-out infinite;
+}
+
+.clawSettling .clawSway {
+  animation: clawStopSway 420ms ease-out both;
 }
 
 .carryBag {
   position: absolute;
-  z-index: 1;
-  top: 104px;
+  z-index: 2;
+  top: 70%;
   left: 50%;
-  width: min(var(--phone-carry-width), 24cqw);
+  width: calc(var(--phone-carry-width) * 100cqw / 390);
   aspect-ratio: 194 / 200;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
+  animation: carryHangStraight 320ms ease-out both;
 }
 
 .carryBag :global(img) {
   object-fit: contain;
+}
+
+@keyframes carryHangStraightPad {
+  from { transform: translate(-50%, -50%) rotate(var(--pad-carry-tilt, 0deg)); }
+  to { transform: translate(-50%, -50%) rotate(0deg); }
+}
+
+@keyframes carryHangStraight {
+  from { transform: translate(-50%, -50%) rotate(var(--phone-carry-tilt, 0deg)); }
+  to { transform: translate(-50%, -50%) rotate(0deg); }
 }
 
 .countdown {
@@ -1133,15 +1153,15 @@
 }
 
 @keyframes idleClawSway {
-  0%, 100% { transform: translate3d(-50%, var(--claw-y, 0px), 0) rotate(-1.5deg); }
-  50% { transform: translate3d(-50%, calc(var(--claw-y, 0px) + 1px), 0) rotate(1.5deg); }
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
 }
 
 @keyframes clawStopSway {
-  0% { transform: translate3d(-50%, var(--claw-y, 0px), 0) rotate(0deg); }
-  35% { transform: translate3d(-50%, var(--claw-y, 0px), 0) rotate(2deg); }
-  70% { transform: translate3d(-50%, var(--claw-y, 0px), 0) rotate(-1.5deg); }
-  100% { transform: translate3d(-50%, var(--claw-y, 0px), 0) rotate(0deg); }
+  0% { transform: rotate(0deg); }
+  35% { transform: rotate(2deg); }
+  70% { transform: rotate(-1.5deg); }
+  100% { transform: rotate(0deg); }
 }
 
 @keyframes stageFadeIn {
@@ -1247,29 +1267,17 @@
   .pileBag {
     top: var(--pad-y);
     left: var(--pad-x);
-    width: min(var(--pad-width), 24cqw);
+    width: calc(var(--pad-width) * 100cqw / 820);
     transform: translate(-50%, -50%) rotate(var(--pad-tilt));
   }
 
-  .decorativeBag {
-    opacity: 0.78;
-  }
-
   .clawRig {
-    width: 128px;
-  }
-
-  .clawSuspension {
-    width: 128px;
-  }
-
-  .clawHeadAssembly {
-    width: 124px;
-    height: 150px;
+    --claw-head-top: 16px;
   }
 
   .carryBag {
-    width: min(var(--pad-carry-width), 19cqw);
+    width: calc(var(--pad-carry-width) * 100cqw / 820);
+    animation-name: carryHangStraightPad;
   }
 
   .console {
@@ -1375,22 +1383,15 @@
   .pileBag,
   .clawRig,
   .clawSuspension,
-  .clawCable,
-  .clawHeadAssembly,
-  .clawContactShadow,
-  .clawArmBack,
-  .clawHead,
   .clawArmLeft,
   .clawArmRight,
   .joystickStick {
     transition: none;
   }
 
-  .clawIdle .clawSuspension {
-    animation: none;
-  }
-
-  .clawSettling .clawSuspension {
+  .clawIdle .clawSway,
+  .clawSettling .clawSway,
+  .carryBag {
     animation: none;
   }
 

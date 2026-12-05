@@ -6,11 +6,13 @@ export type BagPosition = {
   canvasWidth: number;
   canvasHeight: number;
   tilt: number;
+  scale: number;
+  sizeClass: "large" | "medium" | "small";
 };
 
 export type FortuneBag = {
   id: string;
-  color: "red" | "gold" | "pink" | "orange" | "jade";
+  color: "red" | "wine" | "gold" | "pink" | "orange" | "jade" | "teal";
   grabbable: boolean;
   depth: number;
   phone: BagPosition;
@@ -22,7 +24,11 @@ export declare const DEMO_STATES: DemoState[];
 export declare const DRAW_BEAT_SECONDS: number[];
 export declare const BLESSING_POSITIONS: [number, number][];
 export declare function getBlessingPosition(index: number): [number, number];
-export declare function createBagLayout(): FortuneBag[];
+export declare function createBagLayout(seed?: number): FortuneBag[];
+export declare function findVisibleNeighbours(
+  bags: FortuneBag[],
+  variant?: "phone" | "pad",
+): [number, number][];
 export declare function pickBagUnderClaw(
   layout: FortuneBag[],
   clawXPercent: number,
