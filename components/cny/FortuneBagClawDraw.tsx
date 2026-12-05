@@ -421,6 +421,7 @@ export default function FortuneBagClawDraw({
   function setClawX(percent: number) {
     clawX.current = percent;
     if (clawRef.current) clawRef.current.style.setProperty("--claw-x", percent * 100 + "cqw");
+    if (stageRef.current) stageRef.current.style.setProperty("--claw-x", percent * 100 + "cqw");
   }
 
   function revealSampleResult() {
@@ -439,8 +440,8 @@ export default function FortuneBagClawDraw({
         playJoystickTick();
       }, seconds * 1000);
     });
-    // Keep the bag on screen until the 900 ms reveal burst has fully faded.
-    schedule(() => setPhase("result"), 6900);
+    // Keep the bag visible until the configured burst has faded.
+    schedule(() => setPhase("result"), drawSettings.timing.resultAfterOpeningMs);
   }
 
   function beginClawAnimation() {
@@ -673,6 +674,16 @@ export default function FortuneBagClawDraw({
           <div className={styles.machineRail} aria-hidden="true">
             <span className={styles.railLight} />
           </div>
+          {isDrawing || phase === "ready" ? (
+            <span
+              className={styles.clawCable}
+              style={cssVars({
+                "--claw-y": clawY + "px",
+                "--cable-scale": Math.min(1, (clawY + 16) / 280),
+              })}
+              aria-hidden="true"
+            />
+          ) : null}
           <div className={styles.pileArea} role="group" aria-label={copy.bagPileLabel}>
             {layout.map((bag) => {
               const hiddenByClaw = bag.grabbable && bagLifted && bag.id === winnerBagId;
@@ -706,16 +717,40 @@ export default function FortuneBagClawDraw({
               className={cx(styles.clawRig, phase === "ready" && styles.clawIdle, clawClosed && styles.clawClosed)}
               style={cssVars({
                 "--claw-y": clawY + "px",
-                "--cable-scale": phase === "ready" ? 0.52 : Math.max(0.25, (clawY + 70) / 280),
               })}
               aria-hidden="true"
             >
-              <span className={styles.clawCable} />
-              <span className={styles.clawHead}>
-                <span className={styles.clawArmLeft} />
-                <span className={styles.clawArmRight} />
-                <span className={styles.clawHub} />
-              </span>
+              <svg className={styles.clawHead} viewBox="0 0 100 112" aria-hidden="true">
+                <defs>
+                  <linearGradient id="claw-metal" x1="0" x2="1" y1="0" y2="1">
+                    <stop offset="0" stopColor="#fff2bd" />
+                    <stop offset="0.48" stopColor="#dba943" />
+                    <stop offset="1" stopColor="#946016" />
+                  </linearGradient>
+                  <linearGradient id="claw-edge" x1="0" x2="1">
+                    <stop offset="0" stopColor="#8d5b17" />
+                    <stop offset="0.5" stopColor="#ffe6a0" />
+                    <stop offset="1" stopColor="#9d6b1b" />
+                  </linearGradient>
+                </defs>
+                <g className={styles.clawArmLeft}>
+                  <path d="M34 49 C27 55 21 65 20 75 C19 84 23 91 31 93 L39 84" fill="none" stroke="url(#claw-edge)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="34" cy="50" r="5.5" fill="url(#claw-metal)" stroke="#805315" strokeWidth="1.5" />
+                </g>
+                <g className={styles.clawArmRight}>
+                  <path d="M66 49 C73 55 79 65 80 75 C81 84 77 91 69 93 L61 84" fill="none" stroke="url(#claw-edge)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="66" cy="50" r="5.5" fill="url(#claw-metal)" stroke="#805315" strokeWidth="1.5" />
+                </g>
+                <g className={styles.clawArmFront}>
+                  <path d="M50 50 C47 60 46 69 50 77 C54 85 61 86 67 79" fill="none" stroke="url(#claw-edge)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="50" cy="51" r="5.5" fill="url(#claw-metal)" stroke="#805315" strokeWidth="1.5" />
+                </g>
+                <path d="M27 30 C28 19 37 13 50 13 C63 13 72 19 73 30 L69 43 C65 50 58 53 50 53 C42 53 35 50 31 43 Z" fill="#49290e" stroke="#f2cd69" strokeWidth="2" />
+                <ellipse cx="50" cy="31" rx="22" ry="15" fill="url(#claw-metal)" stroke="#805315" strokeWidth="2" />
+                <path d="M33 29 C38 19 61 19 67 29" fill="none" stroke="#fff4ca" strokeOpacity="0.75" strokeWidth="2" strokeLinecap="round" />
+                <circle cx="50" cy="31" r="5.5" fill="#a51f17" stroke="#65100c" strokeWidth="1.5" />
+                <circle cx="48.4" cy="29.2" r="1.4" fill="#ffe6b6" />
+              </svg>
               {bagLifted && currentBag ? (
                 <span className={styles.carryBag} style={carryBagStyle(currentBag)}>
                   <Image
@@ -745,7 +780,11 @@ export default function FortuneBagClawDraw({
               styles.newYearStage,
               phase === "opening" && styles.stageOpening,
               phase === "opening" && reduceMotion && styles.stageReducedReveal,
-            )}>
+            )} style={cssVars({
+              "--opening-suspense-duration": drawSettings.timing.openingSuspenseMs + "ms",
+              "--reveal-burst-duration": drawSettings.timing.revealBurstMs + "ms",
+              "--opening-total-duration": drawSettings.timing.resultAfterOpeningMs + "ms",
+            })}>
               <div className={styles.stageDecor} aria-hidden="true">
                 <Image src={assets.decorations.cloud} width={104} height={50} sizes="104px" alt="" loading="lazy" />
                 <Image src={assets.decorations.petal} width={34} height={34} sizes="34px" alt="" loading="lazy" />

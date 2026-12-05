@@ -67,13 +67,23 @@ test("the draw is one-shot in the client flow and the server stub returns a conf
   assert.doesNotMatch(drawStub, /DATABASE|D1|KV|localStorage|sessionStorage|neon\(/i);
 });
 
-test("the phone layout is hand placed and the iPad pile is deterministic with 16 grabbable bags", () => {
+test("the phone wall is hand placed and the iPad wall is deterministic with 24 grabbable bags", () => {
   const first = createBagLayout();
   const second = createBagLayout();
   assert.deepEqual(first, second);
-  assert.equal(first.filter((bag) => bag.grabbable).length, 16);
+  assert.equal(first.filter((bag) => bag.grabbable).length, 24);
+  assert.equal(first.filter((bag) => !bag.grabbable).length, 16);
+  assert.equal(first.length, 40);
   assert.ok(first.some((bag) => !bag.grabbable));
   assert.deepEqual(new Set(first.filter((bag) => bag.grabbable).map((bag) => bag.color)), new Set(["red", "gold", "pink", "orange", "jade"]));
+  for (const variant of ["phone", "pad"]) {
+    const underRestingClaw = first.filter((bag) => {
+      const position = bag[variant];
+      const halfWidthPercent = (position.width / position.canvasWidth) * 50;
+      return bag.grabbable && position.y < 23 && Math.abs(position.x - 50) <= Math.max(halfWidthPercent, 8);
+    });
+    assert.deepEqual(underRestingClaw, [], `${variant} keeps a clear vertical lane below the resting claw`);
+  }
 });
 
 test("the claw targets a grabbable bag beneath it, with a nearest-bag fallback", () => {
@@ -173,20 +183,37 @@ test("the Chinese stage greeting is centered with a compact English secondary li
   assert.match(styles, /\.stageGreetingMain\s*\{[^}]*letter-spacing:\s*0\.04em/s);
 });
 
-test("the resting claw renders from ready state with a longer cable and a gentle sway", () => {
+test("the resting claw has a connected spring cable, rounded head, red light and three jointed prongs", () => {
   assert.match(component, /isDrawing \|\| phase === "ready"/);
-  assert.match(component, /phase === "ready" \? 0\.52/);
+  assert.match(component, /className=\{styles\.clawCable\}/);
+  assert.match(component, /viewBox="0 0 100 112"/);
+  assert.match(component, /<g className=\{styles\.clawArmFront\}>/);
+  assert.match(component, /fill="#a51f17"/);
+  assert.match(styles, /\.clawCable\s*\{[^}]*z-index:\s*4/s);
+  assert.match(styles, /\.clawHead\s*\{[^}]*top:\s*34px/s);
+  assert.match(styles, /translateX\(-50%\) scaleY\(var\(--cable-scale/);
   assert.match(styles, /\.clawIdle \.clawHead\s*\{[^}]*animation:\s*idleClawSway/);
   assert.match(styles, /\.clawRig\s*\{[^}]*z-index:\s*32/s);
+  assert.match(styles, /\.pileArea\s*\{[^}]*z-index:\s*5/s);
 });
 
-test("the opening suspense glow and turning rays build before the existing burst", () => {
+test("the opening suspense and burst use the configured 4-second reveal timing", () => {
+  assert.deepEqual(settings.timing, {
+    openingSuspenseMs: 4000,
+    revealBurstMs: 900,
+    resultAfterOpeningMs: 5000,
+  });
+  assert.ok(settings.timing.resultAfterOpeningMs >= settings.timing.openingSuspenseMs + settings.timing.revealBurstMs);
   assert.match(component, /styles\.suspenseGlow/);
   assert.match(component, /styles\.suspenseRays/);
-  assert.match(styles, /animation:\s*suspenseGlowPulse 5\.9s/);
-  assert.match(styles, /animation:\s*suspenseRaysTurn 5\.9s/);
+  assert.match(component, /drawSettings\.timing\.resultAfterOpeningMs/);
+  assert.match(component, /--opening-suspense-duration/);
+  assert.match(styles, /animation:\s*suspenseGlowPulse var\(--opening-suspense-duration/);
+  assert.match(styles, /animation:\s*suspenseRaysTurn var\(--opening-suspense-duration/);
   assert.match(styles, /rotate\(220deg\)/);
-  assert.match(styles, /animation:\s*revealBurstExpand 900ms[^;]*5\.9s/);
+  assert.match(styles, /animation:\s*revealBurstExpand var\(--reveal-burst-duration[^;]*var\(--opening-suspense-duration/);
+  assert.match(styles, /calc\(var\(--opening-suspense-duration[^;]*--particle-delay/);
+  assert.doesNotMatch(styles, /5\.9s/);
   for (const name of ["suspenseGlowPulse", "suspenseRaysTurn"]) {
     const keyframes = styles.match(new RegExp(`@keyframes ${name}\\s*\\{([\\s\\S]*?)\\n\\}`))?.[1] ?? "";
     assert.ok(keyframes);

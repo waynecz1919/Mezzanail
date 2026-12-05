@@ -6,6 +6,11 @@
   },
   "campaignYear": 2027,
   "campaignName": "羊羊得亿",
+  "timing": {
+    "openingSuspenseMs": 4000,
+    "revealBurstMs": 900,
+    "resultAfterOpeningMs": 5000
+  },
   "backgroundMusic": {
     "src": "/cny/lucky-draw/claw/bgm-loop-internal.mp3",
     "volume": 0.2,
@@ -29,7 +34,7 @@
       "pageTitle": "Lucky Fortune Bag Draw",
       "demoBadge": "DEMO",
       "machineLabel": "Fortune bag claw machine",
-      "bagPileLabel": "16 grabbable fortune bags with decorative bags",
+      "bagPileLabel": "24 grabbable fortune bags with 16 decorative bags",
       "countdownWords": ["", "一", "二", "三", "四", "五"],
       "stageGreeting": "羊年大吉",
       "stageGreetingSecondary": "Good fortune in the Year of the Goat",
@@ -121,7 +126,7 @@
       "pageTitle": "幸运福袋抽奖",
       "demoBadge": "DEMO",
       "machineLabel": "福袋抓娃娃机",
-      "bagPileLabel": "16 个可抓福袋和装饰福袋",
+      "bagPileLabel": "24 个可抓福袋和 16 个装饰福袋",
       "countdownWords": ["", "一", "二", "三", "四", "五"],
       "stageGreeting": "羊年大吉",
       "stageGreetingSecondary": "Good fortune in the Year of the Goat",
@@ -213,7 +218,7 @@
       "pageTitle": "Cabutan Beg Bertuah",
       "demoBadge": "DEMO",
       "machineLabel": "Mesin cakar beg bertuah",
-      "bagPileLabel": "16 beg untuk dicakar dan beg hiasan",
+      "bagPileLabel": "24 beg untuk dicakar dan 16 beg hiasan",
       "countdownWords": ["", "一", "二", "三", "四", "五"],
       "stageGreeting": "羊年大吉",
       "stageGreetingSecondary": "Good fortune in the Year of the Goat",
