@@ -740,7 +740,11 @@ export default function FortuneBagClawDraw({
                     className={styles.clawSuspension}
                     style={cssVars({ "--claw-y": clawY + "px" })}
                   >
-                    <span className={styles.clawCable} aria-hidden="true" />
+                    <span
+                      className={styles.clawCable}
+                      style={{ backgroundImage: `url(${assets.claw.cable})` }}
+                      aria-hidden="true"
+                    />
                     <div className={styles.clawAssembly} ref={clawAssemblyRef}>
                       <Image
                         className={cx(styles.clawPart, styles.clawArmLeft)}

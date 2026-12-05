@@ -220,6 +220,8 @@ test("the claw is built from the poster's gold parts and its cable always reache
   assert.match(styles, /\.clawClip\s*\{[^}]*clip-path:\s*inset\(0 -400px -400px -400px\)/s);
   assert.match(styles, /\.clawSway\s*\{[^}]*transform-origin:\s*0 0/s);
   assert.match(styles, /\.clawCable\s*\{[^}]*bottom:\s*calc\(-1 \* \(var\(--claw-head-top\)[^}]*repeat-y/s);
+  assert.doesNotMatch(styles, /url\(/, "public assets are referenced from the component, not from the CSS module");
+  assert.match(component, /backgroundImage:\s*`url\(\$\{assets\.claw\.cable\}\)`/);
   assert.match(styles, /\.clawIdle \.clawSway\s*\{[^}]*animation:\s*idleClawSway/s);
   assert.match(styles, /\.clawSettling \.clawSway\s*\{[^}]*animation:\s*clawStopSway/s);
   assert.match(styles, /\.clawArmLeft\s*\{[^}]*transform:\s*rotate\(var\(--arm-left/s);

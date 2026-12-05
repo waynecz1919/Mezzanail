@@ -288,7 +288,9 @@
   left: 0;
   width: calc(var(--claw-w) * 0.0675);
   height: 1100px;
-  background: url("/cny/lucky-draw/claw/claw-cable.webp") 50% 100% / 100% auto repeat-y;
+  background-position: 50% 100%;
+  background-repeat: repeat-y;
+  background-size: 100% auto;
   transform: translateX(-50%);
 }
 
