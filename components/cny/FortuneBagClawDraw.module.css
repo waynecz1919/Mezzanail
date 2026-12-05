@@ -117,7 +117,7 @@
 
 .machineRail {
   position: absolute;
-  z-index: 35;
+  z-index: 30;
   top: 0;
   right: 0;
   left: 0;
@@ -190,7 +190,7 @@
 
 .clawRig {
   position: absolute;
-  z-index: 32;
+  z-index: 40;
   top: 0;
   left: 0;
   width: 100px;
@@ -201,56 +201,131 @@
   will-change: transform;
 }
 
-.clawCable {
+.clawCarriage {
   position: absolute;
   z-index: 4;
-  top: 18px;
-  left: var(--claw-x, 50cqw);
-  width: 9px;
-  height: 280px;
-  border-right: 1px solid #805315;
-  border-left: 1px solid #805315;
-  background: repeating-linear-gradient(180deg, #9d6b1b 0 2px, #fff0b7 2px 4px, #bd8526 4px 6px);
-  transform: translateX(-50%) scaleY(var(--cable-scale, 0.06));
-  transform-origin: top center;
-  transition: transform 450ms ease-out;
+  top: 2px;
+  left: 50%;
+  display: block;
+  width: 38px;
+  height: 17px;
+  border: 2px solid #805315;
+  border-radius: 7px 7px 5px 5px;
+  background: linear-gradient(180deg, #fff0b7 0%, #e1b64f 48%, #9c6819 100%);
+  transform: translateX(-50%);
 }
 
-.clawHead {
+.clawCarriage::before,
+.clawCarriage::after {
   position: absolute;
-  top: 34px;
-  left: 0;
-  display: block;
+  top: 5px;
+  width: 10px;
+  height: 4px;
+  border-radius: 999px;
+  background: #4b2d10;
+  content: "";
+}
+
+.clawCarriage::before {
+  left: -8px;
+}
+
+.clawCarriage::after {
+  right: -8px;
+}
+
+.carriageWheel {
+  position: absolute;
+  bottom: -3px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #ffe7a0;
+  border-radius: 50%;
+  background: #7b4f16;
+}
+
+.carriageWheelLeft {
+  left: 4px;
+}
+
+.carriageWheelRight {
+  right: 4px;
+}
+
+.clawSuspension {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
   width: 100px;
-  height: 112px;
-  overflow: visible;
-  transform: translateY(var(--claw-y, 0px)) rotate(var(--claw-angle, 0deg));
+  height: 100%;
+  transform: translate3d(-50%, var(--claw-y, 0px), 0) rotate(var(--claw-angle, 0deg));
   transform-origin: 50% 0;
   transition: transform 450ms ease-out;
   will-change: transform;
 }
 
-.clawIdle .clawHead {
+.clawCable {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 50%;
+  width: 10px;
+  height: 360px;
+  border-right: 1px solid #805315;
+  border-left: 1px solid #805315;
+  background: repeating-linear-gradient(180deg, #805315 0 2px, #fff0b7 2px 4px, #d4a53d 4px 6px);
+  transform: translateX(-50%) scaleY(var(--cable-scale, 0.093));
+  transform-origin: top center;
+  transition: transform 450ms ease-out;
+}
+
+.clawHeadAssembly {
+  position: absolute;
+  z-index: 3;
+  top: 28px;
+  left: 50%;
+  width: 116px;
+  height: 140px;
+  transform: translateX(-50%);
+}
+
+.clawHead {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.clawIdle .clawSuspension {
   animation: idleClawSway 3.4s ease-in-out infinite;
 }
 
+.clawSettling .clawSuspension {
+  animation: clawStopSway 420ms ease-out both;
+}
+
+.clawArmBack,
 .clawArmLeft,
-.clawArmRight,
-.clawArmFront {
+.clawArmRight {
   transform-box: view-box;
   transition: transform 180ms ease-out;
 }
 
+.clawArmBack {
+  transform-origin: 61px 53px;
+}
+
 .clawArmLeft {
-  transform-origin: 34px 50px;
+  transform-origin: 42px 52px;
+  transform: rotate(-5deg);
 }
 
 .clawArmRight {
-  transform-origin: 66px 50px;
-}
-
-.clawArmFront {
-  transform-origin: 50px 51px;
+  transform-origin: 79px 52px;
+  transform: rotate(5deg);
 }
 
 .clawClosed .clawArmLeft {
@@ -261,13 +336,32 @@
   transform: rotate(-14deg);
 }
 
-.clawClosed .clawArmFront {
-  transform: rotate(-16deg);
+.clawClosed .clawArmBack {
+  transform: rotate(-5deg);
+}
+
+.clawContactShadow {
+  position: absolute;
+  z-index: 0;
+  top: 120px;
+  left: 50%;
+  width: 86px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(20, 4, 2, 0.55) 0%, rgba(20, 4, 2, 0.2) 55%, transparent 78%);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 180ms ease-out;
+}
+
+.clawDescending .clawContactShadow {
+  opacity: 0.32;
 }
 
 .carryBag {
   position: absolute;
-  top: 70px;
+  z-index: 1;
+  top: 104px;
   left: 50%;
   width: min(var(--phone-carry-width), 24cqw);
   aspect-ratio: 194 / 200;
@@ -1039,8 +1133,15 @@
 }
 
 @keyframes idleClawSway {
-  0%, 100% { transform: translateY(0) rotate(-3deg); }
-  50% { transform: translateY(2px) rotate(3deg); }
+  0%, 100% { transform: translate3d(-50%, var(--claw-y, 0px), 0) rotate(-1.5deg); }
+  50% { transform: translate3d(-50%, calc(var(--claw-y, 0px) + 1px), 0) rotate(1.5deg); }
+}
+
+@keyframes clawStopSway {
+  0% { transform: translate3d(-50%, var(--claw-y, 0px), 0) rotate(0deg); }
+  35% { transform: translate3d(-50%, var(--claw-y, 0px), 0) rotate(2deg); }
+  70% { transform: translate3d(-50%, var(--claw-y, 0px), 0) rotate(-1.5deg); }
+  100% { transform: translate3d(-50%, var(--claw-y, 0px), 0) rotate(0deg); }
 }
 
 @keyframes stageFadeIn {
@@ -1158,11 +1259,13 @@
     width: 128px;
   }
 
-  .clawHead {
-    left: 8px;
-    width: 112px;
-    height: 126px;
-    transform: translateY(var(--claw-y, 0px)) rotate(var(--claw-angle, 0deg));
+  .clawSuspension {
+    width: 128px;
+  }
+
+  .clawHeadAssembly {
+    width: 124px;
+    height: 150px;
   }
 
   .carryBag {
@@ -1271,16 +1374,23 @@
 @media (prefers-reduced-motion: reduce) {
   .pileBag,
   .clawRig,
+  .clawSuspension,
   .clawCable,
+  .clawHeadAssembly,
+  .clawContactShadow,
+  .clawArmBack,
   .clawHead,
   .clawArmLeft,
   .clawArmRight,
-  .clawArmFront,
   .joystickStick {
     transition: none;
   }
 
-  .clawIdle .clawHead {
+  .clawIdle .clawSuspension {
+    animation: none;
+  }
+
+  .clawSettling .clawSuspension {
     animation: none;
   }
 

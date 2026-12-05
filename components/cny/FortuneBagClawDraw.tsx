@@ -83,6 +83,7 @@ export default function FortuneBagClawDraw({
   const [beatIndex, setBeatIndex] = useState(-1);
   const [clawY, setClawY] = useState(0);
   const [clawClosed, setClawClosed] = useState(false);
+  const [clawSettling, setClawSettling] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [steerValue, setSteerValue] = useState(0);
   const [dialog, setDialog] = useState<DialogName>(null);
@@ -186,11 +187,11 @@ export default function FortuneBagClawDraw({
       const delta = Math.min(40, time - previousTime);
       previousTime = time;
       let next = clawX.current + (clawDirection.current * 0.34 + steer.current * 0.48) * (delta / 1000);
-      if (next < 0.12) {
-        next = 0.12;
+      if (next < 0.18) {
+        next = 0.18;
         clawDirection.current = 1;
-      } else if (next > 0.88) {
-        next = 0.88;
+      } else if (next > 0.82) {
+        next = 0.82;
         clawDirection.current = -1;
       }
       clawX.current = next;
@@ -453,6 +454,7 @@ export default function FortuneBagClawDraw({
     setBeatIndex(-1);
     setClawY(0);
     setClawClosed(false);
+    setClawSettling(false);
     setBagLifted(false);
     openingStarted.current = false;
     setSteerValue(0);
@@ -490,6 +492,7 @@ export default function FortuneBagClawDraw({
     }, 5700);
     schedule(() => {
       setClawX(0.5);
+      setClawSettling(true);
       playJoystickTick();
     }, 6150);
     schedule(() => {
@@ -576,6 +579,7 @@ export default function FortuneBagClawDraw({
     setDemoMode(true);
     setPhase("ready");
     setClawX(0.5);
+    setClawSettling(false);
     replaceDemoUrl("ready");
   }
 
@@ -674,16 +678,6 @@ export default function FortuneBagClawDraw({
           <div className={styles.machineRail} aria-hidden="true">
             <span className={styles.railLight} />
           </div>
-          {isDrawing || phase === "ready" ? (
-            <span
-              className={styles.clawCable}
-              style={cssVars({
-                "--claw-y": clawY + "px",
-                "--cable-scale": Math.min(1, (clawY + 16) / 280),
-              })}
-              aria-hidden="true"
-            />
-          ) : null}
           <div className={styles.pileArea} role="group" aria-label={copy.bagPileLabel}>
             {layout.map((bag) => {
               const hiddenByClaw = bag.grabbable && bagLifted && bag.id === winnerBagId;
@@ -714,43 +708,66 @@ export default function FortuneBagClawDraw({
           {isDrawing || phase === "ready" ? (
             <div
               ref={clawRef}
-              className={cx(styles.clawRig, phase === "ready" && styles.clawIdle, clawClosed && styles.clawClosed)}
+              className={cx(
+                styles.clawRig,
+                phase === "ready" && styles.clawIdle,
+                phase === "dropping" && styles.clawDescending,
+                clawClosed && styles.clawClosed,
+                clawSettling && styles.clawSettling,
+              )}
               style={cssVars({
-                "--claw-y": clawY + "px",
+                "--claw-x": "50cqw",
               })}
               aria-hidden="true"
             >
-              <svg className={styles.clawHead} viewBox="0 0 100 112" aria-hidden="true">
+              <span className={styles.clawCarriage} aria-hidden="true">
+                <span className={cx(styles.carriageWheel, styles.carriageWheelLeft)} />
+                <span className={cx(styles.carriageWheel, styles.carriageWheelRight)} />
+              </span>
+              <div
+                className={styles.clawSuspension}
+                style={cssVars({
+                  "--claw-y": clawY + "px",
+                  "--cable-scale": Math.min(1, (clawY + 26) / 360),
+                })}
+              >
+              <span className={styles.clawCable} aria-hidden="true" />
+              <div className={styles.clawHeadAssembly}>
+              <svg className={styles.clawHead} viewBox="0 0 120 148" aria-hidden="true">
                 <defs>
                   <linearGradient id="claw-metal" x1="0" x2="1" y1="0" y2="1">
                     <stop offset="0" stopColor="#fff2bd" />
                     <stop offset="0.48" stopColor="#dba943" />
                     <stop offset="1" stopColor="#946016" />
                   </linearGradient>
-                  <linearGradient id="claw-edge" x1="0" x2="1">
-                    <stop offset="0" stopColor="#8d5b17" />
-                    <stop offset="0.5" stopColor="#ffe6a0" />
-                    <stop offset="1" stopColor="#9d6b1b" />
+                  <linearGradient id="claw-prong" x1="0" x2="1" y1="0" y2="1">
+                    <stop offset="0" stopColor="#fff0b0" />
+                    <stop offset="0.36" stopColor="#e2b447" />
+                    <stop offset="0.72" stopColor="#bd8427" />
+                    <stop offset="1" stopColor="#774813" />
                   </linearGradient>
                 </defs>
-                <g className={styles.clawArmLeft}>
-                  <path d="M34 49 C27 55 21 65 20 75 C19 84 23 91 31 93 L39 84" fill="none" stroke="url(#claw-edge)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-                  <circle cx="34" cy="50" r="5.5" fill="url(#claw-metal)" stroke="#805315" strokeWidth="1.5" />
+                <g className={styles.clawArmBack}>
+                  <path d="M56 49 C53 60 49 69 50 79 C51 89 57 98 67 103 L70 91 C65 87 63 81 64 75 C65 67 69 60 74 55 Z" fill="url(#claw-prong)" stroke="#805315" strokeWidth="2" strokeLinejoin="round" />
+                  <circle cx="61" cy="53" r="5.5" fill="url(#claw-metal)" stroke="#805315" strokeWidth="1.5" />
                 </g>
+                <path d="M35 29 C35 15 45 8 60 8 C75 8 85 15 85 29 L81 43 C77 50 69 54 60 54 C51 54 43 50 39 43 Z" fill="#49290e" stroke="#f2cd69" strokeWidth="2.5" />
+                <path d="M39 29 C40 17 49 12 60 12 C71 12 80 17 81 29 L77 38 C73 44 67 47 60 47 C53 47 47 44 43 38 Z" fill="url(#claw-metal)" stroke="#805315" strokeWidth="2.5" />
+                <path d="M44 26 C49 17 70 16 76 26" fill="none" stroke="#fff4ca" strokeOpacity="0.72" strokeWidth="2.5" strokeLinecap="round" />
+                <circle cx="60" cy="29" r="6" fill="#a51f17" stroke="#65100c" strokeWidth="1.8" />
+                <circle cx="58.2" cy="27" r="1.5" fill="#ffe6b6" />
                 <g className={styles.clawArmRight}>
-                  <path d="M66 49 C73 55 79 65 80 75 C81 84 77 91 69 93 L61 84" fill="none" stroke="url(#claw-edge)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-                  <circle cx="66" cy="50" r="5.5" fill="url(#claw-metal)" stroke="#805315" strokeWidth="1.5" />
+                  <path d="M78 49 C89 54 97 64 101 76 C105 88 102 99 93 106 L79 91 C84 86 85 81 83 75 C81 67 75 60 68 55 Z" fill="url(#claw-prong)" stroke="#805315" strokeWidth="2.5" strokeLinejoin="round" />
+                  <path d="M93 106 L99 115 C89 114 82 106 79 91 Z" fill="#98611c" stroke="#805315" strokeWidth="1.5" strokeLinejoin="round" />
+                  <circle cx="79" cy="52" r="6" fill="url(#claw-metal)" stroke="#805315" strokeWidth="1.8" />
                 </g>
-                <g className={styles.clawArmFront}>
-                  <path d="M50 50 C47 60 46 69 50 77 C54 85 61 86 67 79" fill="none" stroke="url(#claw-edge)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-                  <circle cx="50" cy="51" r="5.5" fill="url(#claw-metal)" stroke="#805315" strokeWidth="1.5" />
+                <g className={styles.clawArmLeft}>
+                  <path d="M42 49 C31 54 23 64 19 76 C15 88 18 99 27 106 L42 91 C37 87 36 82 38 76 C40 68 46 61 53 56 Z" fill="url(#claw-prong)" stroke="#805315" strokeWidth="2.5" strokeLinejoin="round" />
+                  <path d="M27 106 L23 116 C34 114 40 104 42 91 Z" fill="#98611c" stroke="#805315" strokeWidth="1.5" strokeLinejoin="round" />
+                  <circle cx="42" cy="52" r="6" fill="url(#claw-metal)" stroke="#805315" strokeWidth="1.8" />
                 </g>
-                <path d="M27 30 C28 19 37 13 50 13 C63 13 72 19 73 30 L69 43 C65 50 58 53 50 53 C42 53 35 50 31 43 Z" fill="#49290e" stroke="#f2cd69" strokeWidth="2" />
-                <ellipse cx="50" cy="31" rx="22" ry="15" fill="url(#claw-metal)" stroke="#805315" strokeWidth="2" />
-                <path d="M33 29 C38 19 61 19 67 29" fill="none" stroke="#fff4ca" strokeOpacity="0.75" strokeWidth="2" strokeLinecap="round" />
-                <circle cx="50" cy="31" r="5.5" fill="#a51f17" stroke="#65100c" strokeWidth="1.5" />
-                <circle cx="48.4" cy="29.2" r="1.4" fill="#ffe6b6" />
               </svg>
+              <span className={styles.clawContactShadow} aria-hidden="true" />
               {bagLifted && currentBag ? (
                 <span className={styles.carryBag} style={carryBagStyle(currentBag)}>
                   <Image
@@ -763,6 +780,8 @@ export default function FortuneBagClawDraw({
                   />
                 </span>
               ) : null}
+              </div>
+              </div>
             </div>
           ) : null}
 

@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   DRAW_BEAT_SECONDS,
   canStartDemoDraw,
+  bagsTouch,
   createBagLayout,
   getBackgroundMusicSource,
   getBackgroundMusicTargetVolume,
@@ -67,7 +68,7 @@ test("the draw is one-shot in the client flow and the server stub returns a conf
   assert.doesNotMatch(drawStub, /DATABASE|D1|KV|localStorage|sessionStorage|neon\(/i);
 });
 
-test("the phone wall is hand placed and the iPad wall is deterministic with 24 grabbable bags", () => {
+test("the organic seeded pile keeps its size, depth and split while avoiding adjacent colour repeats", () => {
   const first = createBagLayout();
   const second = createBagLayout();
   assert.deepEqual(first, second);
@@ -76,11 +77,29 @@ test("the phone wall is hand placed and the iPad wall is deterministic with 24 g
   assert.equal(first.length, 40);
   assert.ok(first.some((bag) => !bag.grabbable));
   assert.deepEqual(new Set(first.filter((bag) => bag.grabbable).map((bag) => bag.color)), new Set(["red", "gold", "pink", "orange", "jade"]));
+  assert.ok(first.every((bag) => bag.phone.scale >= 0.55 && bag.phone.scale <= 1.3));
+  assert.ok(first.every((bag) => bag.phone.tilt >= -18 && bag.phone.tilt <= 18));
+  assert.ok(first.some((bag) => bag.phone.scale <= 0.62));
+  assert.ok(first.some((bag) => bag.phone.scale >= 1.2));
+  assert.ok(new Set(first.map((bag) => bag.phone.scale)).size >= 20);
+  assert.deepEqual(first.map((bag) => bag.depth), first.map((bag) => bag.depth).slice().sort((a, b) => a - b));
   for (const variant of ["phone", "pad"]) {
+    for (let left = 0; left < first.length; left += 1) {
+      for (let right = left + 1; right < first.length; right += 1) {
+        if (bagsTouch(first[left], first[right], variant)) {
+          assert.notEqual(first[left].color, first[right].color, `${first[left].id} and ${first[right].id} differ where their visible bodies overlap at ${variant} width`);
+        }
+      }
+    }
+  }
+  for (const variant of ["phone", "pad"]) {
+    const clawHalfWidthPercent = variant === "phone" ? 16 : 8;
     const underRestingClaw = first.filter((bag) => {
       const position = bag[variant];
       const halfWidthPercent = (position.width / position.canvasWidth) * 50;
-      return bag.grabbable && position.y < 23 && Math.abs(position.x - 50) <= Math.max(halfWidthPercent, 8);
+      return bag.grabbable
+        && position.y < 50
+        && Math.abs(position.x - 50) <= halfWidthPercent + clawHalfWidthPercent;
     });
     assert.deepEqual(underRestingClaw, [], `${variant} keeps a clear vertical lane below the resting claw`);
   }
@@ -93,6 +112,13 @@ test("the claw targets a grabbable bag beneath it, with a nearest-bag fallback",
     assert.ok(target);
     assert.equal(target.grabbable, true);
     assert.equal(pickBagUnderClaw(layout, 0, variant).grabbable, true);
+    for (let x = 18; x <= 82; x += 1) {
+      const underClaw = pickBagUnderClaw(layout, x, variant);
+      const position = underClaw[variant];
+      const widthLimit = variant === "pad" ? 0.24 : 0.31;
+      const visibleWidthPercent = Math.min(position.width, position.canvasWidth * widthLimit) / position.canvasWidth * 100;
+      assert.ok(Math.abs(position.x - x) <= visibleWidthPercent / 2, `${variant} draw position ${x}% has a bag directly beneath the claw`);
+    }
   }
 });
 
@@ -183,18 +209,29 @@ test("the Chinese stage greeting is centered with a compact English secondary li
   assert.match(styles, /\.stageGreetingMain\s*\{[^}]*letter-spacing:\s*0\.04em/s);
 });
 
-test("the resting claw has a connected spring cable, rounded head, red light and three jointed prongs", () => {
+test("the resting claw is one connected assembly with a carriage, cable, rounded head, red light and jointed prongs", () => {
   assert.match(component, /isDrawing \|\| phase === "ready"/);
   assert.match(component, /className=\{styles\.clawCable\}/);
-  assert.match(component, /viewBox="0 0 100 112"/);
-  assert.match(component, /<g className=\{styles\.clawArmFront\}>/);
+  assert.match(component, /className=\{styles\.clawSuspension\}/);
+  assert.match(component, /viewBox="0 0 120 148"/);
+  assert.match(component, /<g className=\{styles\.clawArmBack\}>/);
+  assert.match(component, /<g className=\{styles\.clawArmRight\}>/);
+  assert.match(component, /<g className=\{styles\.clawArmLeft\}>/);
   assert.match(component, /fill="#a51f17"/);
-  assert.match(styles, /\.clawCable\s*\{[^}]*z-index:\s*4/s);
-  assert.match(styles, /\.clawHead\s*\{[^}]*top:\s*34px/s);
+  assert.ok(component.indexOf("styles.clawCarriage") < component.indexOf("styles.clawSuspension"));
+  assert.ok(component.indexOf("styles.clawCable") < component.indexOf("styles.clawHeadAssembly"));
+  assert.match(styles, /\.clawCable\s*\{[^}]*z-index:\s*2/s);
+  assert.match(styles, /\.clawHeadAssembly\s*\{[^}]*top:\s*28px/s);
+  assert.match(styles, /\.clawSuspension\s*\{[^}]*transform-origin:\s*50% 0/s);
+  assert.match(styles, /\.clawCable\s*\{[^}]*top:\s*12px[^}]*height:\s*360px/s);
   assert.match(styles, /translateX\(-50%\) scaleY\(var\(--cable-scale/);
-  assert.match(styles, /\.clawIdle \.clawHead\s*\{[^}]*animation:\s*idleClawSway/);
-  assert.match(styles, /\.clawRig\s*\{[^}]*z-index:\s*32/s);
+  assert.match(component, /Math\.min\(1, \(clawY \+ 26\) \/ 360\)/);
+  assert.match(styles, /\.clawIdle \.clawSuspension\s*\{[^}]*animation:\s*idleClawSway/);
+  assert.match(styles, /\.clawSettling \.clawSuspension\s*\{[^}]*animation:\s*clawStopSway/);
+  assert.match(styles, /\.clawRig\s*\{[^}]*z-index:\s*40/s);
+  assert.match(styles, /\.pileBag\s*\{[^}]*z-index:\s*var\(--bag-depth/s);
   assert.match(styles, /\.pileArea\s*\{[^}]*z-index:\s*5/s);
+  assert.match(styles, /\.clawDescending \.clawContactShadow\s*\{[^}]*opacity:/s);
 });
 
 test("the opening suspense and burst use the configured 4-second reveal timing", () => {
@@ -223,7 +260,7 @@ test("the opening suspense and burst use the configured 4-second reveal timing",
 
 test("the claw carry uses the existing soft tick at pickup and handoff", () => {
   assert.match(component, /setPhase\("carrying"\);\s*playJoystickTick\(\);/);
-  assert.match(component, /setClawX\(0\.5\);\s*playJoystickTick\(\);/);
+  assert.match(component, /setClawX\(0\.5\);[\s\S]{0,120}playJoystickTick\(\);/);
   assert.match(assets, /joystickTick:\s*"\/cny\/lucky-draw\/claw\/joystick-tick\.mp3"/);
 });
 
