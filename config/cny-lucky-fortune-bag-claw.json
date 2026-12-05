@@ -7,8 +7,10 @@
   "campaignYear": 2027,
   "campaignName": "羊羊得亿",
   "backgroundMusic": {
-    "src": null,
-    "volume": 0.35,
+    "src": "/cny/lucky-draw/claw/bgm-loop-internal.mp3",
+    "volume": 0.2,
+    "duckedVolume": 0.1,
+    "fadeMs": 1000,
     "loop": true
   },
   "translationReviewNote": "Machine-written 中文 and BM copy needs owner review before publication.",

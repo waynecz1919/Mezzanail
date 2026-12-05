@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import {
   DRAW_BEAT_SECONDS,
   canStartDemoDraw,
   createBagLayout,
   getBackgroundMusicSource,
+  getBackgroundMusicTargetVolume,
   getBlessingPosition,
   isClawDemoEnabled,
   parseDemoState,
@@ -199,13 +200,29 @@ test("the claw carry uses the existing soft tick at pickup and handoff", () => {
   assert.match(assets, /joystickTick:\s*"\/cny\/lucky-draw\/claw\/joystick-tick\.mp3"/);
 });
 
-test("background music stays absent while src is null and waits for a user gesture", () => {
-  assert.deepEqual(settings.backgroundMusic, { src: null, volume: 0.35, loop: true });
-  assert.equal(getBackgroundMusicSource(settings.backgroundMusic), null);
+test("the internal BGM uses configurable base, ducked and fade values and waits for a user gesture", () => {
+  assert.deepEqual(settings.backgroundMusic, {
+    src: "/cny/lucky-draw/claw/bgm-loop-internal.mp3",
+    volume: 0.2,
+    duckedVolume: 0.1,
+    fadeMs: 1000,
+    loop: true,
+  });
+  assert.equal(existsSync(`public${settings.backgroundMusic.src}`), true);
+  assert.equal(getBackgroundMusicSource(settings.backgroundMusic), settings.backgroundMusic.src);
+  assert.equal(getBackgroundMusicSource({ src: null }), null);
   assert.equal(getBackgroundMusicSource({ src: "  " }), null);
   assert.equal(getBackgroundMusicSource({ src: "/music-placeholder.mp3" }), "/music-placeholder.mp3");
+  for (const phase of ["sweeping", "dropping", "carrying", "opening"]) {
+    assert.equal(getBackgroundMusicTargetVolume(settings.backgroundMusic, phase), 0.1);
+  }
+  for (const phase of ["ready", "landed", "result", "used", "expired", "invalid"]) {
+    assert.equal(getBackgroundMusicTargetVolume(settings.backgroundMusic, phase), 0.2);
+  }
+  assert.equal(getBackgroundMusicTargetVolume({ volume: 0.2 }, "opening"), 0.2);
   assert.match(component, /backgroundMusicSource\s*\?\s*\(/);
   assert.match(component, /onPointerDownCapture=\{handlePagePointerDown\}/);
+  assert.match(component, /drawSettings\.backgroundMusic\.fadeMs/);
   assert.match(component, /\.play\(\)/);
   assert.doesNotMatch(component, /\bautoPlay\b/);
 });

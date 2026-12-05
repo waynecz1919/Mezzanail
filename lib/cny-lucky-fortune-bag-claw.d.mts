@@ -36,6 +36,10 @@ export declare function canStartDemoDraw(phase: string, alreadyStarted: boolean)
 export declare function getBackgroundMusicSource(
   backgroundMusic: { src?: string | null } | null | undefined,
 ): string | null;
+export declare function getBackgroundMusicTargetVolume(
+  backgroundMusic: { volume?: number; duckedVolume?: number } | null | undefined,
+  phase: string,
+): number;
 export declare function parseDemoState(
   demoValue: string | string[] | undefined,
   prizeValue: string | string[] | undefined,

@@ -19,6 +19,7 @@ import {
   createBagLayout,
   DRAW_BEAT_SECONDS,
   getBackgroundMusicSource,
+  getBackgroundMusicTargetVolume,
   pickBagUnderClaw,
 } from "@/lib/cny-lucky-fortune-bag-claw.mjs";
 import type { DemoState, FortuneBag } from "@/lib/cny-lucky-fortune-bag-claw.mjs";
@@ -139,7 +140,10 @@ export default function FortuneBagClawDraw({
   useEffect(() => {
     const audio = backgroundMusicAudio.current;
     if (!audio || !soundOn || !audioUnlocked.current || document.hidden) return;
-    fadeBackgroundMusicRef.current(backgroundMusicTargetVolume(phase), 450);
+    fadeBackgroundMusicRef.current(
+      getBackgroundMusicTargetVolume(drawSettings.backgroundMusic, phase),
+      drawSettings.backgroundMusic.fadeMs,
+    );
   }, [phase, soundOn]);
 
   useEffect(() => {
@@ -153,7 +157,7 @@ export default function FortuneBagClawDraw({
         drawStartAudio.current?.pause();
         bagRevealAudio.current?.pause();
         joystickAudio.current?.pause();
-        fadeBackgroundMusicRef.current(0, 1000, true);
+        fadeBackgroundMusicRef.current(0, drawSettings.backgroundMusic.fadeMs, true);
       } else if (soundOnRef.current && audioUnlocked.current) {
         resumeBackgroundMusicRef.current();
       }
@@ -264,26 +268,21 @@ export default function FortuneBagClawDraw({
     }
   }
 
-  function backgroundMusicTargetVolume(nextPhase: Phase) {
-    const isDucked = nextPhase === "sweeping" || nextPhase === "dropping" || nextPhase === "carrying" || nextPhase === "opening";
-    return drawSettings.backgroundMusic.volume * (isDucked ? 0.25 : 1);
-  }
-
   function startBackgroundMusicFromGesture() {
     const audio = backgroundMusicAudio.current;
     if (!audio || !soundOnRef.current || !audioUnlocked.current || document.hidden) return;
     audio.loop = drawSettings.backgroundMusic.loop;
-    const targetVolume = backgroundMusicTargetVolume(phaseRef.current);
+    const targetVolume = getBackgroundMusicTargetVolume(drawSettings.backgroundMusic, phaseRef.current);
     if (audio.paused) {
       audio.volume = 0;
       void audio.play().then(() => {
-        fadeBackgroundMusicTo(targetVolume, 1000);
+        fadeBackgroundMusicTo(targetVolume, drawSettings.backgroundMusic.fadeMs);
       }).catch(() => {
         audio.pause();
         audio.volume = 0;
       });
     } else {
-      fadeBackgroundMusicTo(targetVolume, 1000);
+      fadeBackgroundMusicTo(targetVolume, drawSettings.backgroundMusic.fadeMs);
     }
   }
 
@@ -294,13 +293,19 @@ export default function FortuneBagClawDraw({
     if (audio.paused) {
       audio.volume = 0;
       void audio.play().then(() => {
-        fadeBackgroundMusicTo(backgroundMusicTargetVolume(phaseRef.current), 1000);
+        fadeBackgroundMusicTo(
+          getBackgroundMusicTargetVolume(drawSettings.backgroundMusic, phaseRef.current),
+          drawSettings.backgroundMusic.fadeMs,
+        );
       }).catch(() => {
         audio.pause();
         audio.volume = 0;
       });
     } else {
-      fadeBackgroundMusicTo(backgroundMusicTargetVolume(phaseRef.current), 1000);
+      fadeBackgroundMusicTo(
+        getBackgroundMusicTargetVolume(drawSettings.backgroundMusic, phaseRef.current),
+        drawSettings.backgroundMusic.fadeMs,
+      );
     }
   }
 
@@ -325,7 +330,7 @@ export default function FortuneBagClawDraw({
     drawStartAudio.current?.pause();
     bagRevealAudio.current?.pause();
     joystickAudio.current?.pause();
-    fadeBackgroundMusicTo(0, 1000, true);
+    fadeBackgroundMusicTo(0, drawSettings.backgroundMusic.fadeMs, true);
   }
 
   function handlePagePointerDown(event: ReactPointerEvent<HTMLElement>) {
