@@ -20,6 +20,8 @@ export type FortuneBag = {
 export type DemoState = "ready" | "result" | "used" | "expired" | "invalid";
 export declare const DEMO_STATES: DemoState[];
 export declare const DRAW_BEAT_SECONDS: number[];
+export declare const BLESSING_POSITIONS: [number, number][];
+export declare function getBlessingPosition(index: number): [number, number];
 export declare function createBagLayout(): FortuneBag[];
 export declare function pickBagUnderClaw(
   layout: FortuneBag[],
@@ -31,6 +33,13 @@ export declare function isClawDemoEnabled(
   featureFlag: { developmentEnabled?: boolean; previewEnabled?: boolean; productionEnabled?: boolean },
 ): boolean;
 export declare function canStartDemoDraw(phase: string, alreadyStarted: boolean): boolean;
+export declare function getBackgroundMusicSource(
+  backgroundMusic: { src?: string | null } | null | undefined,
+): string | null;
+export declare function getBackgroundMusicTargetVolume(
+  backgroundMusic: { volume?: number; duckedVolume?: number } | null | undefined,
+  phase: string,
+): number;
 export declare function parseDemoState(
   demoValue: string | string[] | undefined,
   prizeValue: string | string[] | undefined,

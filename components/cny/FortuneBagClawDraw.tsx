@@ -15,8 +15,11 @@ import { fortuneBagClawAssetMap as assets } from "@/config/cny-lucky-fortune-bag
 import {
   buildDemoUrl,
   canStartDemoDraw,
+  getBlessingPosition,
   createBagLayout,
   DRAW_BEAT_SECONDS,
+  getBackgroundMusicSource,
+  getBackgroundMusicTargetVolume,
   pickBagUnderClaw,
 } from "@/lib/cny-lucky-fortune-bag-claw.mjs";
 import type { DemoState, FortuneBag } from "@/lib/cny-lucky-fortune-bag-claw.mjs";
@@ -27,10 +30,8 @@ type DialogName = "howToPlay" | "prizes" | "rules" | null;
 type SampleResult = (typeof drawSettings.sampleResults)[number];
 type CustomStyle = CSSProperties & Record<string, string | number | undefined>;
 
-const blessingPositions = [
-  [18, 18], [82, 24], [50, 30], [16, 40], [84, 43], [16, 59],
-  [84, 62], [50, 71], [18, 80], [82, 82], [50, 90], [50, 50],
-];
+const revealParticleCount = 14;
+const soundPreferenceKey = "cny-lucky-draw-sound-enabled";
 
 function cx(...classNames: Array<string | false | undefined>) {
   return classNames.filter(Boolean).join(" ");
@@ -62,6 +63,7 @@ export default function FortuneBagClawDraw({
 }: FortuneBagClawDrawProps) {
   const { locale } = useLanguage();
   const copy = drawSettings.copy[locale];
+  const backgroundMusicSource = getBackgroundMusicSource(drawSettings.backgroundMusic);
   const layout = useMemo(() => createBagLayout(), []);
   const priorityBagIds = useMemo(
     () => new Set(layout.filter((bag) => bag.grabbable).slice(0, 5).map((bag) => bag.id)),
@@ -97,6 +99,7 @@ export default function FortuneBagClawDraw({
   const drawStarted = useRef(initialState !== "ready");
   const audioUnlocked = useRef(false);
   const soundOnRef = useRef(false);
+  const soundPreferenceRef = useRef<boolean | null>(null);
   const moveSoundAt = useRef(0);
   const clawX = useRef(0.5);
   const clawDirection = useRef(1);
@@ -104,13 +107,14 @@ export default function FortuneBagClawDraw({
   const drawLayout = useRef<"phone" | "pad">("phone");
   const pointerId = useRef<number | null>(null);
   const openingStarted = useRef(false);
+  const bgmFadeTimer = useRef<number | null>(null);
   const drawStartAudio = useRef<HTMLAudioElement>(null);
   const bagRevealAudio = useRef<HTMLAudioElement>(null);
   const joystickAudio = useRef<HTMLAudioElement>(null);
-
-  useEffect(() => {
-    soundOnRef.current = soundOn;
-  }, [soundOn]);
+  const backgroundMusicAudio = useRef<HTMLAudioElement>(null);
+  const phaseRef = useRef(phase);
+  const fadeBackgroundMusicRef = useRef<(targetVolume: number, duration: number, pauseAfter?: boolean) => void>(() => {});
+  const resumeBackgroundMusicRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -121,15 +125,41 @@ export default function FortuneBagClawDraw({
   }, []);
 
   useEffect(() => {
+    soundOnRef.current = soundOn;
+  }, [soundOn]);
+
+  useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
+
+  useEffect(() => {
+    fadeBackgroundMusicRef.current = fadeBackgroundMusicTo;
+    resumeBackgroundMusicRef.current = resumeBackgroundMusic;
+  });
+
+  useEffect(() => {
+    const audio = backgroundMusicAudio.current;
+    if (!audio || !soundOn || !audioUnlocked.current || document.hidden) return;
+    fadeBackgroundMusicRef.current(
+      getBackgroundMusicTargetVolume(drawSettings.backgroundMusic, phase),
+      drawSettings.backgroundMusic.fadeMs,
+    );
+  }, [phase, soundOn]);
+
+  useEffect(() => {
     const drawStartElement = drawStartAudio.current;
     const bagRevealElement = bagRevealAudio.current;
     const joystickElement = joystickAudio.current;
+    const backgroundMusicElement = backgroundMusicAudio.current;
     if (clawRef.current) clawRef.current.style.setProperty("--claw-x", "50cqw");
     const pauseAudioWhenHidden = () => {
       if (document.hidden) {
         drawStartAudio.current?.pause();
         bagRevealAudio.current?.pause();
         joystickAudio.current?.pause();
+        fadeBackgroundMusicRef.current(0, drawSettings.backgroundMusic.fadeMs, true);
+      } else if (soundOnRef.current && audioUnlocked.current) {
+        resumeBackgroundMusicRef.current();
       }
     };
     document.addEventListener("visibilitychange", pauseAudioWhenHidden);
@@ -143,6 +173,8 @@ export default function FortuneBagClawDraw({
       drawStartElement?.pause();
       bagRevealElement?.pause();
       joystickElement?.pause();
+      backgroundMusicElement?.pause();
+      if (bgmFadeTimer.current !== null) window.clearInterval(bgmFadeTimer.current);
     };
   }, []);
 
@@ -192,6 +224,137 @@ export default function FortuneBagClawDraw({
   function clearTimers() {
     timerIds.current.forEach((timer) => window.clearTimeout(timer));
     timerIds.current = [];
+  }
+
+  function readSoundPreference(): boolean | null {
+    if (soundPreferenceRef.current !== null) return soundPreferenceRef.current;
+    try {
+      const savedChoice = window.sessionStorage.getItem(soundPreferenceKey);
+      if (savedChoice === "on" || savedChoice === "off") {
+        soundPreferenceRef.current = savedChoice === "on";
+        return soundPreferenceRef.current;
+      }
+    } catch {
+      // Fall back to the default-on-after-a-gesture behavior.
+    }
+    return null;
+  }
+
+  function fadeBackgroundMusicTo(targetVolume: number, duration: number, pauseAfter = false) {
+    const audio = backgroundMusicAudio.current;
+    if (!audio) return;
+    if (bgmFadeTimer.current !== null) {
+      window.clearInterval(bgmFadeTimer.current);
+      bgmFadeTimer.current = null;
+    }
+
+    const startVolume = audio.volume;
+    const startTime = window.performance.now();
+    const updateVolume = () => {
+      const progress = duration <= 0 ? 1 : Math.min(1, (window.performance.now() - startTime) / duration);
+      audio.volume = Math.max(0, Math.min(1, startVolume + (targetVolume - startVolume) * progress));
+      if (progress >= 1) {
+        if (bgmFadeTimer.current !== null) window.clearInterval(bgmFadeTimer.current);
+        bgmFadeTimer.current = null;
+        if (pauseAfter || targetVolume === 0) audio.pause();
+      }
+    };
+
+    updateVolume();
+    if (duration > 0 && startVolume !== targetVolume) {
+      bgmFadeTimer.current = window.setInterval(updateVolume, 50);
+    } else if (pauseAfter || targetVolume === 0) {
+      audio.pause();
+    }
+  }
+
+  function startBackgroundMusicFromGesture() {
+    const audio = backgroundMusicAudio.current;
+    if (!audio || !soundOnRef.current || !audioUnlocked.current || document.hidden) return;
+    audio.loop = drawSettings.backgroundMusic.loop;
+    const targetVolume = getBackgroundMusicTargetVolume(drawSettings.backgroundMusic, phaseRef.current);
+    if (audio.paused) {
+      audio.volume = 0;
+      void audio.play().then(() => {
+        fadeBackgroundMusicTo(targetVolume, drawSettings.backgroundMusic.fadeMs);
+      }).catch(() => {
+        audio.pause();
+        audio.volume = 0;
+      });
+    } else {
+      fadeBackgroundMusicTo(targetVolume, drawSettings.backgroundMusic.fadeMs);
+    }
+  }
+
+  function resumeBackgroundMusic() {
+    const audio = backgroundMusicAudio.current;
+    if (!audio || !soundOnRef.current || !audioUnlocked.current || document.hidden) return;
+    audio.loop = drawSettings.backgroundMusic.loop;
+    if (audio.paused) {
+      audio.volume = 0;
+      void audio.play().then(() => {
+        fadeBackgroundMusicTo(
+          getBackgroundMusicTargetVolume(drawSettings.backgroundMusic, phaseRef.current),
+          drawSettings.backgroundMusic.fadeMs,
+        );
+      }).catch(() => {
+        audio.pause();
+        audio.volume = 0;
+      });
+    } else {
+      fadeBackgroundMusicTo(
+        getBackgroundMusicTargetVolume(drawSettings.backgroundMusic, phaseRef.current),
+        drawSettings.backgroundMusic.fadeMs,
+      );
+    }
+  }
+
+  function setSoundEnabled(enabled: boolean, rememberChoice: boolean) {
+    audioUnlocked.current = true;
+    soundPreferenceRef.current = enabled;
+    soundOnRef.current = enabled;
+    setSoundOn(enabled);
+    if (rememberChoice) {
+      try {
+        window.sessionStorage.setItem(soundPreferenceKey, enabled ? "on" : "off");
+      } catch {
+        // The sound switch still works for the current page visit.
+      }
+    }
+
+    if (enabled) {
+      startBackgroundMusicFromGesture();
+      return;
+    }
+
+    drawStartAudio.current?.pause();
+    bagRevealAudio.current?.pause();
+    joystickAudio.current?.pause();
+    fadeBackgroundMusicTo(0, drawSettings.backgroundMusic.fadeMs, true);
+  }
+
+  function handlePagePointerDown(event: ReactPointerEvent<HTMLElement>) {
+    audioUnlocked.current = true;
+    const target = event.target;
+    if (target instanceof Element && target.closest(`.${styles.soundButton}`)) return;
+
+    const savedChoice = readSoundPreference();
+    if (savedChoice === false) {
+      if (soundOnRef.current) setSoundEnabled(false, false);
+      return;
+    }
+    setSoundEnabled(true, savedChoice === null);
+  }
+
+  function handleSoundToggle() {
+    const nextValue = !soundOnRef.current;
+    setSoundEnabled(nextValue, true);
+  }
+
+  function unlockSoundForDraw() {
+    if (audioUnlocked.current) return;
+    const savedChoice = readSoundPreference();
+    setSoundEnabled(savedChoice ?? true, savedChoice === null);
   }
 
   function replaceDemoUrl(state: DemoState, prizeId: string | null = null) {
@@ -258,6 +421,7 @@ export default function FortuneBagClawDraw({
   function setClawX(percent: number) {
     clawX.current = percent;
     if (clawRef.current) clawRef.current.style.setProperty("--claw-x", percent * 100 + "cqw");
+    if (stageRef.current) stageRef.current.style.setProperty("--claw-x", percent * 100 + "cqw");
   }
 
   function revealSampleResult() {
@@ -266,7 +430,7 @@ export default function FortuneBagClawDraw({
     setPhase("opening");
     playSound(bagRevealAudio.current);
     if (reduceMotion) {
-      setPhase("result");
+      schedule(() => setPhase("result"), 300);
       return;
     }
     clearTimers();
@@ -276,7 +440,8 @@ export default function FortuneBagClawDraw({
         playJoystickTick();
       }, seconds * 1000);
     });
-    schedule(() => setPhase("result"), 6400);
+    // Keep the bag visible until the configured burst has faded.
+    schedule(() => setPhase("result"), drawSettings.timing.resultAfterOpeningMs);
   }
 
   function beginClawAnimation() {
@@ -321,8 +486,12 @@ export default function FortuneBagClawDraw({
       setBagLifted(true);
       setClawY(0);
       setPhase("carrying");
+      playJoystickTick();
     }, 5700);
-    schedule(() => setClawX(0.5), 6150);
+    schedule(() => {
+      setClawX(0.5);
+      playJoystickTick();
+    }, 6150);
     schedule(() => {
       setClawClosed(false);
       setPhase("landed");
@@ -332,9 +501,9 @@ export default function FortuneBagClawDraw({
 
   async function handleDrawNow() {
     if (!canStartDemoDraw(phase, drawStarted.current)) return;
+    unlockSoundForDraw();
     drawStarted.current = true;
     setDrawStartedState(true);
-    audioUnlocked.current = true;
     setDrawError(null);
     setPhase("requesting");
     replaceDemoUrl("used");
@@ -431,6 +600,16 @@ export default function FortuneBagClawDraw({
     });
   }
 
+  function revealParticleStyle(index: number): CSSProperties {
+    const angle = (Math.PI * 2 * index) / revealParticleCount;
+    return cssVars({
+      "--particle-x": (Math.cos(angle) * 30).toFixed(2) + "cqw",
+      "--particle-y": (Math.sin(angle) * 30).toFixed(2) + "cqw",
+      "--particle-rotation": 180 + index * 31 + "deg",
+      "--particle-delay": index * 0.012 + "s",
+    });
+  }
+
   function carryBagStyle(bag: FortuneBag): CSSProperties {
     return cssVars({
       "--phone-carry-width": bag.phone.width + "px",
@@ -450,7 +629,11 @@ export default function FortuneBagClawDraw({
   const hasPrizeDialog = phase === "result" && drawResult !== null;
 
   return (
-    <main className={styles.page} aria-label={copy.pageLabel}>
+    <main
+      className={styles.page}
+      aria-label={copy.pageLabel}
+      onPointerDownCapture={handlePagePointerDown}
+    >
       <section className={styles.machineScreen}>
         <header className={styles.titleArea}>
           <div className={styles.titleCopy}>
@@ -491,6 +674,16 @@ export default function FortuneBagClawDraw({
           <div className={styles.machineRail} aria-hidden="true">
             <span className={styles.railLight} />
           </div>
+          {isDrawing || phase === "ready" ? (
+            <span
+              className={styles.clawCable}
+              style={cssVars({
+                "--claw-y": clawY + "px",
+                "--cable-scale": Math.min(1, (clawY + 16) / 280),
+              })}
+              aria-hidden="true"
+            />
+          ) : null}
           <div className={styles.pileArea} role="group" aria-label={copy.bagPileLabel}>
             {layout.map((bag) => {
               const hiddenByClaw = bag.grabbable && bagLifted && bag.id === winnerBagId;
@@ -518,22 +711,46 @@ export default function FortuneBagClawDraw({
             })}
           </div>
 
-          {isDrawing ? (
+          {isDrawing || phase === "ready" ? (
             <div
               ref={clawRef}
-              className={cx(styles.clawRig, clawClosed && styles.clawClosed)}
+              className={cx(styles.clawRig, phase === "ready" && styles.clawIdle, clawClosed && styles.clawClosed)}
               style={cssVars({
                 "--claw-y": clawY + "px",
-                "--cable-scale": Math.max(0.25, (clawY + 70) / 280),
               })}
               aria-hidden="true"
             >
-              <span className={styles.clawCable} />
-              <span className={styles.clawHead}>
-                <span className={styles.clawArmLeft} />
-                <span className={styles.clawArmRight} />
-                <span className={styles.clawHub} />
-              </span>
+              <svg className={styles.clawHead} viewBox="0 0 100 112" aria-hidden="true">
+                <defs>
+                  <linearGradient id="claw-metal" x1="0" x2="1" y1="0" y2="1">
+                    <stop offset="0" stopColor="#fff2bd" />
+                    <stop offset="0.48" stopColor="#dba943" />
+                    <stop offset="1" stopColor="#946016" />
+                  </linearGradient>
+                  <linearGradient id="claw-edge" x1="0" x2="1">
+                    <stop offset="0" stopColor="#8d5b17" />
+                    <stop offset="0.5" stopColor="#ffe6a0" />
+                    <stop offset="1" stopColor="#9d6b1b" />
+                  </linearGradient>
+                </defs>
+                <g className={styles.clawArmLeft}>
+                  <path d="M34 49 C27 55 21 65 20 75 C19 84 23 91 31 93 L39 84" fill="none" stroke="url(#claw-edge)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="34" cy="50" r="5.5" fill="url(#claw-metal)" stroke="#805315" strokeWidth="1.5" />
+                </g>
+                <g className={styles.clawArmRight}>
+                  <path d="M66 49 C73 55 79 65 80 75 C81 84 77 91 69 93 L61 84" fill="none" stroke="url(#claw-edge)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="66" cy="50" r="5.5" fill="url(#claw-metal)" stroke="#805315" strokeWidth="1.5" />
+                </g>
+                <g className={styles.clawArmFront}>
+                  <path d="M50 50 C47 60 46 69 50 77 C54 85 61 86 67 79" fill="none" stroke="url(#claw-edge)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="50" cy="51" r="5.5" fill="url(#claw-metal)" stroke="#805315" strokeWidth="1.5" />
+                </g>
+                <path d="M27 30 C28 19 37 13 50 13 C63 13 72 19 73 30 L69 43 C65 50 58 53 50 53 C42 53 35 50 31 43 Z" fill="#49290e" stroke="#f2cd69" strokeWidth="2" />
+                <ellipse cx="50" cy="31" rx="22" ry="15" fill="url(#claw-metal)" stroke="#805315" strokeWidth="2" />
+                <path d="M33 29 C38 19 61 19 67 29" fill="none" stroke="#fff4ca" strokeOpacity="0.75" strokeWidth="2" strokeLinecap="round" />
+                <circle cx="50" cy="31" r="5.5" fill="#a51f17" stroke="#65100c" strokeWidth="1.5" />
+                <circle cx="48.4" cy="29.2" r="1.4" fill="#ffe6b6" />
+              </svg>
               {bagLifted && currentBag ? (
                 <span className={styles.carryBag} style={carryBagStyle(currentBag)}>
                   <Image
@@ -559,13 +776,40 @@ export default function FortuneBagClawDraw({
           ) : null}
 
           {phase === "landed" || phase === "opening" ? (
-            <div className={cx(styles.newYearStage, phase === "opening" && styles.stageOpening)}>
+            <div className={cx(
+              styles.newYearStage,
+              phase === "opening" && styles.stageOpening,
+              phase === "opening" && reduceMotion && styles.stageReducedReveal,
+            )} style={cssVars({
+              "--opening-suspense-duration": drawSettings.timing.openingSuspenseMs + "ms",
+              "--reveal-burst-duration": drawSettings.timing.revealBurstMs + "ms",
+              "--opening-total-duration": drawSettings.timing.resultAfterOpeningMs + "ms",
+            })}>
               <div className={styles.stageDecor} aria-hidden="true">
                 <Image src={assets.decorations.cloud} width={104} height={50} sizes="104px" alt="" loading="lazy" />
-                <Image src={assets.decorations.burst} width={150} height={150} sizes="150px" alt="" loading="lazy" />
                 <Image src={assets.decorations.petal} width={34} height={34} sizes="34px" alt="" loading="lazy" />
               </div>
-              <p className={styles.stageEyebrow}>{copy.stageGreeting}</p>
+              {phase === "opening" ? (
+                <>
+                  <span className={styles.suspenseGlow} aria-hidden="true" />
+                  <span className={styles.suspenseRays} aria-hidden="true" />
+                  <span className={styles.revealGlow} aria-hidden="true" />
+                  <span className={styles.revealBurst} aria-hidden="true">
+                    <Image
+                      src={assets.decorations.burst}
+                      width={180}
+                      height={180}
+                      sizes="(max-width: 600px) 80vw, 60vw"
+                      alt=""
+                      loading="lazy"
+                    />
+                  </span>
+                </>
+              ) : null}
+              <div className={styles.stageGreeting}>
+                <span className={styles.stageGreetingMain}>{copy.stageGreeting}</span>
+                <span className={styles.stageGreetingSub}>{copy.stageGreetingSecondary}</span>
+              </div>
               {currentBag ? (
                 <button
                   className={cx(styles.stageBag, phase === "opening" && styles.suspenseBag)}
@@ -598,19 +842,40 @@ export default function FortuneBagClawDraw({
                       key={blessing}
                       className={styles.blessing}
                       style={cssVars({
-                        "--blessing-x": blessingPositions[index][0] + "%",
-                        "--blessing-y": blessingPositions[index][1] + "%",
-                        "--blessing-delay": Math.min(index * 0.08, 0.72) + "s",
+                        "--blessing-x": getBlessingPosition(index)[0] + "%",
+                        "--blessing-y": getBlessingPosition(index)[1] + "%",
+                        "--blessing-delay": index * 0.42 + "s",
                       })}
                       aria-hidden="true"
                     >
                       {blessing}
                     </span>
                   ))}
+                  {Array.from({ length: revealParticleCount }, (_, index) => (
+                    <span
+                      key={`reveal-particle-${index}`}
+                      className={cx(
+                        styles.revealParticle,
+                        index % 2 === 0 ? styles.revealPetal : styles.revealCoin,
+                      )}
+                      style={revealParticleStyle(index)}
+                      aria-hidden="true"
+                    >
+                      {index % 2 === 0 ? (
+                        <Image
+                          src={assets.decorations.petal}
+                          width={30}
+                          height={30}
+                          sizes="30px"
+                          alt=""
+                          loading="lazy"
+                        />
+                      ) : <span className={styles.sparkleShape} />}
+                    </span>
+                  ))}
                   {beatIndex >= 0 ? (
                     <span key={"reveal-beat-" + beatIndex} className={styles.revealRing} aria-hidden="true" />
                   ) : null}
-                  <span className={styles.flash} aria-hidden="true" />
                 </>
               ) : null}
             </div>
@@ -715,7 +980,7 @@ export default function FortuneBagClawDraw({
               className={styles.soundButton}
               type="button"
               aria-pressed={soundOn}
-              onClick={() => setSoundOn((current) => !current)}
+              onClick={handleSoundToggle}
             >
               {copy.actions.sound}: {soundOn ? copy.actions.soundOn : copy.actions.soundOff}
             </button>
@@ -814,6 +1079,14 @@ export default function FortuneBagClawDraw({
       <audio ref={drawStartAudio} src={assets.sound.drawStart} preload="none" />
       <audio ref={bagRevealAudio} src={assets.sound.bagReveal} preload="none" />
       <audio ref={joystickAudio} src={assets.sound.joystickTick} preload="none" />
+      {backgroundMusicSource ? (
+        <audio
+          ref={backgroundMusicAudio}
+          src={backgroundMusicSource}
+          loop={drawSettings.backgroundMusic.loop}
+          preload="none"
+        />
+      ) : null}
     </main>
   );
 }

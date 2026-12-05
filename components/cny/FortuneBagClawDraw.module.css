@@ -160,7 +160,7 @@
 .pileArea {
   position: absolute;
   z-index: 5;
-  inset: 16% 0 1%;
+  inset: 18% 0 2%;
   overflow: hidden;
 }
 
@@ -190,7 +190,7 @@
 
 .clawRig {
   position: absolute;
-  z-index: 30;
+  z-index: 32;
   top: 0;
   left: 0;
   width: 100px;
@@ -203,72 +203,66 @@
 
 .clawCable {
   position: absolute;
-  top: 13px;
-  left: 47px;
-  width: 6px;
+  z-index: 4;
+  top: 18px;
+  left: var(--claw-x, 50cqw);
+  width: 9px;
   height: 280px;
-  border: 1px solid rgba(67, 36, 10, 0.65);
-  background: linear-gradient(90deg, #9b6b20, #fff0b7, #b47b22);
-  transform: scaleY(var(--cable-scale, 0.25));
+  border-right: 1px solid #805315;
+  border-left: 1px solid #805315;
+  background: repeating-linear-gradient(180deg, #9d6b1b 0 2px, #fff0b7 2px 4px, #bd8526 4px 6px);
+  transform: translateX(-50%) scaleY(var(--cable-scale, 0.06));
   transform-origin: top center;
   transition: transform 450ms ease-out;
 }
 
 .clawHead {
   position: absolute;
-  top: 13px;
-  left: 8px;
-  width: 84px;
-  height: 86px;
+  top: 34px;
+  left: 0;
+  display: block;
+  width: 100px;
+  height: 112px;
+  overflow: visible;
   transform: translateY(var(--claw-y, 0px)) rotate(var(--claw-angle, 0deg));
   transform-origin: 50% 0;
   transition: transform 450ms ease-out;
   will-change: transform;
 }
 
-.clawHub {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  left: 11px;
-  width: 62px;
-  height: 31px;
-  box-sizing: border-box;
-  border: 2px solid #8a5d17;
-  border-radius: 12px 12px 8px 8px;
-  background: linear-gradient(180deg, #fff0ba, #d19b35);
+.clawIdle .clawHead {
+  animation: idleClawSway 3.4s ease-in-out infinite;
 }
 
 .clawArmLeft,
-.clawArmRight {
-  position: absolute;
-  top: 24px;
-  width: 15px;
-  height: 56px;
-  box-sizing: border-box;
-  border: 1px solid #725015;
-  border-radius: 5px 5px 12px 12px;
-  background: linear-gradient(90deg, #9e701f, #ffe9a0, #b27b20);
-  transform-origin: 50% 0;
+.clawArmRight,
+.clawArmFront {
+  transform-box: view-box;
   transition: transform 180ms ease-out;
 }
 
 .clawArmLeft {
-  left: 10px;
-  transform: rotate(24deg);
+  transform-origin: 34px 50px;
 }
 
 .clawArmRight {
-  right: 10px;
-  transform: rotate(-24deg);
+  transform-origin: 66px 50px;
+}
+
+.clawArmFront {
+  transform-origin: 50px 51px;
 }
 
 .clawClosed .clawArmLeft {
-  transform: rotate(-5deg);
+  transform: rotate(14deg);
 }
 
 .clawClosed .clawArmRight {
-  transform: rotate(5deg);
+  transform: rotate(-14deg);
+}
+
+.clawClosed .clawArmFront {
+  transform: rotate(-16deg);
 }
 
 .carryBag {
@@ -308,7 +302,6 @@
 .beatRing,
 .revealRing {
   position: absolute;
-  z-index: 23;
   top: 51%;
   left: 50%;
   width: 92px;
@@ -319,6 +312,10 @@
   transform: translate(-50%, -50%);
   animation: ringPulse 800ms ease-out both;
   will-change: transform, opacity;
+}
+
+.beatRing {
+  z-index: 23;
 }
 
 .newYearStage {
@@ -343,6 +340,7 @@
 
 .stageDecor {
   position: absolute;
+  z-index: 1;
   inset: 0;
   pointer-events: none;
 }
@@ -361,31 +359,111 @@
 }
 
 .stageDecor img:nth-child(2) {
-  top: 20%;
-  right: 2%;
-  width: min(150px, 38cqw);
-}
-
-.stageDecor img:nth-child(3) {
   right: 13%;
   bottom: 12%;
   width: min(34px, 9cqw);
 }
 
-.stageEyebrow {
-  position: relative;
+.revealGlow {
+  position: absolute;
   z-index: 2;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 218, 110, 0.66) 0%, rgba(213, 144, 33, 0.28) 24%, transparent 57%);
+  opacity: 0;
+  pointer-events: none;
+  animation: revealGlowFade var(--reveal-burst-duration, 900ms) ease-out var(--opening-suspense-duration, 4000ms) both;
+  will-change: opacity;
+}
+
+.suspenseGlow {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 52%, rgba(255, 202, 79, 0.42) 0%, rgba(220, 139, 34, 0.16) 34%, transparent 68%);
+  opacity: 0;
+  pointer-events: none;
+  animation: suspenseGlowPulse var(--opening-suspense-duration, 4000ms) ease-in-out both;
+  will-change: transform, opacity;
+}
+
+.suspenseRays {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: min(145cqw, 1100px);
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 221, 128, 0.15) 0deg 4deg, transparent 4deg 30deg);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.84);
+  transform-origin: center;
+  animation: suspenseRaysTurn var(--opening-suspense-duration, 4000ms) ease-in-out both;
+  will-change: transform, opacity;
+}
+
+.revealBurst {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: min(68cqw, 560px);
+  aspect-ratio: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.4);
+  transform-origin: center;
+  animation: revealBurstExpand var(--reveal-burst-duration, 900ms) cubic-bezier(0.12, 0.8, 0.3, 1) var(--opening-suspense-duration, 4000ms) both;
+  will-change: transform, opacity;
+}
+
+.revealBurst :global(img) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.revealRing {
+  z-index: 4;
+}
+
+.stageGreeting {
+  position: relative;
+  z-index: 6;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: calc(100% - 24px);
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
   margin: 0 0 14px;
+  padding: 0 12px;
   color: #f7d77b;
+  text-align: center;
+}
+
+.stageGreetingMain {
   font-family: var(--font-cjk), "Noto Serif SC", serif;
-  font-size: clamp(17px, 5cqw, 28px);
+  font-size: clamp(21px, 5.5cqw, 34px);
   font-weight: 800;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.stageGreetingSub {
+  max-width: 100%;
+  font-size: clamp(12px, 2.7cqw, 16px);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .stageBag {
   position: relative;
-  z-index: 3;
+  z-index: 8;
   width: min(185px, 47cqw);
   aspect-ratio: 194 / 200;
   border: 0;
@@ -405,12 +483,12 @@
 }
 
 .suspenseBag {
-  animation: bagSuspense 6.4s ease-in-out both;
+  animation: bagSuspense var(--opening-total-duration, 5000ms) ease-in-out both;
 }
 
 .tapBagHint {
   position: relative;
-  z-index: 3;
+  z-index: 6;
   margin: 8px 16px 0;
   color: #fff0c4;
   font-size: clamp(14px, 3.6vw, 17px);
@@ -425,24 +503,56 @@
   left: var(--blessing-x);
   color: #ffe9a0;
   font-family: var(--font-cjk), "Noto Serif SC", serif;
-  font-size: clamp(15px, 4.4vw, 24px);
+  font-size: clamp(13px, 4cqw, 19px);
   font-weight: 800;
   white-space: nowrap;
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.55);
-  animation: blessingRise 2.7s cubic-bezier(0.2, 0.9, 0.3, 1) var(--blessing-delay) both;
+  animation: blessingRise 1.3s cubic-bezier(0.2, 0.9, 0.3, 1) var(--blessing-delay) both;
   will-change: transform, opacity;
 }
 
-.flash {
+.revealParticle {
   position: absolute;
-  z-index: 20;
-  inset: 0;
-  background: #ffe9a0;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
   opacity: 0;
+  background: #ffe9a0;
   pointer-events: none;
-  animation: finalFlash 500ms ease-out 5.9s both;
-  will-change: opacity;
+  transform: translate(-50%, -50%) scale(0.35);
+  animation: revealParticleBurst var(--reveal-burst-duration, 900ms) ease-out calc(var(--opening-suspense-duration, 4000ms) + var(--particle-delay, 0s)) both;
+  will-change: transform, opacity;
+}
+
+.revealPetal {
+  background: transparent;
+}
+
+.revealPetal :global(img) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.revealCoin {
+  width: 17px;
+  height: 17px;
+  border: 1px solid #a56b12;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff1ac, #e4ad3e 62%, #b97716);
+}
+
+.sparkleShape {
+  display: block;
+  width: 15px;
+  height: 15px;
+  background: #fff0a8;
+  clip-path: polygon(50% 0, 62% 37%, 100% 50%, 62% 63%, 50% 100%, 38% 63%, 0 50%, 38% 37%);
 }
 
 .statusOverlay {
@@ -928,6 +1038,11 @@
   100% { opacity: 0; transform: translate(-50%, -50%) scale(3.4); }
 }
 
+@keyframes idleClawSway {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(2px) rotate(3deg); }
+}
+
 @keyframes stageFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -957,16 +1072,50 @@
 }
 
 @keyframes blessingRise {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.42); }
-  22% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
-  38% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, calc(-50% - 22px)) scale(1.02); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.72); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+  66% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% - 8px)) scale(1.02); }
 }
 
-@keyframes finalFlash {
+@keyframes suspenseGlowPulse {
+  0% { opacity: 0.04; transform: scale(0.86); }
+  30% { opacity: 0.11; transform: scale(0.94); }
+  62% { opacity: 0.2; transform: scale(1.04); }
+  100% { opacity: 0.42; transform: scale(1.16); }
+}
+
+@keyframes suspenseRaysTurn {
+  0% { opacity: 0.02; transform: translate(-50%, -50%) scale(0.84) rotate(0deg); }
+  35% { opacity: 0.08; }
+  72% { opacity: 0.18; }
+  100% { opacity: 0.28; transform: translate(-50%, -50%) scale(1.08) rotate(220deg); }
+}
+
+@keyframes revealGlowFade {
   0% { opacity: 0; }
-  20% { opacity: 0.78; }
+  18% { opacity: 1; }
   100% { opacity: 0; }
+}
+
+@keyframes revealBurstExpand {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+  14% { opacity: 0.92; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.4) rotate(38deg); }
+}
+
+@keyframes revealParticleBurst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(0deg); }
+  12% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--particle-x)), calc(-50% + var(--particle-y))) scale(1) rotate(var(--particle-rotation));
+  }
+}
+
+@keyframes reducedRevealFade {
+  0% { opacity: 0; }
+  100% { opacity: 0.45; }
 }
 
 @media (min-width: 600px) {
@@ -991,7 +1140,7 @@
   }
 
   .pileArea {
-    inset: 14% 0 1%;
+    inset: 16% 0 2%;
   }
 
   .pileBag {
@@ -1009,13 +1158,10 @@
     width: 128px;
   }
 
-  .clawCable {
-    left: 61px;
-    width: 7px;
-  }
-
   .clawHead {
-    left: 22px;
+    left: 8px;
+    width: 112px;
+    height: 126px;
     transform: translateY(var(--claw-y, 0px)) rotate(var(--claw-angle, 0deg));
   }
 
@@ -1129,8 +1275,13 @@
   .clawHead,
   .clawArmLeft,
   .clawArmRight,
+  .clawArmFront,
   .joystickStick {
     transition: none;
+  }
+
+  .clawIdle .clawHead {
+    animation: none;
   }
 
   .countdown,
@@ -1139,9 +1290,19 @@
   .newYearStage,
   .stageBag,
   .suspenseBag,
-  .blessing,
-  .flash {
+  .blessing {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  .revealParticle {
+    display: none;
+  }
+
+  .stageReducedReveal .suspenseGlow,
+  .stageReducedReveal .suspenseRays,
+  .stageReducedReveal .revealGlow,
+  .stageReducedReveal .revealBurst {
+    animation: reducedRevealFade 250ms ease-out both !important;
   }
 }
