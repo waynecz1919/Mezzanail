@@ -79,7 +79,6 @@ export default function FortuneBagClawDraw({
   );
   const [winnerBagId, setWinnerBagId] = useState<string | null>(null);
   const [bagLifted, setBagLifted] = useState(false);
-  const [countdown, setCountdown] = useState<number | null>(null);
   const [beatIndex, setBeatIndex] = useState(-1);
   const [clawY, setClawY] = useState(0);
   const [clawClosed, setClawClosed] = useState(false);
@@ -452,7 +451,6 @@ export default function FortuneBagClawDraw({
     const variant = currentLayoutName();
     drawLayout.current = variant;
     setPhase("sweeping");
-    setCountdown(5);
     setBeatIndex(-1);
     setClawY(0);
     setClawClosed(false);
@@ -470,9 +468,6 @@ export default function FortuneBagClawDraw({
         playJoystickTick();
       }, seconds * 1000);
     });
-    [4, 3, 2, 1].forEach((number, index) => {
-      schedule(() => setCountdown(number), (index + 1) * 1000);
-    });
     schedule(() => {
       const target = pickBagUnderClaw(layout, clawX.current * 100, variant);
       if (!target) return;
@@ -489,7 +484,6 @@ export default function FortuneBagClawDraw({
         setClawY(Math.max(22, Math.round(bagCentreY - gripY)));
       }
       setPhase("dropping");
-      setCountdown(null);
     }, 5000);
     schedule(() => setClawClosed(true), 5500);
     schedule(() => {
@@ -506,7 +500,6 @@ export default function FortuneBagClawDraw({
     schedule(() => {
       setClawClosed(false);
       setPhase("landed");
-      setCountdown(null);
     }, 6600);
   }
 
@@ -559,7 +552,6 @@ export default function FortuneBagClawDraw({
     bagRevealAudio.current?.pause();
     joystickAudio.current?.pause();
     setPhase("used");
-    setCountdown(null);
     replaceDemoUrl("used", drawResult?.id ?? null);
   }
 
@@ -578,7 +570,6 @@ export default function FortuneBagClawDraw({
     openingStarted.current = false;
     setDrawResult(null);
     setBagLifted(false);
-    setCountdown(null);
     setBeatIndex(-1);
     setClawY(0);
     setClawClosed(false);
@@ -806,15 +797,6 @@ export default function FortuneBagClawDraw({
             </div>
           ) : null}
 
-          {countdown !== null ? (
-            <div className={styles.countdown} role="status" aria-live="assertive" aria-atomic="true">
-              {copy.countdownWords[countdown]}
-            </div>
-          ) : null}
-          {beatIndex >= 0 && isDrawing ? (
-            <span key={"draw-beat-" + beatIndex} className={styles.beatRing} aria-hidden="true" />
-          ) : null}
-
           {phase === "landed" || phase === "opening" ? (
             <div className={cx(
               styles.newYearStage,
@@ -831,19 +813,8 @@ export default function FortuneBagClawDraw({
               </div>
               {phase === "opening" ? (
                 <>
-                  <span className={styles.suspenseGlow} aria-hidden="true" />
                   <span className={styles.suspenseRays} aria-hidden="true" />
-                  <span className={styles.revealGlow} aria-hidden="true" />
-                  <span className={styles.revealBurst} aria-hidden="true">
-                    <Image
-                      src={assets.decorations.burst}
-                      width={180}
-                      height={180}
-                      sizes="(max-width: 600px) 80vw, 60vw"
-                      alt=""
-                      loading="lazy"
-                    />
-                  </span>
+                  <span className={styles.revealBurst} aria-hidden="true" />
                 </>
               ) : null}
               <div className={styles.stageGreeting}>
@@ -948,8 +919,8 @@ export default function FortuneBagClawDraw({
             <Image
               className={styles.goatMascot}
               src={assets.goatMascot.src}
-              width={96}
-              height={96}
+              width={192}
+              height={192}
               sizes="72px"
               alt=""
               aria-hidden="true"
@@ -970,9 +941,17 @@ export default function FortuneBagClawDraw({
               onPointerCancel={stopJoystick}
               onKeyDown={handlePadKeyDown}
             >
-              <span className={cx(styles.joystickArrow, styles.arrowLeft)} aria-hidden="true">◀</span>
-              <span className={cx(styles.joystickArrow, styles.arrowRight)} aria-hidden="true">▶</span>
-              <span className={styles.joystickSocket} aria-hidden="true" />
+              <svg className={cx(styles.joystickArrow, styles.arrowLeft)} viewBox="0 0 14 16" aria-hidden="true">
+                <path d="M13 1 1 8l12 7z" />
+              </svg>
+              <svg className={cx(styles.joystickArrow, styles.arrowRight)} viewBox="0 0 14 16" aria-hidden="true">
+                <path d="M1 1l12 7L1 15z" />
+              </svg>
+              <span className={styles.joystickBase} aria-hidden="true">
+                <span className={styles.joystickScrew} />
+                <span className={styles.joystickScrew} />
+              </span>
+              <span className={styles.joystickBoot} aria-hidden="true" />
               <span
                 className={styles.joystickStick}
                 style={cssVars({ "--stick-tilt": steerValue * 23 + "deg" })}
@@ -992,7 +971,7 @@ export default function FortuneBagClawDraw({
             onClick={handleDrawNow}
             disabled={phase !== "ready"}
           >
-            {phase === "requesting" ? copy.preparing : phase === "sweeping" ? copy.drawCountdown : copy.drawButton}
+            {phase === "requesting" ? copy.preparing : phase === "sweeping" ? copy.drawing : copy.drawButton}
           </button>
           <p className={styles.demoNotice}>
             {copy.demoNotice}
