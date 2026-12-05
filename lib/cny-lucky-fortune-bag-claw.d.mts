@@ -31,6 +31,9 @@ export declare function isClawDemoEnabled(
   featureFlag: { developmentEnabled?: boolean; previewEnabled?: boolean; productionEnabled?: boolean },
 ): boolean;
 export declare function canStartDemoDraw(phase: string, alreadyStarted: boolean): boolean;
+export declare function getBackgroundMusicSource(
+  backgroundMusic: { src?: string | null } | null | undefined,
+): string | null;
 export declare function parseDemoState(
   demoValue: string | string[] | undefined,
   prizeValue: string | string[] | undefined,

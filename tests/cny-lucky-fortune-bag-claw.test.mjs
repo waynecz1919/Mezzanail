@@ -5,6 +5,7 @@ import {
   DRAW_BEAT_SECONDS,
   canStartDemoDraw,
   createBagLayout,
+  getBackgroundMusicSource,
   isClawDemoEnabled,
   parseDemoState,
   pickBagUnderClaw,
@@ -19,6 +20,7 @@ const sitemap = readFileSync("app/sitemap.ts", "utf8");
 const navigation = readFileSync("config/navigation.ts", "utf8");
 const assets = readFileSync("config/cny-lucky-fortune-bag-claw-assets.ts", "utf8");
 const component = readFileSync("components/cny/FortuneBagClawDraw.tsx", "utf8");
+const styles = readFileSync("components/cny/FortuneBagClawDraw.module.css", "utf8");
 
 test("the claw draw feature is enabled for Preview and disabled by default in Production", () => {
   assert.equal(settings.featureFlag.productionEnabled, false);
@@ -107,7 +109,7 @@ test("the four prize categories are exactly the approved list in every locale", 
     assert.deepEqual(settings.copy[locale].prizeTypes.map((type) => type.name), expected);
   }
   assert.deepEqual(Object.keys(settings.copy).sort(), ["en", "ms", "zh"]);
-  assert.match(settings.translationReviewNote, /Chinese and BM copy needs owner review/);
+  assert.match(settings.translationReviewNote, /中文 and BM copy needs owner review/);
   assert.equal(settings.copy.en.howToPlay[0].title, "Show your Early Bird ticket to our team");
   assert.equal(settings.campaignName, "羊羊得亿");
   assert.doesNotMatch(component, /羊羊得亿|羊羊得意/);
@@ -127,4 +129,41 @@ test("the placeholder art is mapped for future asset swaps", () => {
   assert.match(assets, /openBag:\s*\{\s*src:\s*null/);
   assert.match(assets, /ribbonIsBakedIn:\s*true/);
   assert.match(assets, /bag-red\.webp/);
+});
+
+test("the reveal layers keep the bag above all stage effects and the result sheet above the stage", () => {
+  const zIndex = (className) => {
+    const selector = new RegExp(`\\.${className}\\s*\\{([^}]*)\\}`, "g");
+    const blocks = Array.from(styles.matchAll(selector), (match) => match[1]);
+    const block = blocks.reverse().find((candidate) => /z-index:\s*\d+/.test(candidate));
+    assert.ok(block, `missing z-index for .${className}`);
+    return Number(block.match(/z-index:\s*(\d+)/)?.[1]);
+  };
+  const bagZ = zIndex("stageBag");
+  for (const layer of ["stageDecor", "revealGlow", "revealBurst", "revealRing", "blessing", "revealParticle", "stageEyebrow", "tapBagHint"]) {
+    assert.ok(bagZ > zIndex(layer), `.stageBag must be above .${layer}`);
+  }
+  assert.ok(zIndex("dialogBackdrop") > zIndex("newYearStage"));
+  assert.match(styles, /revealBurstExpand[^{;]*|animation:\s*revealBurstExpand/);
+  assert.match(styles, /revealParticleBurst/);
+  assert.doesNotMatch(styles, /\.flash\s*\{|@keyframes\s+finalFlash/);
+});
+
+test("background music stays absent while src is null and waits for a user gesture", () => {
+  assert.deepEqual(settings.backgroundMusic, { src: null, volume: 0.35, loop: true });
+  assert.equal(getBackgroundMusicSource(settings.backgroundMusic), null);
+  assert.equal(getBackgroundMusicSource({ src: "  " }), null);
+  assert.equal(getBackgroundMusicSource({ src: "/music-placeholder.mp3" }), "/music-placeholder.mp3");
+  assert.match(component, /backgroundMusicSource\s*\?\s*\(/);
+  assert.match(component, /onPointerDownCapture=\{handlePagePointerDown\}/);
+  assert.match(component, /\.play\(\)/);
+  assert.doesNotMatch(component, /\bautoPlay\b/);
+});
+
+test("the console seal uses 羊年大吉 in every locale", () => {
+  for (const locale of ["en", "zh", "ms"]) {
+    assert.equal(settings.copy[locale].sealLabel, "羊年大吉");
+    assert.deepEqual(settings.copy[locale].sealLines, ["羊年", "大吉"]);
+  }
+  assert.match(component, /copy\.sealLines\.map/);
 });

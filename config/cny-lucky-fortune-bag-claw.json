@@ -6,6 +6,11 @@
   },
   "campaignYear": 2027,
   "campaignName": "羊羊得亿",
+  "backgroundMusic": {
+    "src": null,
+    "volume": 0.35,
+    "loop": true
+  },
   "translationReviewNote": "Machine-written 中文 and BM copy needs owner review before publication.",
   "sampleResults": [
     { "id": "sample-extra-service-on-the-day", "categoryId": "extra-service-on-the-day" },
@@ -50,8 +55,8 @@
         "invalid": "Open a valid demo link to begin."
       },
       "joystickLabel": "Claw joystick. Arrow keys or horizontal movement nudge the claw; this does not change the reward.",
-      "sealLabel": "Good fortune",
-      "sealLines": ["Good", "fortune"],
+      "sealLabel": "羊年大吉",
+      "sealLines": ["羊年", "大吉"],
       "drawButton": "Draw Now",
       "preparing": "Preparing…",
       "drawCountdown": "五、四、三、二、一",
@@ -141,8 +146,8 @@
         "invalid": "请打开有效的演示链接。"
       },
       "joystickLabel": "抓爪摇杆。使用方向键或左右移动摇杆；这不会改变奖励。",
-      "sealLabel": "吉祥如意",
-      "sealLines": ["吉祥", "如意"],
+      "sealLabel": "羊年大吉",
+      "sealLines": ["羊年", "大吉"],
       "drawButton": "开始抽奖",
       "preparing": "准备中…",
       "drawCountdown": "五、四、三、二、一",
@@ -232,8 +237,8 @@
         "invalid": "Buka pautan demo yang sah untuk bermula."
       },
       "joystickLabel": "Kayu bedik cakar. Kekunci anak panah atau gerakan mendatar menggerakkan cakar sahaja, bukan ganjaran.",
-      "sealLabel": "Semoga bertuah",
-      "sealLines": ["Semoga", "bertuah"],
+      "sealLabel": "羊年大吉",
+      "sealLines": ["羊年", "大吉"],
       "drawButton": "Cabut Sekarang",
       "preparing": "Menyediakan…",
       "drawCountdown": "五、四、三、二、一",
