@@ -414,12 +414,17 @@
 .stageEyebrow {
   position: relative;
   z-index: 6;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
   margin: 0 0 14px;
+  padding: 0 12px;
   color: #f7d77b;
   font-family: var(--font-cjk), "Noto Serif SC", serif;
-  font-size: clamp(17px, 5cqw, 28px);
+  font-size: clamp(15px, 4.2cqw, 26px);
   font-weight: 800;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-align: center;
 }
 
 .stageBag {
