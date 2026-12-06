@@ -224,7 +224,7 @@ test("the draw shows no 5-4-3-2-1 countdown and the joystick is gone", () => {
   assert.doesNotMatch(component, /joystickPad|joystickStick|handlePad|steerValue/);
   assert.doesNotMatch(styles, /joystickPad|joystickStick|joystickBall/);
   assert.doesNotMatch(raw, /joystickLabel|摇杆|joystick/i);
-  for (const part of ["festiveBanner", "bannerCoin", "bannerMain", "bannerSub"]) {
+  for (const part of ["festiveBanner", "bannerLantern", "bannerMain", "bannerSub"]) {
     assert.match(component, new RegExp(`styles\\.${part}`));
     assert.match(styles, new RegExp(`\\.${part}\\s*\\{`));
   }

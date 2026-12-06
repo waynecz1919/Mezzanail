@@ -37,6 +37,58 @@ function cx(...classNames: Array<string | false | undefined>) {
   return classNames.filter(Boolean).join(" ");
 }
 
+function FanIcon() {
+  return (
+    <svg className={styles.btnIconSvg} viewBox="0 0 48 40" aria-hidden="true">
+      <path d="M24 36 4 14c10-12 30-12 40 0z" fill="#d3121a" stroke="#f0c75a" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M24 36 9 12M24 36 16 8M24 36 24 6M24 36 32 8M24 36 39 12" stroke="#f0c75a" strokeWidth="1.6" fill="none" />
+      <path d="M6 15c10-9 26-9 36 0" stroke="#f9e08e" strokeWidth="2" fill="none" />
+      <circle cx="24" cy="36" r="2.6" fill="#f0c75a" />
+    </svg>
+  );
+}
+
+function GiftIcon() {
+  return (
+    <svg className={styles.btnIconSvg} viewBox="0 0 48 44" aria-hidden="true">
+      <rect x="6" y="19" width="36" height="22" rx="3" fill="#d3121a" stroke="#f0c75a" strokeWidth="2" />
+      <rect x="4" y="13" width="40" height="8" rx="2.5" fill="#e11d24" stroke="#f0c75a" strokeWidth="2" />
+      <path d="M24 13v28" stroke="#f0c75a" strokeWidth="4" />
+      <path d="M24 13c-6-9-15-7-12-2 2 3 9 2 12 2zM24 13c6-9 15-7 12-2-2 3-9 2-12 2z" fill="#f6cd5c" stroke="#b9801f" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
+// Crisp gold line firework used on the result screen.
+function Firework({ className }: { className: string }) {
+  const rays = Array.from({ length: 16 }, (_, index) => {
+    const angle = (index / 16) * Math.PI * 2;
+    const long = index % 2 === 0;
+    const inner = long ? 8 : 10;
+    const outer = long ? 30 : 22;
+    return {
+      x1: 32 + Math.cos(angle) * inner,
+      y1: 32 + Math.sin(angle) * inner,
+      x2: 32 + Math.cos(angle) * outer,
+      y2: 32 + Math.sin(angle) * outer,
+      dx: 32 + Math.cos(angle) * (outer + 3),
+      dy: 32 + Math.sin(angle) * (outer + 3),
+      key: index,
+    };
+  });
+  return (
+    <svg className={className} viewBox="0 0 64 64" aria-hidden="true">
+      {rays.map((ray) => (
+        <g key={ray.key}>
+          <line x1={ray.x1} y1={ray.y1} x2={ray.x2} y2={ray.y2} stroke="#f4c75f" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx={ray.dx} cy={ray.dy} r="1.7" fill="#ffe08a" />
+        </g>
+      ))}
+      <circle cx="32" cy="32" r="3" fill="#ffe08a" />
+    </svg>
+  );
+}
+
 function findSampleResult(id: string | null): SampleResult | null {
   if (!id) return null;
   return drawSettings.sampleResults.find((result) => result.id === id) ?? null;
@@ -589,6 +641,28 @@ export default function FortuneBagClawDraw({
   const isTerminalState = phase === "invalid" || phase === "expired" || phase === "used";
   const hasPrizeDialog = phase === "result" && drawResult !== null;
 
+  const titleHeader = (
+    <header className={styles.titleArea}>
+      <Image
+        className={styles.headerBranch}
+        src={assets.ui.branch}
+        width={195}
+        height={79}
+        sizes="170px"
+        alt=""
+        aria-hidden="true"
+        priority
+      />
+      <div className={styles.titleCopy}>
+        <p className={styles.campaignName}>
+          {copy.campaignEyebrow} {drawSettings.campaignYear} <span aria-hidden="true">·</span> {drawSettings.campaignName}
+        </p>
+        <h1>{copy.pageTitle}</h1>
+      </div>
+      {demoMode ? <span className={styles.demoBadge}>{copy.demoBadge}</span> : null}
+    </header>
+  );
+
   return (
     <main
       className={styles.page}
@@ -596,15 +670,7 @@ export default function FortuneBagClawDraw({
       onPointerDownCapture={handlePagePointerDown}
     >
       <section className={styles.machineScreen}>
-        <header className={styles.titleArea}>
-          <div className={styles.titleCopy}>
-            <p className={styles.campaignName}>
-              {copy.campaignEyebrow} {drawSettings.campaignYear} <span aria-hidden="true">·</span> {drawSettings.campaignName}
-            </p>
-            <h1>{copy.pageTitle}</h1>
-          </div>
-          {demoMode ? <span className={styles.demoBadge}>{copy.demoBadge}</span> : null}
-        </header>
+        {titleHeader}
 
         <div
           className={styles.machineStage}
@@ -881,27 +947,47 @@ export default function FortuneBagClawDraw({
         </div>
 
         <footer className={styles.console}>
-          <p className={cx(styles.hintPill, isDrawing && styles.hintActive)} aria-live="polite">
-            {copy.hints[phase]}
-          </p>
+          <div className={styles.hintRow}>
+            <Image className={styles.hintCloud} src={assets.ui.cloud} width={122} height={58} sizes="46px" alt="" aria-hidden="true" />
+            <p className={cx(styles.hintPill, isDrawing && styles.hintActive)} aria-live="polite">
+              {copy.hints[phase]}
+            </p>
+            <Image className={cx(styles.hintCloud, styles.cloudMirror)} src={assets.ui.cloud} width={122} height={58} sizes="46px" alt="" aria-hidden="true" />
+          </div>
 
           <div className={styles.festiveBanner} aria-hidden="true">
-            <span className={styles.bannerCoin} />
+            <span className={cx(styles.bannerLantern, styles.bannerLanternLeft)}>
+              <Image src={assets.ui.lanternFu} width={148} height={302} sizes="40px" alt="" />
+              <span className={styles.bannerFu}>福</span>
+            </span>
+            <Image className={styles.bannerCloud} src={assets.ui.cloud} width={122} height={58} sizes="44px" alt="" />
             <span className={styles.bannerText}>
               <span className={styles.bannerMain}>{drawSettings.campaignName}</span>
               <span className={styles.bannerSub}>{copy.bannerSub}</span>
             </span>
-            <span className={styles.bannerCoin} />
+            <Image className={cx(styles.bannerCloud, styles.cloudMirror)} src={assets.ui.cloud} width={122} height={58} sizes="44px" alt="" />
+            <span className={cx(styles.bannerLantern, styles.bannerLanternRight)}>
+              <Image src={assets.ui.lanternFu} width={148} height={302} sizes="40px" alt="" />
+              <span className={styles.bannerFu}>福</span>
+            </span>
           </div>
 
-          <button
-            className={cx(styles.drawButton, phase !== "ready" && styles.drawButtonDisabled)}
-            type="button"
-            onClick={handleDrawNow}
-            disabled={phase !== "ready"}
-          >
-            {phase === "requesting" ? copy.preparing : phase === "sweeping" ? copy.drawing : copy.drawButton}
-          </button>
+          <div className={styles.drawWrap}>
+            <Image className={cx(styles.drawBlossom, styles.drawBlossomLeftBig)} src={assets.ui.blossomLarge} width={128} height={115} sizes="38px" alt="" aria-hidden="true" />
+            <Image className={cx(styles.drawBlossom, styles.drawBlossomLeftSmall)} src={assets.ui.blossomSmall} width={78} height={77} sizes="24px" alt="" aria-hidden="true" />
+            <Image className={cx(styles.drawBlossom, styles.drawBlossomRightBig)} src={assets.ui.blossomLarge} width={128} height={115} sizes="38px" alt="" aria-hidden="true" />
+            <Image className={cx(styles.drawBlossom, styles.drawBlossomRightSmall)} src={assets.ui.blossomSmall} width={78} height={77} sizes="24px" alt="" aria-hidden="true" />
+            <button
+              className={cx(styles.drawButton, locale === "zh" && styles.drawButtonCjk, phase !== "ready" && styles.drawButtonDisabled)}
+              type="button"
+              onClick={handleDrawNow}
+              disabled={phase !== "ready"}
+            >
+              <span className={styles.drawLabel}>
+                {phase === "requesting" ? copy.preparing : phase === "sweeping" ? copy.drawing : copy.drawButton}
+              </span>
+            </button>
+          </div>
           <p className={styles.demoNotice}>
             {copy.demoNotice}
           </p>
@@ -917,10 +1003,18 @@ export default function FortuneBagClawDraw({
               }}
               aria-haspopup="dialog"
             >
-              {copy.actions.whatCouldBeInside}
+              <span className={styles.btnIcon} aria-hidden="true">
+                <FanIcon />
+                <Image className={styles.btnIconBlossom} src={assets.ui.blossomSmall} width={78} height={77} sizes="18px" alt="" />
+              </span>
+              <span className={styles.btnLabel}>{copy.actions.whatCouldBeInside}</span>
             </button>
             <button className={styles.secondaryButton} type="button" onClick={handleReplay} disabled={drawStartedState}>
-              {copy.actions.replay}
+              <span className={styles.btnIcon} aria-hidden="true">
+                <GiftIcon />
+                <Image className={styles.btnIconBlossom} src={assets.ui.blossomSmall} width={78} height={77} sizes="18px" alt="" />
+              </span>
+              <span className={styles.btnLabel}>{copy.actions.replay}</span>
             </button>
           </div>
           <div className={styles.consoleUtilities}>
@@ -1002,25 +1096,51 @@ export default function FortuneBagClawDraw({
       ) : null}
 
       {hasPrizeDialog && drawResult && displayResult && resultCategory ? (
-        <div className={styles.dialogBackdrop}>
-          <section className={cx(styles.infoDialog, styles.resultDialog)} role="dialog" aria-modal="true" aria-labelledby="result-heading">
-            <p className={styles.resultEyebrow}>{copy.result.eyebrow}</p>
-            <h2 id="result-heading">{displayResult.name}</h2>
-            <span className={styles.resultType}>{resultCategory.name} · {copy.result.sampleMarker}</span>
-            <dl className={styles.resultDetails}>
-              <div>
-                <dt>{copy.result.referenceCode}</dt>
-                <dd>{displayResult.referenceCode}</dd>
-              </div>
-              <div>
-                <dt>{copy.result.validity}</dt>
-                <dd>{displayResult.validity}</dd>
-              </div>
-            </dl>
-            <p className={styles.showScreen}>{copy.result.showScreen}</p>
-            <p className={styles.resultCaveat}>{copy.result.caveat}</p>
-            <button className={styles.doneButton} type="button" onClick={handleDone}>{copy.result.done}</button>
-          </section>
+        <div className={styles.resultBackdrop}>
+          <div className={styles.resultScreen}>
+            <div aria-hidden="true">{titleHeader}</div>
+            <div className={styles.resultScroll}>
+              <section className={styles.resultStack} role="dialog" aria-modal="true" aria-labelledby="result-heading">
+                <div className={styles.resultMascot} aria-hidden="true">
+                  <Firework className={cx(styles.resultFirework, styles.resultFireworkLeft)} />
+                  <Firework className={cx(styles.resultFirework, styles.resultFireworkRight)} />
+                  <Image className={styles.resultGoat} src={assets.ui.goat} width={760} height={464} sizes="(max-width: 600px) 80vw, 420px" alt="" priority />
+                </div>
+                <div className={styles.resultCard}>
+                  <p className={styles.resultEyebrow}><span>{copy.result.eyebrow}</span></p>
+                  <h2 id="result-heading">{displayResult.name}</h2>
+                  <div className={styles.resultTypeRow}>
+                    <Image className={styles.resultCloud} src={assets.ui.cloud} width={122} height={58} sizes="46px" alt="" aria-hidden="true" />
+                    <span className={styles.resultType}>{resultCategory.name} · {copy.result.sampleMarker}</span>
+                    <Image className={cx(styles.resultCloud, styles.cloudMirror)} src={assets.ui.cloud} width={122} height={58} sizes="46px" alt="" aria-hidden="true" />
+                  </div>
+                  <dl className={styles.resultDetails}>
+                    <div>
+                      <dt>{copy.result.referenceCode}</dt>
+                      <dd>{displayResult.referenceCode}</dd>
+                    </div>
+                    <div>
+                      <dt>{copy.result.validity}</dt>
+                      <dd>{displayResult.validity}</dd>
+                    </div>
+                  </dl>
+                  <div className={styles.showRow}>
+                    <Image className={styles.resultCloud} src={assets.ui.cloud} width={122} height={58} sizes="46px" alt="" aria-hidden="true" />
+                    <p className={styles.showScreen}>{copy.result.showScreen}</p>
+                    <Image className={cx(styles.resultCloud, styles.cloudMirror)} src={assets.ui.cloud} width={122} height={58} sizes="46px" alt="" aria-hidden="true" />
+                  </div>
+                  <p className={styles.resultCaveat}>{copy.result.caveat}</p>
+                </div>
+                <div className={styles.doneWrap}>
+                  <span className={cx(styles.doneFan, styles.doneFanLeft)} aria-hidden="true"><FanIcon /></span>
+                  <span className={cx(styles.doneFan, styles.doneFanRight)} aria-hidden="true"><FanIcon /></span>
+                  <Image className={cx(styles.drawBlossom, styles.drawBlossomLeftBig)} src={assets.ui.blossomLarge} width={128} height={115} sizes="38px" alt="" aria-hidden="true" />
+                  <Image className={cx(styles.drawBlossom, styles.drawBlossomRightBig)} src={assets.ui.blossomLarge} width={128} height={115} sizes="38px" alt="" aria-hidden="true" />
+                  <button className={styles.doneButton} type="button" onClick={handleDone}>{copy.result.done}</button>
+                </div>
+              </section>
+            </div>
+          </div>
         </div>
       ) : null}
 

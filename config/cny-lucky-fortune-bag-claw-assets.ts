@@ -22,6 +22,14 @@ export const fortuneBagClawAssetMap = {
     petal: "/cny/lucky-draw/claw/petal.webp",
     blossom: "/cny/lucky-draw/claw/blossom-branch.webp",
   },
+  ui: {
+    goat: "/cny/lucky-draw/claw/ui/goat-card.webp",
+    cloud: "/cny/lucky-draw/claw/ui/cloud-gold.webp",
+    blossomLarge: "/cny/lucky-draw/claw/ui/blossom-lg.webp",
+    blossomSmall: "/cny/lucky-draw/claw/ui/blossom-sm.webp",
+    lanternFu: "/cny/lucky-draw/claw/ui/lantern-fu.webp",
+    branch: "/cny/lucky-draw/claw/ui/branch-corner.webp",
+  },
   sound: {
     drawStart: "/cny/lucky-draw/claw/draw-start.mp3",
     bagReveal: "/cny/lucky-draw/claw/bag-reveal.mp3",
