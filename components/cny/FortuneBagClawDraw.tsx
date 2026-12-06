@@ -60,36 +60,6 @@ function GiftIcon() {
   );
 }
 
-// Crisp gold line firework used on the result screen.
-function Firework({ className }: { className: string }) {
-  const rays = Array.from({ length: 16 }, (_, index) => {
-    const angle = (index / 16) * Math.PI * 2;
-    const long = index % 2 === 0;
-    const inner = long ? 8 : 10;
-    const outer = long ? 30 : 22;
-    return {
-      x1: 32 + Math.cos(angle) * inner,
-      y1: 32 + Math.sin(angle) * inner,
-      x2: 32 + Math.cos(angle) * outer,
-      y2: 32 + Math.sin(angle) * outer,
-      dx: 32 + Math.cos(angle) * (outer + 3),
-      dy: 32 + Math.sin(angle) * (outer + 3),
-      key: index,
-    };
-  });
-  return (
-    <svg className={className} viewBox="0 0 64 64" aria-hidden="true">
-      {rays.map((ray) => (
-        <g key={ray.key}>
-          <line x1={ray.x1} y1={ray.y1} x2={ray.x2} y2={ray.y2} stroke="#f4c75f" strokeWidth="1.6" strokeLinecap="round" />
-          <circle cx={ray.dx} cy={ray.dy} r="1.7" fill="#ffe08a" />
-        </g>
-      ))}
-      <circle cx="32" cy="32" r="3" fill="#ffe08a" />
-    </svg>
-  );
-}
-
 function findSampleResult(id: string | null): SampleResult | null {
   if (!id) return null;
   return drawSettings.sampleResults.find((result) => result.id === id) ?? null;
@@ -1102,8 +1072,8 @@ export default function FortuneBagClawDraw({
             <div className={styles.resultScroll}>
               <section className={styles.resultStack} role="dialog" aria-modal="true" aria-labelledby="result-heading">
                 <div className={styles.resultMascot} aria-hidden="true">
-                  <Firework className={cx(styles.resultFirework, styles.resultFireworkLeft)} />
-                  <Firework className={cx(styles.resultFirework, styles.resultFireworkRight)} />
+                  <span className={cx(styles.resultGreeting, styles.resultGreetingLeft)}>{copy.resultGreetingLeft}</span>
+                  <span className={cx(styles.resultGreeting, styles.resultGreetingRight)}>{copy.resultGreetingRight}</span>
                   <Image className={styles.resultGoat} src={assets.ui.goat} width={720} height={778} sizes="(max-width: 600px) 80vw, 420px" alt="" priority />
                 </div>
                 <div className={styles.resultCard}>
