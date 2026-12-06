@@ -989,21 +989,6 @@
   color: #ffe9a0;
 }
 
-/* Gold fan arcs at both ends of the button. */
-.drawButton::before,
-.drawButton::after {
-  position: absolute;
-  bottom: -2px;
-  width: 64px;
-  height: 34px;
-  background: repeating-radial-gradient(circle at 0% 100%, transparent 0 7px, rgba(237, 185, 75, 0.85) 7px 8.5px);
-  content: "";
-  pointer-events: none;
-}
-
-.drawButton::before { left: 14px; border-top-right-radius: 64px; -webkit-mask-image: radial-gradient(circle at 0% 100%, #000 0 62px, transparent 62.5px); mask-image: radial-gradient(circle at 0% 100%, #000 0 62px, transparent 62.5px); }
-.drawButton::after { right: 14px; transform: scaleX(-1); border-top-right-radius: 64px; -webkit-mask-image: radial-gradient(circle at 0% 100%, #000 0 62px, transparent 62.5px); mask-image: radial-gradient(circle at 0% 100%, #000 0 62px, transparent 62.5px); }
-
 .drawLabel {
   position: relative;
   z-index: 1;
