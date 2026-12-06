@@ -24,6 +24,7 @@ export const fortuneBagClawAssetMap = {
   },
   ui: {
     goat: "/cny/lucky-draw/claw/ui/goat-card.webp",
+    stageBag: "/cny/lucky-draw/claw/ui/stage-bag-red.webp",
     cloud: "/cny/lucky-draw/claw/ui/cloud-gold.webp",
     blossomLarge: "/cny/lucky-draw/claw/ui/blossom-lg.webp",
     blossomSmall: "/cny/lucky-draw/claw/ui/blossom-sm.webp",

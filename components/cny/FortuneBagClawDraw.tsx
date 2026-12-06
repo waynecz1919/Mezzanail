@@ -862,7 +862,7 @@ export default function FortuneBagClawDraw({
                   data-open-bag-placeholder={assets.openBag.src === null ? "true" : undefined}
                 >
                   <Image
-                    src={assets.openBag.src ?? getBagPictureSource(currentBag.color)}
+                    src={assets.openBag.src ?? assets.ui.stageBag}
                     fill
                     sizes="(max-width: 600px) 48vw, 30vw"
                     alt=""
@@ -1105,7 +1105,7 @@ export default function FortuneBagClawDraw({
                 <div className={styles.resultMascot} aria-hidden="true">
                   <Firework className={cx(styles.resultFirework, styles.resultFireworkLeft)} />
                   <Firework className={cx(styles.resultFirework, styles.resultFireworkRight)} />
-                  <Image className={styles.resultGoat} src={assets.ui.goat} width={760} height={464} sizes="(max-width: 600px) 80vw, 420px" alt="" priority />
+                  <Image className={styles.resultGoat} src={assets.ui.goat} width={720} height={778} sizes="(max-width: 600px) 80vw, 420px" alt="" priority />
                 </div>
                 <div className={styles.resultCard}>
                   <p className={styles.resultEyebrow}><span>{copy.result.eyebrow}</span></p>

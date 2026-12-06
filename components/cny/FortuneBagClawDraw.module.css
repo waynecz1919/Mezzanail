@@ -624,8 +624,8 @@
 .stageBag {
   position: relative;
   z-index: 8;
-  width: min(185px, 47cqw);
-  aspect-ratio: 194 / 200;
+  width: min(230px, 56cqw);
+  aspect-ratio: 640 / 699;
   border: 0;
   padding: 0;
   background: transparent;
@@ -1319,8 +1319,8 @@
   position: relative;
   z-index: 1;
   align-self: center;
-  width: min(64%, 330px);
-  margin-bottom: -34px;
+  width: min(54%, 280px);
+  margin-bottom: -9%;
 }
 
 .resultGoat {
