@@ -26,6 +26,8 @@ function deploymentEnvironment() {
 
 export default async function LuckyFortuneBagClawPage({ searchParams }: PageProps) {
   const environment = deploymentEnvironment();
+  // The public link is /luckycny. This earlier path only serves Preview and development.
+  if (environment === "production") notFound();
   if (!isClawDemoEnabled(environment, drawSettings.featureFlag)) notFound();
 
   const params = await searchParams;
