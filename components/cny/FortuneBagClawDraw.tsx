@@ -662,7 +662,6 @@ export default function FortuneBagClawDraw({
         </p>
         <h1>{copy.pageTitle}</h1>
       </div>
-      {demoMode ? <span className={styles.demoBadge}>{copy.demoBadge}</span> : null}
     </header>
   );
 
@@ -869,6 +868,7 @@ export default function FortuneBagClawDraw({
                     alt=""
                     aria-hidden="true"
                     priority
+                    unoptimized
                   />
                   {phase === "landed" ? (
                     <span className={styles.openBadge} aria-hidden="true">
@@ -996,9 +996,7 @@ export default function FortuneBagClawDraw({
               </span>
             </button>
           </div>
-          <p className={styles.demoNotice}>
-            {copy.demoNotice}
-          </p>
+          {copy.demoNotice ? <p className={styles.demoNotice}>{copy.demoNotice}</p> : null}
           {drawError ? <p className={styles.drawError} role="alert">{drawError}</p> : null}
 
           <div className={styles.secondaryActions}>
@@ -1112,16 +1110,18 @@ export default function FortuneBagClawDraw({
                 <div className={styles.resultMascot} aria-hidden="true">
                   <span className={cx(styles.resultGreeting, styles.resultGreetingLeft)}>{copy.resultGreetingLeft}</span>
                   <span className={cx(styles.resultGreeting, styles.resultGreetingRight)}>{copy.resultGreetingRight}</span>
-                  <Image className={styles.resultGoat} src={assets.ui.goat} width={720} height={778} sizes="(max-width: 600px) 80vw, 420px" alt="" priority />
+                  <Image className={styles.resultGoat} src={assets.ui.goat} width={720} height={778} sizes="(max-width: 600px) 80vw, 420px" alt="" priority unoptimized />
                 </div>
                 <div className={styles.resultCard}>
                   <p className={styles.resultEyebrow}><span>{copy.result.eyebrow}</span></p>
                   <h2 id="result-heading">{displayResult.name}</h2>
+                  {copy.result.sampleMarker ? (
                   <div className={styles.resultTypeRow}>
                     <Image className={styles.resultCloud} src={assets.ui.cloud} width={122} height={58} sizes="46px" alt="" aria-hidden="true" />
                     <span className={styles.resultType}>{resultCategory.name} · {copy.result.sampleMarker}</span>
                     <Image className={cx(styles.resultCloud, styles.cloudMirror)} src={assets.ui.cloud} width={122} height={58} sizes="46px" alt="" aria-hidden="true" />
                   </div>
+                  ) : null}
                   <dl className={styles.resultDetails}>
                     <div>
                       <dt>{copy.result.referenceCode}</dt>
@@ -1137,7 +1137,7 @@ export default function FortuneBagClawDraw({
                     <p className={styles.showScreen}>{copy.result.showScreen}</p>
                     <Image className={cx(styles.resultCloud, styles.cloudMirror)} src={assets.ui.cloud} width={122} height={58} sizes="46px" alt="" aria-hidden="true" />
                   </div>
-                  <p className={styles.resultCaveat}>{copy.result.caveat}</p>
+                  {copy.result.caveat ? <p className={styles.resultCaveat}>{copy.result.caveat}</p> : null}
                 </div>
                 <div className={styles.doneWrap}>
                   <span className={cx(styles.doneFan, styles.doneFanLeft)} aria-hidden="true"><FanIcon /></span>
