@@ -159,6 +159,38 @@ export default function FortuneBagClawDraw({
     resumeBackgroundMusicRef.current = resumeBackgroundMusic;
   });
 
+  // Try to start the background music as soon as the page opens. Most phone browsers refuse
+  // sound before a first touch; then the existing first-tap handler starts it instead.
+  useEffect(() => {
+    const audio = backgroundMusicAudio.current;
+    if (!audio || document.hidden || readSoundPreference() === false) return;
+    audio.loop = drawSettings.backgroundMusic.loop;
+    audio.volume = 0;
+    let cancelled = false;
+    void audio.play().then(() => {
+      if (cancelled) {
+        audio.pause();
+        return;
+      }
+      audioUnlocked.current = true;
+      soundPreferenceRef.current = true;
+      soundOnRef.current = true;
+      setSoundOn(true);
+      fadeBackgroundMusicRef.current(
+        getBackgroundMusicTargetVolume(drawSettings.backgroundMusic, phaseRef.current),
+        drawSettings.backgroundMusic.fadeMs,
+      );
+    }).catch(() => {
+      audio.pause();
+      audio.volume = 0;
+    });
+    return () => {
+      cancelled = true;
+    };
+    // Runs once on open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     const audio = backgroundMusicAudio.current;
     if (!audio || !soundOn || !audioUnlocked.current || document.hidden) return;

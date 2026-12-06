@@ -17,6 +17,7 @@ import {
 const settings = JSON.parse(readFileSync("config/cny-lucky-fortune-bag-claw.json", "utf8"));
 const page = readFileSync("app/cny/lucky-draw/page.tsx", "utf8");
 const api = readFileSync("app/api/cny/lucky-draw/draw/route.ts", "utf8");
+const luckyCnyPage = readFileSync("app/luckycny/page.tsx", "utf8");
 const drawStub = readFileSync("lib/cny-lucky-fortune-bag-claw.server.ts", "utf8");
 const nextConfig = readFileSync("next.config.ts", "utf8");
 const sitemap = readFileSync("app/sitemap.ts", "utf8");
@@ -40,6 +41,9 @@ test("the page is unlisted, noindex, nofollow, and referrer-safe", () => {
   assert.match(nextConfig, /source:\s*"\/cny\/lucky-draw"/);
   assert.match(nextConfig, /Referrer-Policy", value: "no-referrer"/);
   assert.doesNotMatch(sitemap, /cny\/lucky-draw/);
+  assert.doesNotMatch(sitemap, /luckycny/);
+  assert.doesNotMatch(navigation, /luckycny/);
+  assert.match(nextConfig, /source:\s*"\/luckycny"/);
   assert.doesNotMatch(navigation, /cny\/lucky-draw/);
 });
 
@@ -337,4 +341,17 @@ test("the console banner carries the campaign name and tag line in every locale"
   }
   assert.match(component, /drawSettings\.campaignName/);
   assert.match(component, /copy\.bannerSub/);
+});
+
+test("the public link /luckycny opens the ready screen, is noindex, ignores URL states in production and has no site entry", () => {
+  assert.match(luckyCnyPage, /robots:\s*\{\s*index:\s*false/);
+  assert.match(luckyCnyPage, /environment === "production"\s*\?\s*parseDemoState\("ready", undefined, \[\]\)/);
+  assert.match(luckyCnyPage, /params\.demo \?\? "ready"/);
+  assert.match(page, /if \(environment === "production"\) notFound\(\);/);
+});
+
+test("the background music tries to start when the page opens and falls back to the first tap", () => {
+  assert.match(component, /void audio\.play\(\)\.then\(\(\) => \{\s*if \(cancelled\)/);
+  assert.match(component, /readSoundPreference\(\) === false\) return;/);
+  assert.match(component, /function handlePagePointerDown/);
 });
