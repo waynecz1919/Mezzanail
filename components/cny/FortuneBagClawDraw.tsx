@@ -836,7 +836,6 @@ export default function FortuneBagClawDraw({
                 <Image className={styles.decorBlossomRight} src={assets.decorations.blossom} width={440} height={170} sizes="60vw" alt="" loading="lazy" />
                 <Image className={styles.decorLanternLeft} src={assets.decorations.lanternLeft} width={80} height={155} sizes="80px" alt="" loading="lazy" />
                 <Image className={styles.decorLanternRight} src={assets.decorations.lanternRight} width={64} height={146} sizes="64px" alt="" loading="lazy" />
-                <span className={styles.stageScallops} />
                 {[0, 1, 2, 3, 4, 5].map((index) => (
                   <span key={index} className={cx(styles.stageSparkle, styles["stageSparkle" + index])}><span className={styles.sparkleShape} /></span>
                 ))}
