@@ -22,7 +22,7 @@ export type FortuneBag = {
 export type DemoState = "ready" | "result" | "used" | "expired" | "invalid";
 export declare const DEMO_STATES: DemoState[];
 export declare const DRAW_BEAT_SECONDS: number[];
-export declare const BLESSING_POSITIONS: [number, number][];
+export declare const BLESSING_POSITIONS: [number, number, "S" | "M" | "L" | "XL", boolean][];
 export declare function getBlessingPosition(index: number): [number, number, "S" | "M" | "L" | "XL", boolean];
 export declare function createBagLayout(seed?: number): FortuneBag[];
 export declare function findVisibleNeighbours(

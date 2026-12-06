@@ -105,7 +105,6 @@ export default function FortuneBagClawDraw({
   const clawX = useRef(0.5);
   const clawDirection = useRef(1);
   const drawLayout = useRef<"phone" | "pad">("phone");
-  const pointerId = useRef<number | null>(null);
   const openingStarted = useRef(false);
   const bgmFadeTimer = useRef<number | null>(null);
   const drawStartAudio = useRef<HTMLAudioElement>(null);
