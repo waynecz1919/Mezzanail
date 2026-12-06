@@ -85,7 +85,6 @@ export default function FortuneBagClawDraw({
   const [clawClosed, setClawClosed] = useState(false);
   const [clawSettling, setClawSettling] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
-  const [steerValue, setSteerValue] = useState(0);
   const [dialog, setDialog] = useState<DialogName>(null);
   const [expandedPrize, setExpandedPrize] = useState<number | null>(null);
   const [drawError, setDrawError] = useState<string | null>(null);
@@ -104,14 +103,12 @@ export default function FortuneBagClawDraw({
   const moveSoundAt = useRef(0);
   const clawX = useRef(0.5);
   const clawDirection = useRef(1);
-  const steer = useRef(0);
   const drawLayout = useRef<"phone" | "pad">("phone");
-  const pointerId = useRef<number | null>(null);
   const openingStarted = useRef(false);
   const bgmFadeTimer = useRef<number | null>(null);
   const drawStartAudio = useRef<HTMLAudioElement>(null);
   const bagRevealAudio = useRef<HTMLAudioElement>(null);
-  const joystickAudio = useRef<HTMLAudioElement>(null);
+  const movementTickAudio = useRef<HTMLAudioElement>(null);
   const backgroundMusicAudio = useRef<HTMLAudioElement>(null);
   const phaseRef = useRef(phase);
   const fadeBackgroundMusicRef = useRef<(targetVolume: number, duration: number, pauseAfter?: boolean) => void>(() => {});
@@ -150,14 +147,14 @@ export default function FortuneBagClawDraw({
   useEffect(() => {
     const drawStartElement = drawStartAudio.current;
     const bagRevealElement = bagRevealAudio.current;
-    const joystickElement = joystickAudio.current;
+    const movementTickElement = movementTickAudio.current;
     const backgroundMusicElement = backgroundMusicAudio.current;
     if (clawRef.current) clawRef.current.style.setProperty("--claw-x", "50cqw");
     const pauseAudioWhenHidden = () => {
       if (document.hidden) {
         drawStartAudio.current?.pause();
         bagRevealAudio.current?.pause();
-        joystickAudio.current?.pause();
+        movementTickAudio.current?.pause();
         fadeBackgroundMusicRef.current(0, drawSettings.backgroundMusic.fadeMs, true);
       } else if (soundOnRef.current && audioUnlocked.current) {
         resumeBackgroundMusicRef.current();
@@ -173,7 +170,7 @@ export default function FortuneBagClawDraw({
       }
       drawStartElement?.pause();
       bagRevealElement?.pause();
-      joystickElement?.pause();
+      movementTickElement?.pause();
       backgroundMusicElement?.pause();
       if (bgmFadeTimer.current !== null) window.clearInterval(bgmFadeTimer.current);
     };
@@ -186,7 +183,7 @@ export default function FortuneBagClawDraw({
       if (previousTime === 0) previousTime = time;
       const delta = Math.min(40, time - previousTime);
       previousTime = time;
-      let next = clawX.current + (clawDirection.current * 0.34 + steer.current * 0.48) * (delta / 1000);
+      let next = clawX.current + clawDirection.current * 0.34 * (delta / 1000);
       if (next < 0.18) {
         next = 0.18;
         clawDirection.current = 1;
@@ -199,7 +196,7 @@ export default function FortuneBagClawDraw({
         clawRef.current.style.setProperty("--claw-x", (next * 100).toFixed(2) + "cqw");
         clawRef.current.style.setProperty(
           "--claw-angle",
-          (clawDirection.current * 3 + steer.current * 5).toFixed(1) + "deg",
+          (clawDirection.current * 3).toFixed(1) + "deg",
         );
       }
       animationFrameId.current = window.requestAnimationFrame(move);
@@ -330,7 +327,7 @@ export default function FortuneBagClawDraw({
 
     drawStartAudio.current?.pause();
     bagRevealAudio.current?.pause();
-    joystickAudio.current?.pause();
+    movementTickAudio.current?.pause();
     fadeBackgroundMusicTo(0, drawSettings.backgroundMusic.fadeMs, true);
   }
 
@@ -369,50 +366,11 @@ export default function FortuneBagClawDraw({
     void audio.play().catch(() => undefined);
   }
 
-  function playJoystickTick() {
+  function playMovementTick() {
     const now = Date.now();
     if (now - moveSoundAt.current < 160) return;
     moveSoundAt.current = now;
-    playSound(joystickAudio.current);
-  }
-
-  function updateJoystick(clientX: number, element: HTMLDivElement) {
-    if (phase !== "sweeping") return;
-    const bounds = element.getBoundingClientRect();
-    const position = (clientX - bounds.left) / Math.max(1, bounds.width);
-    const next = Math.max(-1, Math.min(1, (position - 0.5) * 2));
-    steer.current = next;
-    setSteerValue(next);
-    playJoystickTick();
-  }
-
-  function handlePadPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    audioUnlocked.current = true;
-    pointerId.current = event.pointerId;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    updateJoystick(event.clientX, event.currentTarget);
-  }
-
-  function handlePadPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    if (pointerId.current !== event.pointerId) return;
-    updateJoystick(event.clientX, event.currentTarget);
-  }
-
-  function stopJoystick() {
-    pointerId.current = null;
-    steer.current = 0;
-    setSteerValue(0);
-  }
-
-  function handlePadKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (phase !== "sweeping" || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
-    event.preventDefault();
-    audioUnlocked.current = true;
-    const direction = event.key === "ArrowLeft" ? -1 : 1;
-    const next = Math.max(-1, Math.min(1, steer.current + direction * 0.35));
-    steer.current = next;
-    setSteerValue(next);
-    playJoystickTick();
+    playSound(movementTickAudio.current);
   }
 
   function currentLayoutName(): "phone" | "pad" {
@@ -438,7 +396,7 @@ export default function FortuneBagClawDraw({
     DRAW_BEAT_SECONDS.forEach((seconds, index) => {
       schedule(() => {
         setBeatIndex(index);
-        playJoystickTick();
+        playMovementTick();
       }, seconds * 1000);
     });
     // Keep the bag visible until the configured burst has faded.
@@ -457,15 +415,13 @@ export default function FortuneBagClawDraw({
     setClawSettling(false);
     setBagLifted(false);
     openingStarted.current = false;
-    setSteerValue(0);
-    steer.current = 0;
     clawDirection.current = Math.random() < 0.5 ? -1 : 1;
     setClawX(0.5);
 
     DRAW_BEAT_SECONDS.forEach((seconds, index) => {
       schedule(() => {
         setBeatIndex(index);
-        playJoystickTick();
+        playMovementTick();
       }, seconds * 1000);
     });
     [4, 3, 2, 1].forEach((number, index) => {
@@ -488,12 +444,12 @@ export default function FortuneBagClawDraw({
       setBagLifted(true);
       setClawY(0);
       setPhase("carrying");
-      playJoystickTick();
+      playMovementTick();
     }, 5700);
     schedule(() => {
       setClawX(0.5);
       setClawSettling(true);
-      playJoystickTick();
+      playMovementTick();
     }, 6150);
     schedule(() => {
       setClawClosed(false);
@@ -549,7 +505,7 @@ export default function FortuneBagClawDraw({
     }
     drawStartAudio.current?.pause();
     bagRevealAudio.current?.pause();
-    joystickAudio.current?.pause();
+    movementTickAudio.current?.pause();
     setPhase("used");
     setCountdown(null);
     replaceDemoUrl("used", drawResult?.id ?? null);
@@ -564,7 +520,7 @@ export default function FortuneBagClawDraw({
     }
     drawStartAudio.current?.pause();
     bagRevealAudio.current?.pause();
-    joystickAudio.current?.pause();
+    movementTickAudio.current?.pause();
     drawStarted.current = false;
     setWinnerBagId(null);
     openingStarted.current = false;
@@ -923,56 +879,16 @@ export default function FortuneBagClawDraw({
             {copy.hints[phase]}
           </p>
 
-          <div className={styles.controlConsole}>
-            <Image
-              className={styles.goatMascot}
-              src={assets.goatMascot.src}
-              width={96}
-              height={96}
-              sizes="72px"
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-            />
-            <div
-              className={cx(styles.joystickPad, phase === "sweeping" && styles.joystickActive)}
-              role="slider"
-              aria-label={copy.joystickLabel}
-              aria-valuemin={-1}
-              aria-valuemax={1}
-              aria-valuenow={Number(steerValue.toFixed(1))}
-              aria-disabled={phase !== "sweeping"}
-              tabIndex={0}
-              onPointerDown={handlePadPointerDown}
-              onPointerMove={handlePadPointerMove}
-              onPointerUp={stopJoystick}
-              onPointerCancel={stopJoystick}
-              onKeyDown={handlePadKeyDown}
+          <div className={styles.drawConsole}>
+            <button
+              className={cx(styles.drawButton, phase !== "ready" && styles.drawButtonDisabled)}
+              type="button"
+              onClick={handleDrawNow}
+              disabled={phase !== "ready"}
             >
-              <span className={cx(styles.joystickArrow, styles.arrowLeft)} aria-hidden="true">◀</span>
-              <span className={cx(styles.joystickArrow, styles.arrowRight)} aria-hidden="true">▶</span>
-              <span className={styles.joystickSocket} aria-hidden="true" />
-              <span
-                className={styles.joystickStick}
-                style={cssVars({ "--stick-tilt": steerValue * 23 + "deg" })}
-                aria-hidden="true"
-              >
-                <span className={styles.joystickBall} />
-              </span>
-            </div>
-            <div className={styles.goodLuckSeal} aria-label={copy.sealLabel}>
-              {copy.sealLines.map((line) => <span key={line}>{line}</span>)}
-            </div>
+              {phase === "requesting" ? copy.preparing : phase === "sweeping" ? copy.drawCountdown : copy.drawButton}
+            </button>
           </div>
-
-          <button
-            className={cx(styles.drawButton, phase !== "ready" && styles.drawButtonDisabled)}
-            type="button"
-            onClick={handleDrawNow}
-            disabled={phase !== "ready"}
-          >
-            {phase === "requesting" ? copy.preparing : phase === "sweeping" ? copy.drawCountdown : copy.drawButton}
-          </button>
           <p className={styles.demoNotice}>
             {copy.demoNotice}
           </p>
@@ -1097,7 +1013,7 @@ export default function FortuneBagClawDraw({
 
       <audio ref={drawStartAudio} src={assets.sound.drawStart} preload="none" />
       <audio ref={bagRevealAudio} src={assets.sound.bagReveal} preload="none" />
-      <audio ref={joystickAudio} src={assets.sound.joystickTick} preload="none" />
+      <audio ref={movementTickAudio} src={assets.sound.movementTick} preload="none" />
       {backgroundMusicSource ? (
         <audio
           ref={backgroundMusicAudio}

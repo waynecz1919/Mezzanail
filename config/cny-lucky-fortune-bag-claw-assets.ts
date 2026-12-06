@@ -22,6 +22,6 @@ export const fortuneBagClawAssetMap = {
   sound: {
     drawStart: "/cny/lucky-draw/claw/draw-start.mp3",
     bagReveal: "/cny/lucky-draw/claw/bag-reveal.mp3",
-    joystickTick: "/cny/lucky-draw/claw/joystick-tick.mp3",
+    movementTick: "/cny/lucky-draw/claw/joystick-tick.mp3",
   },
 } as const;

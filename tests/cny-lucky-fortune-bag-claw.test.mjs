@@ -259,9 +259,9 @@ test("the opening suspense and burst use the configured 4-second reveal timing",
 });
 
 test("the claw carry uses the existing soft tick at pickup and handoff", () => {
-  assert.match(component, /setPhase\("carrying"\);\s*playJoystickTick\(\);/);
-  assert.match(component, /setClawX\(0\.5\);[\s\S]{0,120}playJoystickTick\(\);/);
-  assert.match(assets, /joystickTick:\s*"\/cny\/lucky-draw\/claw\/joystick-tick\.mp3"/);
+  assert.match(component, /setPhase\("carrying"\);\s*playMovementTick\(\);/);
+  assert.match(component, /setClawX\(0\.5\);[\s\S]{0,120}playMovementTick\(\);/);
+  assert.match(assets, /movementTick:\s*"\/cny\/lucky-draw\/claw\/joystick-tick\.mp3"/);
 });
 
 test("the internal BGM uses configurable base, ducked and fade values and waits for a user gesture", () => {
@@ -291,10 +291,14 @@ test("the internal BGM uses configurable base, ducked and fade values and waits 
   assert.doesNotMatch(component, /\bautoPlay\b/);
 });
 
-test("the console seal uses 羊年大吉 in every locale", () => {
+test("the festive console has one draw action and no joystick, mascot or side seal", () => {
+  assert.match(component, /className=\{styles\.drawConsole\}/);
+  assert.equal((component.match(/styles\.drawButton(?=,)/g) ?? []).length, 1);
+  assert.doesNotMatch(component, /role="slider"|joystickPad|joystickLabel|goatMascot|goodLuckSeal|sealLines/);
+  assert.match(styles, /\.drawConsole::before[\s\S]*\.drawConsole::after/);
+  assert.doesNotMatch(styles, /\.controlConsole|\.joystickPad|\.goatMascot|\.goodLuckSeal/);
   for (const locale of ["en", "zh", "ms"]) {
-    assert.equal(settings.copy[locale].sealLabel, "羊年大吉");
-    assert.deepEqual(settings.copy[locale].sealLines, ["羊年", "大吉"]);
+    assert.doesNotMatch(settings.copy[locale].hints.ready, /joystick|摇杆|kayu bedik/i);
+    assert.doesNotMatch(settings.copy[locale].howToPlay[1].text, /joystick|摇杆|kayu bedik/i);
   }
-  assert.match(component, /copy\.sealLines\.map/);
 });

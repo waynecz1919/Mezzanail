@@ -4,12 +4,16 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #210605;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(246, 202, 102, 0.28), transparent 34%),
+    radial-gradient(ellipse at 88% 92%, rgba(214, 62, 40, 0.28), transparent 38%),
+    linear-gradient(145deg, #76150f 0%, #3b0a08 54%, #230605 100%);
   color: #fff0c4;
   font-family: var(--font-manrope), Manrope, system-ui, sans-serif;
 }
 
 .machineScreen {
+  position: relative;
   display: grid;
   grid-template-rows: clamp(86px, 11svh, 130px) minmax(0, 1fr) clamp(278px, 29svh, 350px);
   width: min(100vw, 820px);
@@ -19,6 +23,11 @@
   overflow: hidden;
   padding: 8px 10px 10px;
   background:
+    radial-gradient(circle at 4% 3%, rgba(255, 224, 141, 0.88) 0 1px, transparent 2px),
+    radial-gradient(circle at 96% 8%, rgba(255, 224, 141, 0.72) 0 1px, transparent 2px),
+    radial-gradient(circle at 7% 95%, rgba(255, 224, 141, 0.72) 0 1px, transparent 2px),
+    radial-gradient(circle at 94% 89%, rgba(255, 224, 141, 0.82) 0 1px, transparent 2px),
+    repeating-linear-gradient(135deg, transparent 0 38px, rgba(255, 221, 128, 0.025) 39px 40px, transparent 41px 78px),
     radial-gradient(ellipse at 50% 28%, rgba(186, 44, 31, 0.55), transparent 53%),
     linear-gradient(180deg, #4d0e0b 0%, #32100c 48%, #240807 100%);
   isolation: isolate;
@@ -77,6 +86,7 @@
 
 .machineStage {
   position: relative;
+  z-index: 1;
   min-height: 0;
   overflow: hidden;
   border: 5px solid #d7aa45;
@@ -716,123 +726,44 @@
   border-color: #f1d279;
 }
 
-.controlConsole {
-  display: flex;
-  min-height: 74px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  box-sizing: border-box;
-  border: 1.5px solid #d7aa45;
-  border-radius: 20px;
-  padding: 6px 8px;
-  background: linear-gradient(180deg, #651711, #300807);
-}
-
-.goatMascot {
-  flex: 0 0 auto;
-  width: clamp(54px, 16vw, 72px);
-  height: clamp(54px, 16vw, 72px);
-  object-fit: contain;
-}
-
-.joystickPad {
+.drawConsole {
   position: relative;
-  flex: 1 1 auto;
-  min-width: 100px;
-  height: 68px;
+  display: grid;
+  min-height: 78px;
+  place-items: center;
   box-sizing: border-box;
   overflow: hidden;
-  border: 1px solid rgba(232, 192, 99, 0.6);
-  border-radius: 38px;
-  background: radial-gradient(ellipse at 50% 85%, #47100c, #1c0504);
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
+  border: 1.5px solid #f4d276;
+  border-radius: 25px;
+  padding: 8px 11px;
+  background:
+    radial-gradient(ellipse at 12% 50%, rgba(255, 219, 129, 0.18), transparent 28%),
+    radial-gradient(ellipse at 88% 50%, rgba(255, 219, 129, 0.18), transparent 28%),
+    linear-gradient(135deg, #8e1b12 0%, #5a100c 50%, #8e1b12 100%);
+  box-shadow: inset 0 0 0 4px rgba(255, 221, 128, 0.11), 0 3px 0 rgba(53, 8, 5, 0.72);
 }
 
-.joystickPad:focus-visible {
-  outline: 3px solid #fff0c4;
-  outline-offset: 2px;
-}
-
-.joystickActive {
-  border-color: #f4d372;
-}
-
-.joystickArrow {
+.drawConsole::before,
+.drawConsole::after {
   position: absolute;
   top: 50%;
-  z-index: 2;
-  color: #edc762;
-  font-size: 19px;
-  font-weight: 900;
-  transform: translateY(-50%);
+  z-index: 1;
+  color: #ffe6a1;
+  content: "✿";
+  font-family: Georgia, serif;
+  font-size: clamp(19px, 6vw, 25px);
+  line-height: 1;
   pointer-events: none;
+  text-shadow: 0 1px 2px rgba(49, 9, 5, 0.8);
+  transform: translateY(-50%);
 }
 
-.arrowLeft {
-  left: 11px;
+.drawConsole::before {
+  left: 12px;
 }
 
-.arrowRight {
-  right: 11px;
-}
-
-.joystickSocket {
-  position: absolute;
-  bottom: 5px;
-  left: 50%;
-  width: 48px;
-  height: 18px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, #d2a849 0%, #49330c 75%);
-  transform: translateX(-50%);
-}
-
-.joystickStick {
-  position: absolute;
-  bottom: 15px;
-  left: 50%;
-  width: 9px;
-  height: 41px;
-  border-radius: 5px;
-  background: linear-gradient(90deg, #777, #fff0c4, #9c8c71);
-  transform: translateX(-50%) rotate(var(--stick-tilt, 0deg));
-  transform-origin: 50% 100%;
-  transition: transform 100ms ease-out;
-}
-
-.joystickBall {
-  position: absolute;
-  top: -10px;
-  left: 50%;
-  width: 29px;
-  height: 29px;
-  border: 1px solid #7d2b18;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 25%, #f28267, #ba2b20 62%, #68120f);
-  transform: translateX(-50%);
-}
-
-.goodLuckSeal {
-  display: flex;
-  width: clamp(54px, 15vw, 67px);
-  height: clamp(54px, 15vw, 67px);
-  flex: 0 0 auto;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  border: 2px solid #efc764;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, #d94b35, #9d1e17 72%);
-  color: #ffe7a0;
-  font-family: var(--font-cjk), "Noto Serif SC", serif;
-  font-size: clamp(13px, 3.6vw, 16px);
-  font-weight: 800;
-  line-height: 1.12;
+.drawConsole::after {
+  right: 12px;
 }
 
 .drawButton,
@@ -849,13 +780,21 @@
 }
 
 .drawButton {
-  width: 100%;
-  min-height: 52px;
-  border: 2px solid #f7d77b;
-  background: linear-gradient(180deg, #f0cb67, #d4982e);
+  position: relative;
+  z-index: 2;
+  width: calc(100% - 48px);
+  min-height: 58px;
+  box-sizing: border-box;
+  border: 2px solid #fff0c4;
+  border-radius: 17px;
+  padding: 0 34px;
+  background: linear-gradient(180deg, #ffe49b 0%, #f0c45a 48%, #d99b31 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72), 0 3px 0 #853915, 0 6px 12px rgba(33, 5, 4, 0.3);
   color: #351009;
-  font-size: clamp(17px, 4.8vw, 20px);
+  font-size: clamp(17px, 4.8vw, 21px);
   letter-spacing: 0.025em;
+  line-height: 1.12;
+  text-align: center;
 }
 
 .drawButton:focus-visible,
@@ -873,6 +812,7 @@
 .drawButtonDisabled {
   border-color: #8b6b37;
   background: #5a2916;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 196, 0.12), 0 3px 0 #33100a;
   color: #e2c57d;
   cursor: not-allowed;
 }
@@ -1283,26 +1223,10 @@
     font-size: 13px;
   }
 
-  .controlConsole {
-    min-height: 90px;
-    border-radius: 24px;
-    padding: 8px 14px;
-  }
-
-  .goatMascot {
-    width: 84px;
-    height: 84px;
-  }
-
-  .joystickPad {
-    height: 78px;
-    max-width: 490px;
-  }
-
-  .goodLuckSeal {
-    width: 72px;
-    height: 72px;
-    font-size: 17px;
+  .drawConsole {
+    min-height: 88px;
+    border-radius: 28px;
+    padding: 10px 14px;
   }
 
   .drawButton {
@@ -1348,18 +1272,8 @@
     padding-top: 4px;
   }
 
-  .controlConsole {
+  .drawConsole {
     min-height: 68px;
-  }
-
-  .goatMascot,
-  .goodLuckSeal {
-    width: 54px;
-    height: 54px;
-  }
-
-  .joystickPad {
-    height: 58px;
   }
 
   .drawButton {
@@ -1382,10 +1296,6 @@
   .clawHead,
   .clawArmLeft,
   .clawArmRight,
-  .joystickStick {
-    transition: none;
-  }
-
   .clawIdle .clawSuspension {
     animation: none;
   }

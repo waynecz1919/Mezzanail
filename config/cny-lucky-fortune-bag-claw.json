@@ -50,7 +50,7 @@
         "referenceCodeLabel": "Reference code:"
       },
       "hints": {
-        "ready": "Use the joystick to nudge the claw while it moves.",
+        "ready": "Ready for a little New Year luck?",
         "requesting": "Preparing your sample draw…",
         "sweeping": "五 · 四 · 三 · 二 · 一",
         "dropping": "The claw is reaching for a bag…",
@@ -62,9 +62,6 @@
         "expired": "Please ask our team for a new link.",
         "invalid": "Open a valid demo link to begin."
       },
-      "joystickLabel": "Claw joystick. Arrow keys or horizontal movement nudge the claw; this does not change the reward.",
-      "sealLabel": "羊年大吉",
-      "sealLines": ["羊年", "大吉"],
       "drawButton": "Draw Now",
       "preparing": "Preparing…",
       "drawCountdown": "五、四、三、二、一",
@@ -86,7 +83,7 @@
       },
       "howToPlay": [
         { "title": "Show your Early Bird ticket to our team", "text": "" },
-        { "title": "Tap Draw Now", "text": "The claw will grab a bag. Joystick nudges are visual only." },
+        { "title": "Tap Draw Now", "text": "The claw's movement is for show; the SAMPLE reward is set before the animation begins." },
         { "title": "Open a fortune bag", "text": "Tap the bag to reveal your SAMPLE reward." }
       ],
       "prizeTypes": [
@@ -142,7 +139,7 @@
         "referenceCodeLabel": "参考编号："
       },
       "hints": {
-        "ready": "摇杆可左右移动抓爪。",
+        "ready": "准备好迎接新春好运了吗？",
         "requesting": "正在准备示例抽奖…",
         "sweeping": "五 · 四 · 三 · 二 · 一",
         "dropping": "抓爪正在抓取福袋…",
@@ -154,9 +151,6 @@
         "expired": "请向我们的团队索取新链接。",
         "invalid": "请打开有效的演示链接。"
       },
-      "joystickLabel": "抓爪摇杆。使用方向键或左右移动摇杆；这不会改变奖励。",
-      "sealLabel": "羊年大吉",
-      "sealLines": ["羊年", "大吉"],
       "drawButton": "开始抽奖",
       "preparing": "准备中…",
       "drawCountdown": "五、四、三、二、一",
@@ -178,7 +172,7 @@
       },
       "howToPlay": [
         { "title": "向团队出示 Early Bird 抽奖券", "text": "" },
-        { "title": "点击开始抽奖", "text": "抓爪会抓取一个福袋。摇杆只影响画面。" },
+        { "title": "点击开始抽奖", "text": "抓爪移动仅为演示画面；SAMPLE 示例奖励会在动画开始前确定。" },
         { "title": "打开福袋", "text": "点击福袋查看 SAMPLE 示例奖励。" }
       ],
       "prizeTypes": [
@@ -234,7 +228,7 @@
         "referenceCodeLabel": "Kod rujukan:"
       },
       "hints": {
-        "ready": "Gunakan kayu bedik untuk menggerakkan cakar.",
+        "ready": "Bersedia untuk sedikit tuah Tahun Baharu Cina?",
         "requesting": "Menyediakan cabutan SAMPLE…",
         "sweeping": "五 · 四 · 三 · 二 · 一",
         "dropping": "Cakar sedang mengambil beg…",
@@ -246,9 +240,6 @@
         "expired": "Minta pautan baharu daripada pasukan kami.",
         "invalid": "Buka pautan demo yang sah untuk bermula."
       },
-      "joystickLabel": "Kayu bedik cakar. Kekunci anak panah atau gerakan mendatar menggerakkan cakar sahaja, bukan ganjaran.",
-      "sealLabel": "羊年大吉",
-      "sealLines": ["羊年", "大吉"],
       "drawButton": "Cabut Sekarang",
       "preparing": "Menyediakan…",
       "drawCountdown": "五、四、三、二、一",
@@ -270,7 +261,7 @@
       },
       "howToPlay": [
         { "title": "Tunjukkan tiket Early Bird kepada pasukan kami", "text": "" },
-        { "title": "Ketik Cabut Sekarang", "text": "Cakar akan mengambil beg. Kayu bedik hanya kesan visual." },
+        { "title": "Ketik Cabut Sekarang", "text": "Pergerakan cakar hanya untuk paparan; ganjaran SAMPLE ditentukan sebelum animasi bermula." },
         { "title": "Buka beg bertuah", "text": "Ketik beg untuk melihat ganjaran SAMPLE anda." }
       ],
       "prizeTypes": [
