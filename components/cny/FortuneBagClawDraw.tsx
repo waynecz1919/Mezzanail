@@ -838,10 +838,16 @@ export default function FortuneBagClawDraw({
                     aria-hidden="true"
                     priority
                   />
+                  {phase === "landed" ? (
+                    <span className={styles.openBadge} aria-hidden="true">
+                      <span className={styles.openBadgeZh}>{copy.openBadgeZh}</span>
+                      <span className={styles.openBadgeEn}>{copy.openBadgeEn}</span>
+                    </span>
+                  ) : null}
                 </button>
               ) : null}
               {phase === "landed" ? (
-                <p className={styles.tapBagHint}>{copy.tapBagHint}</p>
+                <p className={cx(styles.tapBagHint, styles.tapBagHintLanded)}>{copy.tapBagHint}</p>
               ) : (
                 <p className={styles.tapBagHint} aria-live="polite">{copy.openingHint}</p>
               )}

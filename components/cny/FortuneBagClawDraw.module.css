@@ -628,6 +628,45 @@
   cursor: default;
 }
 
+.openBadge {
+  position: absolute;
+  z-index: 2;
+  bottom: -8%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 2px solid #fff0b0;
+  border-radius: 999px;
+  padding: 3px 16px 4px;
+  background: linear-gradient(180deg, #ffe58f, #e0a93a);
+  box-shadow: 0 3px 8px rgba(70, 0, 0, 0.5);
+  color: #5a1708;
+  line-height: 1.1;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: openBadgePulse 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.openBadgeZh {
+  font-family: var(--font-cny-serif), "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", serif;
+  font-size: clamp(16px, 4.6vw, 20px);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.openBadgeEn {
+  font-size: clamp(10px, 2.8vw, 12px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+@keyframes openBadgePulse {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.08); }
+}
+
 .suspenseBag {
   animation: bagSuspense var(--opening-total-duration, 5000ms) ease-in-out both;
 }
@@ -646,6 +685,10 @@
   font-size: clamp(13px, 3.5vw, 16px);
   font-weight: 700;
   text-align: center;
+}
+
+.tapBagHintLanded {
+  margin-top: 24px;
 }
 
 .blessing {
@@ -1698,6 +1741,7 @@
   .clawIdle .clawSway,
   .clawSettling .clawSway,
   .carryBag,
+  .openBadge,
   .decorLanternLeft,
   .decorLanternRight,
   .stageSparkle {

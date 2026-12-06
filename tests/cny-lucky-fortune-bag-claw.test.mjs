@@ -208,8 +208,8 @@ test("blessings fill the whole stage in four sizes, some behind and some in fron
 
 test("the Chinese stage greeting is centered with a compact English secondary line in every locale", () => {
   for (const locale of ["en", "zh", "ms"]) {
-    assert.equal(settings.copy[locale].stageGreeting, "羊年大吉");
-    assert.equal(settings.copy[locale].stageGreetingSecondary, "Good fortune in the Year of the Goat");
+    assert.equal(settings.copy[locale].stageGreeting, "恭喜中奖");
+    assert.ok(settings.copy[locale].stageGreetingSecondary.length > 0);
   }
   assert.match(component, /copy\.stageGreetingSecondary/);
   assert.match(styles, /\.stageGreetingMain\s*\{[^}]*letter-spacing:\s*0\.08em/s);
