@@ -1,11 +1,15 @@
-import { Noto_Serif_SC } from "next/font/google";
+import localFont from "next/font/local";
 
-// Real Songti-style Chinese display font for the draw page, loaded in true weights
-// (no browser-faked bold). Only the glyphs on screen are downloaded.
-export const cnySerif = Noto_Serif_SC({
-  subsets: ["chinese-simplified", "latin"],
+// Songti-style Chinese display font (Noto Serif SC, SIL Open Font License) for the draw page.
+// Real Bold and Black files cut down to the characters this page uses, so there is no
+// browser-faked bold and no download from another host.
+export const cnySerif = localFont({
+  src: [
+    { path: "./fonts/NotoSerifSC-Bold-subset.woff", weight: "600 700", style: "normal" },
+    { path: "./fonts/NotoSerifSC-Black-subset.woff", weight: "800 900", style: "normal" },
+  ],
   display: "swap",
   variable: "--font-cny-serif",
-  weight: ["600", "700", "900"],
   preload: false,
+  fallback: ["Songti SC", "Noto Serif CJK SC", "serif"],
 });
