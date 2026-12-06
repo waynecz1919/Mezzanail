@@ -23,6 +23,7 @@ import {
   pickBagUnderClaw,
 } from "@/lib/cny-lucky-fortune-bag-claw.mjs";
 import type { DemoState, FortuneBag } from "@/lib/cny-lucky-fortune-bag-claw.mjs";
+import { cnySerif } from "./cny-fonts";
 import styles from "./FortuneBagClawDraw.module.css";
 
 type Phase = DemoState | "requesting" | "sweeping" | "dropping" | "carrying" | "landed" | "opening";
@@ -665,7 +666,7 @@ export default function FortuneBagClawDraw({
 
   return (
     <main
-      className={styles.page}
+      className={cx(styles.page, cnySerif.variable)}
       aria-label={copy.pageLabel}
       onPointerDownCapture={handlePagePointerDown}
     >
