@@ -127,7 +127,7 @@ test("the fake draw endpoint returns only a configured sample and has no storage
   assert.match(component, /replaceDemoUrl\("used"\)/);
   assert.match(component, /canStartDemoDraw\(phase, drawStarted\.current\)/);
   assert.match(component, /copy\.howToPlay\.map/);
-  assert.match(settings.copy.en.demoNotice, /One-time link for you only/);
+  assert.equal(settings.copy.en.demoNotice, "");
   assert.equal(settings.copy.en.howToPlay[0].title, "Show your Early Bird ticket to our team");
   assert.match(readFileSync("lib/cny-lucky-fortune-bag-claw.mjs", "utf8"), /Production must resolve the result from a one-time-token server API/);
 });
@@ -354,4 +354,25 @@ test("the background music tries to start when the page opens and falls back to 
   assert.match(component, /void audio\.play\(\)\.then\(\(\) => \{\s*if \(cancelled\)/);
   assert.match(component, /readSoundPreference\(\) === false\) return;/);
   assert.match(component, /function handlePagePointerDown/);
+});
+
+test("no customer-facing copy says demo, sample or preview in any locale and the DEMO badge is gone", () => {
+  const strings = [];
+  const walk = (value) => {
+    if (typeof value === "string") strings.push(value);
+    else if (Array.isArray(value)) value.forEach(walk);
+    else if (value && typeof value === "object") {
+      for (const [key, inner] of Object.entries(value)) if (key !== "id") walk(inner);
+    }
+  };
+  for (const locale of ["en", "zh", "ms"]) walk(settings.copy[locale]);
+  for (const text of strings) {
+    assert.doesNotMatch(text, /\bdemo\b|\bsample\b|preview|示例|演示/i, text);
+  }
+  assert.doesNotMatch(component, /styles\.demoBadge/);
+});
+
+test("the result goat and the stage bag are served straight from /public", () => {
+  assert.match(component, /src=\{assets\.ui\.goat\}[^>]*unoptimized/);
+  assert.match(component, /src=\{assets\.openBag\.src \?\? assets\.ui\.stageBag\}[\s\S]{0,300}unoptimized/);
 });
