@@ -26,9 +26,9 @@ const assets = readFileSync("config/cny-lucky-fortune-bag-claw-assets.ts", "utf8
 const component = readFileSync("components/cny/FortuneBagClawDraw.tsx", "utf8");
 const styles = readFileSync("components/cny/FortuneBagClawDraw.module.css", "utf8");
 
-test("the claw draw feature is enabled for Preview and disabled by default in Production", () => {
-  assert.equal(settings.featureFlag.productionEnabled, false);
-  assert.equal(isClawDemoEnabled("production", settings.featureFlag), false);
+test("the claw draw feature is enabled in Production when configured", () => {
+  assert.equal(settings.featureFlag.productionEnabled, true);
+  assert.equal(isClawDemoEnabled("production", settings.featureFlag), true);
   assert.equal(isClawDemoEnabled("preview", settings.featureFlag), true);
   assert.equal(isClawDemoEnabled("development", settings.featureFlag), true);
   assert.equal(isClawDemoEnabled(undefined, settings.featureFlag), false);

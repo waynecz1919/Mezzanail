@@ -2,7 +2,7 @@
   "featureFlag": {
     "developmentEnabled": true,
     "previewEnabled": true,
-    "productionEnabled": false
+    "productionEnabled": true
   },
   "campaignYear": 2027,
   "campaignName": "羊羊得亿",
