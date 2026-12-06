@@ -16,16 +16,11 @@ export const fortuneBagClawAssetMap = {
     cable: "/cny/lucky-draw/claw/claw-cable.webp",
   },
   openBag: { src: null, placeholder: true },
-  goatMascot: {
-    src: "/cny/lucky-draw/claw/goat-medallion.webp",
-    placeholder: false,
-    ribbonIsBakedIn: false,
-  },
   decorations: {
     lanternLeft: "/cny/lucky-draw/claw/lantern-left.webp",
     lanternRight: "/cny/lucky-draw/claw/lantern-right.webp",
-    cloud: "/cny/lucky-draw/claw/cloud.webp",
     petal: "/cny/lucky-draw/claw/petal.webp",
+    blossom: "/cny/lucky-draw/claw/blossom-branch.webp",
   },
   sound: {
     drawStart: "/cny/lucky-draw/claw/draw-start.mp3",

@@ -1,6 +1,7 @@
 .page {
   display: flex;
   min-height: 100svh;
+  min-height: 100dvh;
   align-items: center;
   justify-content: center;
   overflow: hidden;
@@ -14,11 +15,14 @@
   grid-template-rows: clamp(86px, 11svh, 130px) minmax(0, 1fr) clamp(278px, 29svh, 350px);
   width: min(100vw, 820px);
   height: min(100svh, 1180px);
+  height: min(100dvh, 1180px);
   min-height: 760px;
   box-sizing: border-box;
   overflow: hidden;
   padding: 8px 10px 10px;
   background:
+    radial-gradient(circle at 50% 100%, transparent 0 8px, rgba(243, 200, 98, 0.2) 8.5px 10px, transparent 10.5px) 0 0 / 28px 14px,
+    radial-gradient(circle at 50% 100%, transparent 0 8px, rgba(243, 200, 98, 0.2) 8.5px 10px, transparent 10.5px) 14px 7px / 28px 14px,
     radial-gradient(ellipse at 50% 30%, #c4080c 0%, transparent 62%),
     linear-gradient(180deg, #a70206 0%, #930105 52%, #810101 100%);
   isolation: isolate;
@@ -434,24 +438,93 @@
   pointer-events: none;
 }
 
-.stageDecor img {
+.stageFrame {
   position: absolute;
+  inset: 8px;
+  border: 2px solid rgba(240, 199, 90, 0.78);
+  border-radius: 20px;
+}
+
+.stageFrame::after {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(240, 199, 90, 0.42);
+  border-radius: 16px;
+  content: "";
+}
+
+.stageScallops {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 22%;
+  background:
+    radial-gradient(circle at 50% 100%, transparent 0 9px, rgba(243, 200, 98, 0.46) 9.5px 11.5px, transparent 12px) 0 0 / 32px 16px,
+    radial-gradient(circle at 50% 100%, transparent 0 9px, rgba(243, 200, 98, 0.46) 9.5px 11.5px, transparent 12px) 16px 8px / 32px 16px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 70%);
+  mask-image: linear-gradient(180deg, transparent, #000 70%);
+}
+
+.decorBlossomLeft,
+.decorBlossomRight {
+  position: absolute;
+  top: 6px;
+  width: 62cqw;
   height: auto;
-  object-fit: contain;
-  opacity: 0.48;
 }
 
-.stageDecor img:nth-child(1) {
-  top: 17%;
-  left: 2%;
-  width: min(104px, 27cqw);
+.decorBlossomRight {
+  right: 4px;
 }
 
-.stageDecor img:nth-child(2) {
-  right: 13%;
-  bottom: 12%;
-  width: min(34px, 9cqw);
+.decorBlossomLeft {
+  left: 4px;
+  transform: scaleX(-1);
 }
+
+.decorLanternLeft,
+.decorLanternRight {
+  position: absolute;
+  top: 2%;
+  height: auto;
+  transform-origin: 50% 0;
+  animation: lanternSway 3.6s ease-in-out infinite;
+}
+
+.decorLanternLeft {
+  left: 5%;
+  width: 14cqw;
+  margin-top: 6%;
+}
+
+.decorLanternRight {
+  right: 5%;
+  width: 11cqw;
+  margin-top: 8%;
+  animation-delay: -1.7s;
+}
+
+.stageSparkle {
+  position: absolute;
+  display: block;
+  width: 18px;
+  height: 18px;
+  animation: sparkleTwinkle 2.4s ease-in-out infinite;
+}
+
+.stageSparkle .sparkleShape {
+  width: 100%;
+  height: 100%;
+  background: #ffe9a0;
+}
+
+.stageSparkle0 { top: 30%; left: 9%; }
+.stageSparkle1 { top: 24%; right: 8%; width: 14px; height: 14px; animation-delay: -0.6s; }
+.stageSparkle2 { top: 52%; left: 5%; width: 12px; height: 12px; animation-delay: -1.2s; }
+.stageSparkle3 { top: 58%; right: 6%; animation-delay: -1.8s; }
+.stageSparkle4 { bottom: 24%; left: 14%; width: 14px; height: 14px; animation-delay: -0.3s; }
+.stageSparkle5 { bottom: 20%; right: 16%; width: 12px; height: 12px; animation-delay: -1s; }
 
 .suspenseRays {
   position: absolute;
@@ -509,16 +582,21 @@
 }
 
 .stageGreetingMain {
+  background: linear-gradient(180deg, #fff6c8 0%, #ffd864 52%, #e0a22f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   font-family: var(--font-cjk), "Noto Serif SC", serif;
-  font-size: clamp(21px, 5.5cqw, 34px);
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
+  font-size: clamp(34px, 13cqw, 76px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  -webkit-text-stroke: 1px #7a0a07;
 }
 
 .stageGreetingSub {
   max-width: 100%;
-  font-size: clamp(12px, 2.7cqw, 16px);
+  font-size: clamp(13px, 3.4cqw, 19px);
   font-weight: 650;
   letter-spacing: 0.01em;
   line-height: 1.2;
@@ -566,15 +644,30 @@
   z-index: 5;
   top: var(--blessing-y);
   left: var(--blessing-x);
-  color: #ffe9a0;
+  background: linear-gradient(180deg, #fff6c8 0%, #ffd864 55%, #e3a630 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   font-family: var(--font-cjk), "Noto Serif SC", serif;
-  font-size: clamp(13px, 3.8cqw, 18px);
-  font-weight: 800;
+  font-size: 5.4cqw;
+  font-weight: 900;
+  letter-spacing: 0.06em;
   white-space: nowrap;
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.55);
-  animation: blessingRise 1.3s cubic-bezier(0.2, 0.9, 0.3, 1) var(--blessing-delay) both;
+  animation: blessingRise 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) var(--blessing-delay) both;
+  -webkit-text-stroke: 0.7px #7a0a07;
   will-change: transform, opacity;
+}
+
+.blessingS { font-size: 4.2cqw; }
+.blessingM { font-size: 6.4cqw; }
+.blessingL { font-size: 8.8cqw; }
+.blessingXL { font-size: 11.6cqw; }
+
+/* Words that float in front of the bag. */
+.blessingFront {
+  z-index: 12;
 }
 
 .revealParticle {
@@ -687,169 +780,74 @@
   border-color: #f1d279;
 }
 
-.controlConsole {
+.festiveBanner {
   display: flex;
-  min-height: 74px;
+  min-height: 62px;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   box-sizing: border-box;
-  border: 1.5px solid #d7aa45;
+  border: 2px solid #f0c75a;
   border-radius: 20px;
-  padding: 6px 8px;
-  background: linear-gradient(180deg, #b00308, #8a0205);
+  padding: 6px 14px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 14px, rgba(240, 199, 90, 0.12) 14px 15px),
+    linear-gradient(180deg, #c8090d, #8f0509);
 }
 
-.goatMascot {
-  flex: 0 0 auto;
-  width: clamp(54px, 16vw, 72px);
-  height: clamp(54px, 16vw, 72px);
-  box-sizing: border-box;
-  border: 3px solid #f0c75a;
-  border-radius: 50%;
-  background: #a70206;
-  object-fit: cover;
-}
-
-.joystickPad {
+/* Gold copper coin with a square hole. */
+.bannerCoin {
   position: relative;
-  flex: 1 1 auto;
-  min-width: 100px;
-  height: 68px;
+  display: block;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
   box-sizing: border-box;
-  overflow: hidden;
-  border: 2px solid #e8c063;
-  border-radius: 38px;
-  background: linear-gradient(180deg, #7a0104, #5a0103);
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
+  border: 2px solid #8a5a12;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff3b0, #e6b441 58%, #b17a1c);
 }
 
-.joystickPad:focus-visible {
-  outline: 3px solid #fff0c4;
-  outline-offset: 2px;
-}
-
-.joystickActive {
-  border-color: #ffe08a;
-}
-
-.joystickArrow {
+.bannerCoin::after {
   position: absolute;
   top: 50%;
-  z-index: 2;
-  width: 14px;
-  height: 16px;
-  fill: #f0c75a;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.arrowLeft {
-  left: 14px;
-}
-
-.arrowRight {
-  right: 14px;
-}
-
-/* Gold base plate with two visible screws, like the joystick on the poster. */
-.joystickBase {
-  position: absolute;
-  bottom: 4px;
   left: 50%;
-  display: flex;
-  width: 66px;
-  height: 13px;
-  align-items: center;
-  justify-content: space-between;
-  box-sizing: border-box;
-  border: 1px solid #7b4f16;
-  border-radius: 4px;
-  padding: 0 5px;
-  background: linear-gradient(180deg, #fff0b7 0%, #e1b64f 52%, #9c6819 100%);
-  transform: translateX(-50%);
-}
-
-.joystickScrew {
-  display: block;
-  width: 5px;
-  height: 5px;
-  border: 1px solid #5b3a0e;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff6d0, #b88524);
-}
-
-/* Black rubber boot. */
-.joystickBoot {
-  position: absolute;
-  bottom: 14px;
-  left: 50%;
-  width: 34px;
-  height: 14px;
-  background:
-    repeating-linear-gradient(180deg, transparent 0 4px, rgba(255, 255, 255, 0.1) 4px 5px),
-    linear-gradient(90deg, #0b0b0b, #3a3a3a 38%, #151515 70%, #050505);
-  clip-path: polygon(24% 0, 76% 0, 100% 100%, 0 100%);
-  transform: translateX(-50%);
-}
-
-.joystickStick {
-  position: absolute;
-  bottom: 25px;
-  left: 50%;
-  width: 7px;
-  height: 20px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, #8a5d14, #fff0b7 45%, #b57f1f);
-  transform: translateX(-50%) rotate(var(--stick-tilt, 0deg));
-  transform-origin: 50% 100%;
-  transition: transform 100ms ease-out;
-}
-
-.joystickBall {
-  position: absolute;
-  top: -18px;
-  left: 50%;
-  width: 26px;
-  height: 26px;
-  border: 1px solid #5c0a07;
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 28%, #ff9c8a 0%, #e62f1f 36%, #b3140e 72%, #740a08 100%);
-  transform: translateX(-50%);
-}
-
-.joystickBall::after {
-  position: absolute;
-  top: 4px;
-  left: 6px;
-  width: 8px;
-  height: 5px;
-  border-radius: 50%;
-  background: #fff3ee;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid #8a5a12;
+  background: #8f0509;
   content: "";
-  transform: rotate(-28deg);
+  transform: translate(-50%, -50%);
 }
 
-.goodLuckSeal {
-  display: flex;
-  width: clamp(54px, 15vw, 67px);
-  height: clamp(54px, 15vw, 67px);
-  flex: 0 0 auto;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  border: 3px solid #f0c75a;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, #d4141b, #8f0509 78%);
+.bannerText {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: 1px;
+  text-align: center;
+}
+
+.bannerMain {
+  background: linear-gradient(180deg, #fff6c8 0%, #ffd864 52%, #e0a22f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: var(--font-cjk), "Noto Serif SC", serif;
+  font-size: clamp(25px, 7.4vw, 34px);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+  -webkit-text-stroke: 0.6px #7a0a07;
+}
+
+.bannerSub {
   color: #ffe9a0;
   font-family: var(--font-cjk), "Noto Serif SC", serif;
-  font-size: clamp(13px, 3.6vw, 16px);
+  font-size: clamp(12px, 3.4vw, 15px);
   font-weight: 800;
-  line-height: 1.12;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
 }
 
 .drawButton,
@@ -1139,6 +1137,16 @@
   margin-top: 0;
 }
 
+@keyframes lanternSway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes sparkleTwinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
 @keyframes ringPulse {
   0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.52); }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(3.4); }
@@ -1186,9 +1194,8 @@
 
 @keyframes blessingRise {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.72); }
-  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
-  66% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, calc(-50% - 8px)) scale(1.02); }
+  60% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 
 @keyframes suspenseRaysTurn {
@@ -1270,27 +1277,9 @@
     font-size: 13px;
   }
 
-  .controlConsole {
-    min-height: 90px;
-    border-radius: 24px;
-    padding: 8px 14px;
-  }
 
-  .goatMascot {
-    width: 84px;
-    height: 84px;
-  }
 
-  .joystickPad {
-    height: 78px;
-    max-width: 490px;
-  }
 
-  .goodLuckSeal {
-    width: 72px;
-    height: 72px;
-    font-size: 17px;
-  }
 
   .drawButton {
     min-height: 56px;
@@ -1335,18 +1324,9 @@
     padding-top: 4px;
   }
 
-  .controlConsole {
-    min-height: 68px;
-  }
 
-  .goatMascot,
-  .goodLuckSeal {
-    width: 54px;
-    height: 54px;
-  }
-
-  .joystickPad {
-    height: 58px;
+  .festiveBanner {
+    min-height: 54px;
   }
 
   .drawButton {
@@ -1363,14 +1343,16 @@
   .clawRig,
   .clawSuspension,
   .clawArmLeft,
-  .clawArmRight,
-  .joystickStick {
+  .clawArmRight {
     transition: none;
   }
 
   .clawIdle .clawSway,
   .clawSettling .clawSway,
-  .carryBag {
+  .carryBag,
+  .decorLanternLeft,
+  .decorLanternRight,
+  .stageSparkle {
     animation: none;
   }
 

@@ -84,7 +84,6 @@ export default function FortuneBagClawDraw({
   const [clawClosed, setClawClosed] = useState(false);
   const [clawSettling, setClawSettling] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
-  const [steerValue, setSteerValue] = useState(0);
   const [dialog, setDialog] = useState<DialogName>(null);
   const [expandedPrize, setExpandedPrize] = useState<number | null>(null);
   const [drawError, setDrawError] = useState<string | null>(null);
@@ -105,7 +104,6 @@ export default function FortuneBagClawDraw({
   const moveSoundAt = useRef(0);
   const clawX = useRef(0.5);
   const clawDirection = useRef(1);
-  const steer = useRef(0);
   const drawLayout = useRef<"phone" | "pad">("phone");
   const pointerId = useRef<number | null>(null);
   const openingStarted = useRef(false);
@@ -187,7 +185,7 @@ export default function FortuneBagClawDraw({
       if (previousTime === 0) previousTime = time;
       const delta = Math.min(40, time - previousTime);
       previousTime = time;
-      let next = clawX.current + (clawDirection.current * 0.34 + steer.current * 0.48) * (delta / 1000);
+      let next = clawX.current + (clawDirection.current * 0.34) * (delta / 1000);
       if (next < 0.18) {
         next = 0.18;
         clawDirection.current = 1;
@@ -200,7 +198,7 @@ export default function FortuneBagClawDraw({
         clawRef.current.style.setProperty("--claw-x", (next * 100).toFixed(2) + "cqw");
         clawRef.current.style.setProperty(
           "--claw-angle",
-          (clawDirection.current * 3 + steer.current * 5).toFixed(1) + "deg",
+          (clawDirection.current * 3).toFixed(1) + "deg",
         );
       }
       animationFrameId.current = window.requestAnimationFrame(move);
@@ -377,45 +375,6 @@ export default function FortuneBagClawDraw({
     playSound(joystickAudio.current);
   }
 
-  function updateJoystick(clientX: number, element: HTMLDivElement) {
-    if (phase !== "sweeping") return;
-    const bounds = element.getBoundingClientRect();
-    const position = (clientX - bounds.left) / Math.max(1, bounds.width);
-    const next = Math.max(-1, Math.min(1, (position - 0.5) * 2));
-    steer.current = next;
-    setSteerValue(next);
-    playJoystickTick();
-  }
-
-  function handlePadPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    audioUnlocked.current = true;
-    pointerId.current = event.pointerId;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    updateJoystick(event.clientX, event.currentTarget);
-  }
-
-  function handlePadPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    if (pointerId.current !== event.pointerId) return;
-    updateJoystick(event.clientX, event.currentTarget);
-  }
-
-  function stopJoystick() {
-    pointerId.current = null;
-    steer.current = 0;
-    setSteerValue(0);
-  }
-
-  function handlePadKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (phase !== "sweeping" || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
-    event.preventDefault();
-    audioUnlocked.current = true;
-    const direction = event.key === "ArrowLeft" ? -1 : 1;
-    const next = Math.max(-1, Math.min(1, steer.current + direction * 0.35));
-    steer.current = next;
-    setSteerValue(next);
-    playJoystickTick();
-  }
-
   function currentLayoutName(): "phone" | "pad" {
     return window.matchMedia("(min-width: 600px)").matches ? "pad" : "phone";
   }
@@ -457,8 +416,6 @@ export default function FortuneBagClawDraw({
     setClawSettling(false);
     setBagLifted(false);
     openingStarted.current = false;
-    setSteerValue(0);
-    steer.current = 0;
     clawDirection.current = Math.random() < 0.5 ? -1 : 1;
     setClawX(0.5);
 
@@ -808,8 +765,15 @@ export default function FortuneBagClawDraw({
               "--opening-total-duration": drawSettings.timing.resultAfterOpeningMs + "ms",
             })}>
               <div className={styles.stageDecor} aria-hidden="true">
-                <Image src={assets.decorations.cloud} width={104} height={50} sizes="104px" alt="" loading="lazy" />
-                <Image src={assets.decorations.petal} width={34} height={34} sizes="34px" alt="" loading="lazy" />
+                <span className={styles.stageFrame} />
+                <Image className={styles.decorBlossomLeft} src={assets.decorations.blossom} width={440} height={170} sizes="60vw" alt="" loading="lazy" />
+                <Image className={styles.decorBlossomRight} src={assets.decorations.blossom} width={440} height={170} sizes="60vw" alt="" loading="lazy" />
+                <Image className={styles.decorLanternLeft} src={assets.decorations.lanternLeft} width={80} height={155} sizes="80px" alt="" loading="lazy" />
+                <Image className={styles.decorLanternRight} src={assets.decorations.lanternRight} width={64} height={146} sizes="64px" alt="" loading="lazy" />
+                <span className={styles.stageScallops} />
+                {[0, 1, 2, 3, 4, 5].map((index) => (
+                  <span key={index} className={cx(styles.stageSparkle, styles["stageSparkle" + index])}><span className={styles.sparkleShape} /></span>
+                ))}
               </div>
               {phase === "opening" ? (
                 <>
@@ -848,20 +812,27 @@ export default function FortuneBagClawDraw({
               )}
               {phase === "opening" ? (
                 <>
-                  {copy.blessings.map((blessing, index) => (
-                    <span
-                      key={blessing}
-                      className={styles.blessing}
-                      style={cssVars({
-                        "--blessing-x": getBlessingPosition(index)[0] + "%",
-                        "--blessing-y": getBlessingPosition(index)[1] + "%",
-                        "--blessing-delay": index * 0.42 + "s",
-                      })}
-                      aria-hidden="true"
-                    >
-                      {blessing}
-                    </span>
-                  ))}
+                  {copy.blessings.map((blessing, index) => {
+                    const [blessingX, blessingY, blessingSize, blessingFront] = getBlessingPosition(index);
+                    return (
+                      <span
+                        key={blessing}
+                        className={cx(
+                          styles.blessing,
+                          styles["blessing" + blessingSize],
+                          blessingFront && styles.blessingFront,
+                        )}
+                        style={cssVars({
+                          "--blessing-x": blessingX + "%",
+                          "--blessing-y": blessingY + "%",
+                          "--blessing-delay": index * 0.26 + "s",
+                        })}
+                        aria-hidden="true"
+                      >
+                        {blessing}
+                      </span>
+                    );
+                  })}
                   {Array.from({ length: revealParticleCount }, (_, index) => (
                     <span
                       key={`reveal-particle-${index}`}
@@ -915,54 +886,13 @@ export default function FortuneBagClawDraw({
             {copy.hints[phase]}
           </p>
 
-          <div className={styles.controlConsole}>
-            <Image
-              className={styles.goatMascot}
-              src={assets.goatMascot.src}
-              width={192}
-              height={192}
-              sizes="72px"
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-            />
-            <div
-              className={cx(styles.joystickPad, phase === "sweeping" && styles.joystickActive)}
-              role="slider"
-              aria-label={copy.joystickLabel}
-              aria-valuemin={-1}
-              aria-valuemax={1}
-              aria-valuenow={Number(steerValue.toFixed(1))}
-              aria-disabled={phase !== "sweeping"}
-              tabIndex={0}
-              onPointerDown={handlePadPointerDown}
-              onPointerMove={handlePadPointerMove}
-              onPointerUp={stopJoystick}
-              onPointerCancel={stopJoystick}
-              onKeyDown={handlePadKeyDown}
-            >
-              <svg className={cx(styles.joystickArrow, styles.arrowLeft)} viewBox="0 0 14 16" aria-hidden="true">
-                <path d="M13 1 1 8l12 7z" />
-              </svg>
-              <svg className={cx(styles.joystickArrow, styles.arrowRight)} viewBox="0 0 14 16" aria-hidden="true">
-                <path d="M1 1l12 7L1 15z" />
-              </svg>
-              <span className={styles.joystickBase} aria-hidden="true">
-                <span className={styles.joystickScrew} />
-                <span className={styles.joystickScrew} />
-              </span>
-              <span className={styles.joystickBoot} aria-hidden="true" />
-              <span
-                className={styles.joystickStick}
-                style={cssVars({ "--stick-tilt": steerValue * 23 + "deg" })}
-                aria-hidden="true"
-              >
-                <span className={styles.joystickBall} />
-              </span>
-            </div>
-            <div className={styles.goodLuckSeal} aria-label={copy.sealLabel}>
-              {copy.sealLines.map((line) => <span key={line}>{line}</span>)}
-            </div>
+          <div className={styles.festiveBanner} aria-hidden="true">
+            <span className={styles.bannerCoin} />
+            <span className={styles.bannerText}>
+              <span className={styles.bannerMain}>{drawSettings.campaignName}</span>
+              <span className={styles.bannerSub}>{copy.bannerSub}</span>
+            </span>
+            <span className={styles.bannerCoin} />
           </div>
 
           <button

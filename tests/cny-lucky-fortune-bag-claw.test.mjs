@@ -157,9 +157,9 @@ test("the supplied beat schedule is shared with the animation module", () => {
 
 test("the placeholder art is mapped for future asset swaps", () => {
   assert.match(assets, /openBag:\s*\{\s*src:\s*null/);
-  assert.match(assets, /goat-medallion\.webp/);
-  assert.equal(existsSync("public/cny/lucky-draw/claw/goat-medallion.webp"), true);
-  assert.doesNotMatch(assets, /ribbonIsBakedIn:\s*true/);
+  assert.doesNotMatch(assets, /goatMascot|ribbonIsBakedIn/);
+  assert.match(assets, /blossom-branch\.webp/);
+  assert.equal(existsSync("public/cny/lucky-draw/claw/blossom-branch.webp"), true);
   assert.match(assets, /bag-red\.webp/);
   assert.match(assets, /bag-wine\.webp/);
   assert.match(assets, /bag-teal\.webp/);
@@ -183,17 +183,27 @@ test("the reveal layers keep the bag above all stage effects and the result shee
   assert.doesNotMatch(styles, /\.flash\s*\{|@keyframes\s+finalFlash/);
 });
 
-test("blessing positions stay in side lanes between the greeting and hint, away from the centered bag", () => {
+test("blessings fill the whole stage in four sizes, some behind and some in front of the bag", () => {
   const positions = Array.from({ length: 12 }, (_, index) => getBlessingPosition(index));
-  assert.deepEqual(positions.slice(0, 6), [
-    [14, 40], [86, 40], [14, 52], [86, 52], [14, 64], [86, 64],
-  ]);
-  assert.deepEqual(positions.slice(6), positions.slice(0, 6));
-  assert.ok(positions.every(([x, y]) => (x === 14 || x === 86) && y >= 40 && y <= 64));
+  assert.equal(new Set(positions.map(([x, y]) => `${x},${y}`)).size, 12, "every blessing has its own spot");
+  assert.deepEqual(new Set(positions.map(([, , size]) => size)), new Set(["S", "M", "L", "XL"]));
+  assert.ok(positions.some(([, , , front]) => front), "some blessings float in front of the bag");
+  assert.ok(positions.some(([, , , front]) => !front), "some blessings sit behind the bag");
+  // Four characters at each size, as a fraction of stage width (font size in cqw x 4 plus spacing).
+  const wordWidth = { S: 4.2, M: 6.4, L: 8.8, XL: 11.6 };
+  for (const [x, y, size] of positions) {
+    const half = (wordWidth[size] * 4.3) / 2;
+    assert.ok(x - half >= 0 && x + half <= 100, `a ${size} blessing at ${x}% stays inside the stage width`);
+    assert.ok(y >= 8 && y <= 92);
+  }
+  assert.deepEqual(positions.slice(0, 12), Array.from({ length: 12 }, (_, i) => getBlessingPosition(i + 12)));
   assert.match(component, /getBlessingPosition\(index\)/);
-  assert.match(component, /index \* 0\.42 \+ "s"/);
-  assert.match(styles, /animation:\s*blessingRise 1\.3s/);
+  assert.match(component, /index \* 0\.26 \+ "s"/);
+  assert.match(styles, /animation:\s*blessingRise 0\.9s/);
+  assert.match(styles, /\.blessingFront\s*\{[^}]*z-index:\s*12/s);
   assert.match(styles, /\.stageGreeting\s*\{[^}]*text-align:\s*center/s);
+  const totalMs = (11 * 0.26 + 1.7) * 1000;
+  assert.ok(totalMs <= 5000, "the last blessing finishes before the result appears");
 });
 
 test("the Chinese stage greeting is centered with a compact English secondary line in every locale", () => {
@@ -202,15 +212,19 @@ test("the Chinese stage greeting is centered with a compact English secondary li
     assert.equal(settings.copy[locale].stageGreetingSecondary, "Good fortune in the Year of the Goat");
   }
   assert.match(component, /copy\.stageGreetingSecondary/);
-  assert.match(styles, /\.stageGreetingMain\s*\{[^}]*letter-spacing:\s*0\.04em/s);
+  assert.match(styles, /\.stageGreetingMain\s*\{[^}]*letter-spacing:\s*0\.08em/s);
+  assert.match(styles, /\.stageGreetingMain\s*\{[^}]*font-size:\s*clamp\(34px, 13cqw, 76px\)/s);
 });
 
-test("the draw shows no 5-4-3-2-1 countdown anywhere and the console has a complete 3D joystick", () => {
+test("the draw shows no 5-4-3-2-1 countdown and the joystick is gone", () => {
   const raw = readFileSync("config/cny-lucky-fortune-bag-claw.json", "utf8");
   assert.doesNotMatch(raw, /五\s*[·、]\s*四|countdownWords|drawCountdown/);
   assert.doesNotMatch(component, /countdown|setCountdown|styles\.beatRing/i);
   assert.doesNotMatch(styles, /\.countdown\b|countdownPop|\.beatRing/);
-  for (const part of ["joystickBase", "joystickScrew", "joystickBoot", "joystickStick", "joystickBall"]) {
+  assert.doesNotMatch(component, /joystickPad|joystickStick|handlePad|steerValue/);
+  assert.doesNotMatch(styles, /joystickPad|joystickStick|joystickBall/);
+  assert.doesNotMatch(raw, /joystickLabel|摇杆|joystick/i);
+  for (const part of ["festiveBanner", "bannerCoin", "bannerMain", "bannerSub"]) {
     assert.match(component, new RegExp(`styles\\.${part}`));
     assert.match(styles, new RegExp(`\\.${part}\\s*\\{`));
   }
@@ -316,10 +330,11 @@ test("the internal BGM uses configurable base, ducked and fade values and waits 
   assert.doesNotMatch(component, /\bautoPlay\b/);
 });
 
-test("the console seal uses 羊年大吉 in every locale", () => {
+test("the console banner carries the campaign name and tag line in every locale", () => {
   for (const locale of ["en", "zh", "ms"]) {
-    assert.equal(settings.copy[locale].sealLabel, "羊年大吉");
-    assert.deepEqual(settings.copy[locale].sealLines, ["羊年", "大吉"]);
+    assert.equal(settings.copy[locale].bannerSub, "福袋满满");
+    assert.equal(settings.copy[locale].sealLines, undefined);
   }
-  assert.match(component, /copy\.sealLines\.map/);
+  assert.match(component, /drawSettings\.campaignName/);
+  assert.match(component, /copy\.bannerSub/);
 });

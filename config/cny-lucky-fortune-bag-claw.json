@@ -40,7 +40,7 @@
       "openBagLabel": "Tap to open your fortune bag",
       "tapBagHint": "Tap the bag to reveal your sample reward",
       "openingHint": "Revealing a sample reward…",
-      "blessings": ["新年快乐", "万事如意", "羊年大吉", "恭喜发财", "心想事成", "财源广进", "吉祥如意", "大吉大利", "福星高照", "步步高升", "花开富贵", "平安喜乐"],
+      "blessings": ["新年快乐", "万事如意", "年年有余", "恭喜发财", "心想事成", "财源广进", "吉祥如意", "大吉大利", "福星高照", "步步高升", "花开富贵", "平安喜乐"],
       "terminal": {
         "usedTitle": "Your draw has been used",
         "expiredTitle": "This link has expired. Please ask our team for a new one.",
@@ -49,9 +49,9 @@
         "referenceCodeLabel": "Reference code:"
       },
       "hints": {
-        "ready": "Use the joystick to nudge the claw while it moves.",
+        "ready": "Tap Draw Now and watch the claw pick your bag.",
         "requesting": "Preparing your sample draw…",
-        "sweeping": "Steer the claw with the joystick. It drops by itself.",
+        "sweeping": "The claw is choosing your fortune bag…",
         "dropping": "The claw is reaching for a bag…",
         "carrying": "Bringing your bag to the centre…",
         "landed": "Your fortune bag is ready.",
@@ -61,13 +61,11 @@
         "expired": "Please ask our team for a new link.",
         "invalid": "Open a valid demo link to begin."
       },
-      "joystickLabel": "Claw joystick. Arrow keys or horizontal movement nudge the claw; this does not change the reward.",
-      "sealLabel": "羊年大吉",
-      "sealLines": ["羊年", "大吉"],
       "drawButton": "Draw Now",
       "preparing": "Preparing…",
       "drawing": "Drawing…",
       "demoNotice": "One-time link for you only. Preview demo only; no real draw or redemption is issued.",
+      "bannerSub": "福袋满满",
       "drawError": "The sample draw could not start. Please try again.",
       "actions": {
         "whatCouldBeInside": "What could be inside?",
@@ -85,7 +83,7 @@
       },
       "howToPlay": [
         { "title": "Show your Early Bird ticket to our team", "text": "" },
-        { "title": "Tap Draw Now", "text": "The claw will grab a bag. Joystick nudges are visual only." },
+        { "title": "Tap Draw Now", "text": "The claw will grab a bag. Which bag it shows has no effect on the reward." },
         { "title": "Open a fortune bag", "text": "Tap the bag to reveal your SAMPLE reward." }
       ],
       "prizeTypes": [
@@ -131,7 +129,7 @@
       "openBagLabel": "点击打开福袋",
       "tapBagHint": "点击福袋查看示例奖励",
       "openingHint": "正在揭晓示例奖励…",
-      "blessings": ["新年快乐", "万事如意", "羊年大吉", "恭喜发财", "心想事成", "财源广进", "吉祥如意", "大吉大利", "福星高照", "步步高升", "花开富贵", "平安喜乐"],
+      "blessings": ["新年快乐", "万事如意", "年年有余", "恭喜发财", "心想事成", "财源广进", "吉祥如意", "大吉大利", "福星高照", "步步高升", "花开富贵", "平安喜乐"],
       "terminal": {
         "usedTitle": "此抽奖已使用",
         "expiredTitle": "此链接已过期，请向我们的团队索取新链接。",
@@ -140,9 +138,9 @@
         "referenceCodeLabel": "参考编号："
       },
       "hints": {
-        "ready": "摇杆可左右移动抓爪。",
+        "ready": "点击开始抽奖，看抓爪为你抓福袋。",
         "requesting": "正在准备示例抽奖…",
-        "sweeping": "摇杆可左右移动抓爪，抓爪会自动落下。",
+        "sweeping": "抓爪正在为你挑选福袋…",
         "dropping": "抓爪正在抓取福袋…",
         "carrying": "正在把福袋移到中间…",
         "landed": "福袋已准备好。",
@@ -152,13 +150,11 @@
         "expired": "请向我们的团队索取新链接。",
         "invalid": "请打开有效的演示链接。"
       },
-      "joystickLabel": "抓爪摇杆。使用方向键或左右移动摇杆；这不会改变奖励。",
-      "sealLabel": "羊年大吉",
-      "sealLines": ["羊年", "大吉"],
       "drawButton": "开始抽奖",
       "preparing": "准备中…",
       "drawing": "抽取中…",
       "demoNotice": "仅供本人使用的一次性链接。此为预览演示，不会产生真实抽奖或兑换。",
+      "bannerSub": "福袋满满",
       "drawError": "示例抽奖无法开始，请重试。",
       "actions": {
         "whatCouldBeInside": "福袋里有什么？",
@@ -176,7 +172,7 @@
       },
       "howToPlay": [
         { "title": "向团队出示 Early Bird 抽奖券", "text": "" },
-        { "title": "点击开始抽奖", "text": "抓爪会抓取一个福袋。摇杆只影响画面。" },
+        { "title": "点击开始抽奖", "text": "抓爪会抓取一个福袋。抓到哪个福袋只是画面，不影响奖励。" },
         { "title": "打开福袋", "text": "点击福袋查看 SAMPLE 示例奖励。" }
       ],
       "prizeTypes": [
@@ -222,7 +218,7 @@
       "openBagLabel": "Ketik untuk membuka beg bertuah",
       "tapBagHint": "Ketik beg untuk melihat ganjaran SAMPLE",
       "openingHint": "Mendedahkan ganjaran SAMPLE…",
-      "blessings": ["新年快乐", "万事如意", "羊年大吉", "恭喜发财", "心想事成", "财源广进", "吉祥如意", "大吉大利", "福星高照", "步步高升", "花开富贵", "平安喜乐"],
+      "blessings": ["新年快乐", "万事如意", "年年有余", "恭喜发财", "心想事成", "财源广进", "吉祥如意", "大吉大利", "福星高照", "步步高升", "花开富贵", "平安喜乐"],
       "terminal": {
         "usedTitle": "Cabutan ini telah digunakan",
         "expiredTitle": "Pautan ini telah tamat tempoh. Minta pautan baharu daripada pasukan kami.",
@@ -231,9 +227,9 @@
         "referenceCodeLabel": "Kod rujukan:"
       },
       "hints": {
-        "ready": "Gunakan kayu bedik untuk menggerakkan cakar.",
+        "ready": "Tekan Cabut Sekarang dan lihat cakar mengambil beg anda.",
         "requesting": "Menyediakan cabutan SAMPLE…",
-        "sweeping": "Gerakkan cakar dengan kayu bedik. Ia akan turun sendiri.",
+        "sweeping": "Cakar sedang memilih beg bertuah anda…",
         "dropping": "Cakar sedang mengambil beg…",
         "carrying": "Membawa beg ke tengah…",
         "landed": "Beg bertuah anda sudah sedia.",
@@ -243,13 +239,11 @@
         "expired": "Minta pautan baharu daripada pasukan kami.",
         "invalid": "Buka pautan demo yang sah untuk bermula."
       },
-      "joystickLabel": "Kayu bedik cakar. Kekunci anak panah atau gerakan mendatar menggerakkan cakar sahaja, bukan ganjaran.",
-      "sealLabel": "羊年大吉",
-      "sealLines": ["羊年", "大吉"],
       "drawButton": "Cabut Sekarang",
       "preparing": "Menyediakan…",
       "drawing": "Sedang mencabut…",
       "demoNotice": "Pautan sekali guna untuk anda. Demo pratonton sahaja; tiada cabutan atau penebusan sebenar.",
+      "bannerSub": "福袋满满",
       "drawError": "Cabutan SAMPLE tidak dapat dimulakan. Sila cuba lagi.",
       "actions": {
         "whatCouldBeInside": "Apa yang mungkin ada?",
@@ -267,7 +261,7 @@
       },
       "howToPlay": [
         { "title": "Tunjukkan tiket Early Bird kepada pasukan kami", "text": "" },
-        { "title": "Ketik Cabut Sekarang", "text": "Cakar akan mengambil beg. Kayu bedik hanya kesan visual." },
+        { "title": "Ketik Cabut Sekarang", "text": "Cakar akan mengambil beg. Beg yang dipilih ialah kesan visual sahaja, tidak mempengaruhi ganjaran." },
         { "title": "Buka beg bertuah", "text": "Ketik beg untuk melihat ganjaran SAMPLE anda." }
       ],
       "prizeTypes": [
