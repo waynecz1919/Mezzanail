@@ -953,7 +953,10 @@
 
 .drawWrap {
   position: relative;
+  width: min(100%, 290px);
+  margin: 0 auto;
   padding: 0 16px;
+  box-sizing: border-box;
 }
 
 .drawBlossom {
