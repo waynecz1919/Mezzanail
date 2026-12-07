@@ -1,0 +1,268 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import {
+  buildAvailability,
+  buildMonthGrid,
+  canIssueTicket,
+  canTransitionTicket,
+  formatSlotTime,
+  generateReference,
+  generateTicketCode,
+  getDayStatus,
+  isBookingEnabled,
+  isEarlyBirdOpen,
+  levelForCount,
+  listSlotTimes,
+  listWindowDates,
+  normalizePhone,
+  todayInStudio,
+  validateRequest,
+  weekdayIndex,
+} from "../lib/cny-booking.mjs";
+
+const settings = JSON.parse(readFileSync("config/cny-booking.json", "utf8"));
+const { season, earlyBird, services, customerTypes } = settings;
+const nextConfig = readFileSync("next.config.ts", "utf8");
+const page = readFileSync("app/cnybooking/page.tsx", "utf8");
+const requestApi = readFileSync("app/api/cny/booking/request/route.ts", "utf8");
+const sitemap = readFileSync("app/sitemap.ts", "utf8");
+const navigation = readFileSync("config/navigation.ts", "utf8");
+
+const TODAY = "2026-12-07";
+const levels = buildAvailability(season, settings.previewDemoCounts, TODAY);
+
+function goodPayload(overrides = {}) {
+  return {
+    services: ["manicure", "gel-colour"],
+    people: 2,
+    choices: [{ date: "2027-01-16", time: "11:30" }],
+    customerType: "member",
+    name: "Aileen Tan",
+    whatsapp: "012-345 6789",
+    consent: true,
+    acceptTerms: true,
+    ...overrides,
+  };
+}
+
+const context = { season, services, customerTypes, levels, today: TODAY };
+
+test("the page is held back from Production until the feature flag is turned on", () => {
+  assert.equal(settings.featureFlag.productionEnabled, false);
+  assert.equal(isBookingEnabled("production", settings.featureFlag), false);
+  assert.equal(isBookingEnabled("preview", settings.featureFlag), true);
+  assert.equal(isBookingEnabled("development", settings.featureFlag), true);
+  assert.equal(isBookingEnabled(undefined, settings.featureFlag), false);
+});
+
+test("season config matches the recorded CNY 2027 decisions", () => {
+  assert.equal(season.dailyCapacity, 35);
+  assert.equal(season.eveDate, "2027-02-05");
+  assert.equal(season.dayOneDate, "2027-02-06");
+  assert.deepEqual(season.forcedFullDates, ["2027-02-02", "2027-02-03", "2027-02-04", "2027-02-05"]);
+  assert.deepEqual(season.closedDates, ["2027-02-06", "2027-02-07"]);
+  assert.equal(season.maxDatesPerRequest, 2);
+  assert.equal(earlyBird.ticketsPerWhatsappNumber, 1);
+  assert.equal(earlyBird.deadline, "2026-12-31T23:59:59+08:00");
+  assert.deepEqual(services.map((s) => s.id), [
+    "manicure", "pedicure", "gel-colour", "extension", "nail-art", "overlay", "not-sure",
+  ]);
+  assert.equal(weekdayIndex(season.eveDate), 4); // Friday
+  assert.equal(weekdayIndex(season.dayOneDate), 5); // Saturday
+});
+
+test("busy levels follow the 0-14 / 15-24 / 25-34 / 35+ steps", () => {
+  assert.equal(levelForCount(0, season), "available");
+  assert.equal(levelForCount(14, season), "available");
+  assert.equal(levelForCount(15, season), "filling");
+  assert.equal(levelForCount(24, season), "filling");
+  assert.equal(levelForCount(25, season), "few");
+  assert.equal(levelForCount(34, season), "few");
+  assert.equal(levelForCount(35, season), "full");
+  assert.equal(levelForCount(80, season), "full");
+  assert.equal(levelForCount(undefined, season), "available");
+});
+
+test("forced-full, closed and past days cannot be picked, and counts never leave the server", () => {
+  assert.deepEqual(getDayStatus("2027-02-03", season, 0, TODAY), { level: "full", selectable: false });
+  assert.deepEqual(getDayStatus("2027-02-06", season, 0, TODAY), { level: "closed", selectable: false });
+  assert.deepEqual(getDayStatus("2027-01-12", season, 0, "2027-01-20"), { level: "closed", selectable: false });
+  assert.deepEqual(getDayStatus("2027-01-29", season, 35, TODAY), { level: "full", selectable: false });
+  assert.deepEqual(getDayStatus("2027-01-30", season, 33, TODAY), { level: "few", selectable: true });
+  for (const status of Object.values(levels)) {
+    assert.deepEqual(Object.keys(status).sort(), ["level", "selectable"]);
+  }
+});
+
+test("the window lists every day once and the month grid starts on Monday", () => {
+  const dates = listWindowDates(season);
+  assert.equal(dates[0], season.requestWindow.start);
+  assert.equal(dates.at(-1), season.requestWindow.end);
+  assert.equal(new Set(dates).size, dates.length);
+  const feb = buildMonthGrid(2027, 1);
+  assert.equal(feb.filter(Boolean).length, 28);
+  assert.equal(feb.findIndex(Boolean), 0); // 1 Feb 2027 is a Monday
+  const jan = buildMonthGrid(2027, 0);
+  assert.equal(jan.findIndex(Boolean), 4); // 1 Jan 2027 is a Friday
+});
+
+test("start times run 10:00 AM to 7:00 PM in 30-minute steps", () => {
+  const times = listSlotTimes(season);
+  assert.equal(times[0], "10:00");
+  assert.equal(times.at(-1), "19:00");
+  assert.equal(times.length, 19);
+  assert.equal(formatSlotTime("10:00"), "10:00 AM");
+  assert.equal(formatSlotTime("12:30"), "12:30 PM");
+  assert.equal(formatSlotTime("19:00"), "7:00 PM");
+});
+
+test("WhatsApp numbers are normalised, and junk is refused", () => {
+  assert.equal(normalizePhone("012-345 6789"), "+60123456789");
+  assert.equal(normalizePhone("0123456789"), "+60123456789");
+  assert.equal(normalizePhone("+60 12-345 6789"), "+60123456789");
+  assert.equal(normalizePhone("60123456789"), "+60123456789");
+  assert.equal(normalizePhone("011-2345 6789"), "+601123456789");
+  assert.equal(normalizePhone("+65 9123 4567"), "+6591234567");
+  assert.equal(normalizePhone("0612345678"), null); // landline
+  assert.equal(normalizePhone("12345"), null);
+  assert.equal(normalizePhone("abc"), null);
+  assert.equal(normalizePhone(""), null);
+  assert.equal(normalizePhone(null), null);
+});
+
+test("Early Bird tickets stop at the deadline unless Wayne extends it", () => {
+  assert.equal(isEarlyBirdOpen(new Date("2026-12-31T15:59:59Z"), earlyBird), true); // 23:59:59 MYT
+  assert.equal(isEarlyBirdOpen(new Date("2026-12-31T16:00:01Z"), earlyBird), false);
+  assert.equal(canIssueTicket(new Date("2027-01-02T00:00:00Z"), earlyBird), false);
+  assert.equal(canIssueTicket(new Date("2027-01-02T00:00:00Z"), { ...earlyBird, ticketAfterDeadline: true }), true);
+  assert.equal(todayInStudio(new Date("2026-12-31T17:00:00Z"), season), "2027-01-01");
+});
+
+test("ticket states only move forward", () => {
+  assert.equal(canTransitionTicket("reserved", "activated"), true);
+  assert.equal(canTransitionTicket("activated", "redeemed"), true);
+  assert.equal(canTransitionTicket("reserved", "redeemed"), false);
+  assert.equal(canTransitionTicket("redeemed", "activated"), false);
+  assert.equal(canTransitionTicket("cancelled", "activated"), false);
+});
+
+test("ticket codes and references use the readable alphabet", () => {
+  const bytes = Uint8Array.from([0, 1, 2, 3, 4, 5, 6, 7, 250, 251, 252, 253]);
+  const code = generateTicketCode(bytes);
+  assert.match(code, /^LD-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/);
+  assert.equal(generateTicketCode(bytes), code);
+  assert.match(generateReference(bytes), /^CNY-[2-9A-HJKMNP-Z]{6}$/);
+  assert.throws(() => generateTicketCode(Uint8Array.from([1, 2])));
+});
+
+test("a complete request passes and comes back cleaned", () => {
+  const result = validateRequest(goodPayload({ name: "  Aileen   Tan " }), context);
+  assert.equal(result.ok, true);
+  assert.equal(result.value.name, "Aileen Tan");
+  assert.equal(result.value.phone, "+60123456789");
+  assert.deepEqual(result.value.choices, [{ date: "2027-01-16", time: "11:30" }]);
+});
+
+test("each missing piece is reported against its own field", () => {
+  const result = validateRequest(
+    { services: [], people: 0, choices: [], customerType: "", name: "", whatsapp: "", consent: false, acceptTerms: false },
+    context,
+  );
+  assert.equal(result.ok, false);
+  assert.deepEqual(Object.keys(result.errors).sort(), [
+    "acceptTerms", "consent", "customerType", "dates", "name", "people", "services", "whatsapp",
+  ]);
+});
+
+test("full, closed and out-of-window dates are refused on the server", () => {
+  for (const date of ["2027-01-29", "2027-02-03", "2027-02-06", "2027-03-01", "2026-12-01"]) {
+    const result = validateRequest(goodPayload({ choices: [{ date, time: "11:00" }] }), context);
+    assert.equal(result.ok, false, date);
+    assert.ok(result.errors.dates, date);
+  }
+});
+
+test("at most two different dates, each with a valid start time", () => {
+  const three = validateRequest(
+    goodPayload({
+      choices: [
+        { date: "2027-01-16", time: "11:00" },
+        { date: "2027-01-17", time: "11:00" },
+        { date: "2027-01-18", time: "11:00" },
+      ],
+    }),
+    context,
+  );
+  assert.equal(three.ok, false);
+  const twice = validateRequest(
+    goodPayload({ choices: [{ date: "2027-01-16", time: "11:00" }, { date: "2027-01-16", time: "12:00" }] }),
+    context,
+  );
+  assert.equal(twice.ok, false);
+  const badTime = validateRequest(goodPayload({ choices: [{ date: "2027-01-16", time: "09:00" }] }), context);
+  assert.equal(badTime.ok, false);
+  assert.equal(badTime.errors.times, "times");
+  const odd = validateRequest(goodPayload({ choices: [{ date: "2027-01-16", time: "11:10" }] }), context);
+  assert.equal(odd.ok, false);
+  const two = validateRequest(
+    goodPayload({ choices: [{ date: "2027-01-18", time: "14:00" }, { date: "2027-01-16", time: "11:00" }] }),
+    context,
+  );
+  assert.equal(two.ok, true);
+  assert.equal(two.value.choices[0].date, "2027-01-16"); // sorted
+});
+
+test("unknown services are dropped and unknown customer types are refused", () => {
+  const dropped = validateRequest(goodPayload({ services: ["manicure", "free-iphone"] }), context);
+  assert.equal(dropped.ok, true);
+  assert.deepEqual(dropped.value.services, ["manicure"]);
+  assert.equal(validateRequest(goodPayload({ services: ["free-iphone"] }), context).ok, false);
+  assert.equal(validateRequest(goodPayload({ customerType: "vip" }), context).ok, false);
+  assert.equal(validateRequest(goodPayload({ people: 7 }), context).ok, false);
+  assert.equal(validateRequest(goodPayload({ consent: "true" }), context).ok, false);
+});
+
+test("the page and API stay unlisted, noindex, and behind the flag", () => {
+  assert.match(page, /index:\s*false/);
+  assert.match(page, /follow:\s*false/);
+  assert.match(page, /isBookingEnabled/);
+  assert.match(page, /notFound\(\)/);
+  assert.match(requestApi, /isBookingEnabled/);
+  assert.match(nextConfig, /source:\s*"\/cnybooking"/);
+  assert.match(nextConfig, /source:\s*"\/api\/cny\/booking\/:path\*"/);
+  assert.doesNotMatch(sitemap, /cnybooking/);
+  assert.doesNotMatch(navigation, /cnybooking/);
+});
+
+test("no prize is named anywhere in the booking copy", () => {
+  // The payment term legitimately mentions cash, so the terms are scanned without it.
+  const withoutPayment = Object.fromEntries(
+    Object.entries(settings.copy).map(([language, text]) => [
+      language,
+      { ...text, terms: text.terms.filter((term) => term.id !== "payment") },
+    ]),
+  );
+  const copy = JSON.stringify(withoutPayment).toLowerCase();
+  for (const word of ["iphone", "voucher", "cash", "gold bar", "prize", "奖品", "现金", "礼券", "odds", "jackpot"]) {
+    assert.equal(copy.includes(word), false, word);
+  }
+});
+
+test("Terms & Conditions are written in Wayne's order, in both languages", () => {
+  const order = [
+    "confirmation", "slot-priority", "cancellation", "arrival", "services",
+    "prices", "credits", "payment", "final-decision",
+  ];
+  for (const language of ["en", "zh"]) {
+    assert.deepEqual(settings.copy[language].terms.map((term) => term.id), order);
+    for (const term of settings.copy[language].terms) assert.ok(term.title && term.body, term.id);
+  }
+  const en = Object.fromEntries(settings.copy.en.terms.map((term) => [term.id, term.body]));
+  assert.match(en.cancellation, /2 weeks/);
+  assert.match(en.arrival, /30 minutes/);
+  assert.match(en.credits, /bonus credit and member credit cannot be used/);
+  assert.match(en.payment, /cash, cashless payment and online banking/);
+  assert.match(en["final-decision"], /Mezzanail management/);
+  assert.equal(validateRequest(goodPayload({ acceptTerms: false }), context).ok, false);
+});

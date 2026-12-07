@@ -53,6 +53,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/cny/lucky-draw", headers: clawDrawHeaders },
       { source: "/luckycny", headers: clawDrawHeaders },
+      { source: "/cnybooking", headers: clawDrawHeaders },
+      { source: "/api/cny/booking/:path*", headers: clawDrawHeaders },
       { source: "/api/cny/lucky-draw/:path*", headers: clawDrawHeaders },
       { source: "/tv-slide", headers: tvHeaders },
       { source: "/slideshow", headers: tvHeaders },
