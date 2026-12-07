@@ -1,0 +1,396 @@
+.page {
+  display: flex;
+  min-height: 100svh;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #810101;
+  color: #fff0c4;
+  font-family: var(--font-manrope), Manrope, system-ui, sans-serif;
+}
+
+.screen {
+  position: relative;
+  display: flex;
+  width: min(100vw, 1180px);
+  min-height: 100svh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 12px 14px;
+  background:
+    radial-gradient(ellipse at 50% 30%, #c4080c 0%, transparent 62%),
+    linear-gradient(180deg, #a70206 0%, #930105 52%, #810101 100%);
+  isolation: isolate;
+}
+
+.titleArea {
+  position: relative;
+  z-index: 3;
+  padding: 6px 0 0;
+  text-align: center;
+}
+
+.branch {
+  position: absolute;
+  top: -10px;
+  left: -16px;
+  width: clamp(90px, 24%, 140px);
+  height: auto;
+  pointer-events: none;
+}
+
+.campaign {
+  margin: 0 0 3px;
+  color: #f2cb68;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.titleArea h1 {
+  margin: 0;
+  background: linear-gradient(180deg, #fff3bf 0%, #f6d77c 48%, #dca537 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: var(--font-beauty), var(--font-cny-serif), Georgia, serif;
+  font-size: clamp(28px, 7vw, 44px);
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 620;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 8px solid transparent;
+  border-radius: 30px;
+  background:
+    radial-gradient(ellipse at 50% 40%, #c8090d 0%, transparent 68%) padding-box,
+    linear-gradient(180deg, #a70206, #930105 56%, #810101) padding-box,
+    linear-gradient(135deg, #fff4bd 0%, #e8b947 24%, #9a6419 46%, #f6d77c 68%, #b27a1d 86%, #ffe9a0 100%) border-box;
+  box-shadow: 0 0 0 2px #7d4f12, inset 0 0 0 2px rgba(125, 79, 18, 0.9);
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lantern {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  height: auto;
+  pointer-events: none;
+}
+
+.lanternLeft { left: 8px; width: 7%; }
+.lanternRight { right: 8px; width: 6%; }
+
+.console {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.hint {
+  display: flex;
+  min-height: 32px;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  border: 1.5px solid #f0c75a;
+  border-radius: 999px;
+  padding: 6px 16px;
+  background: linear-gradient(180deg, #b10a10, #7d0509);
+  color: #ffeab0;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.drawButton {
+  position: relative;
+  display: flex;
+  width: min(100%, 300px);
+  min-height: 60px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  padding: 0 24px;
+  background:
+    linear-gradient(180deg, #e0191f 0%, #b60912 52%, #8a070b 100%) padding-box,
+    linear-gradient(180deg, #fff1b5 0%, #e9b344 48%, #a96815 100%) border-box;
+  box-shadow: inset 0 0 0 2px rgba(255, 225, 160, 0.55);
+  cursor: pointer;
+  font: inherit;
+}
+
+.drawButtonDisabled {
+  cursor: not-allowed;
+  filter: saturate(0.7) brightness(0.85);
+}
+
+.drawLabel {
+  background: linear-gradient(180deg, #fff6c8 0%, #ffd864 52%, #e3a630 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: var(--font-beauty), var(--font-cny-serif), Georgia, serif;
+  font-size: clamp(30px, 9vw, 38px);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.6px #6d0a07;
+}
+
+.drawButtonCjk .drawLabel {
+  font-family: var(--font-cny-serif), "Songti SC", "Noto Serif CJK SC", serif;
+  font-size: clamp(26px, 7.6vw, 32px);
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  -webkit-text-stroke: 0;
+}
+
+.drawButton:focus-visible,
+.soundButton:focus-visible,
+.doneButton:focus-visible {
+  outline: 3px solid #fff3bf;
+  outline-offset: 3px;
+}
+
+.error {
+  margin: 0;
+  color: #ffd0a8;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.soundButton {
+  min-height: 40px;
+  border: 0;
+  padding: 0 10px;
+  background: transparent;
+  color: #ffe9a0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Result screen */
+.resultBackdrop {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 16px;
+  background:
+    radial-gradient(ellipse at 50% 30%, #c4080c 0%, transparent 62%),
+    linear-gradient(180deg, #a70206 0%, #930105 52%, #810101 100%);
+}
+
+.resultStack {
+  display: flex;
+  width: min(100%, 520px);
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.mascot {
+  position: relative;
+  align-self: center;
+  width: min(50%, 240px);
+  margin-bottom: -3%;
+  z-index: 1;
+}
+
+.goat {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.greeting {
+  position: absolute;
+  top: 8%;
+  color: #f7ecd6;
+  filter: drop-shadow(0 2px 3px rgba(70, 0, 0, 0.55));
+  font-family: var(--font-cny-serif), "Songti SC", "Noto Serif CJK SC", serif;
+  font-size: clamp(24px, 7vw, 34px);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  line-height: 1.1;
+  text-orientation: upright;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+.greetingLeft { right: calc(100% + 10px); }
+.greetingRight { left: calc(100% + 10px); top: 14%; }
+
+.resultColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.resultCard {
+  box-sizing: border-box;
+  border: 4px solid transparent;
+  border-radius: 28px;
+  padding: 16px 18px 18px;
+  background:
+    linear-gradient(180deg, #c4080c, #8e0307) padding-box,
+    linear-gradient(135deg, #fff4bd 0%, #e8b947 28%, #9a6419 52%, #f6d77c 76%, #ffe9a0 100%) border-box;
+  text-align: center;
+}
+
+.resultEyebrow {
+  margin: 0 0 6px;
+  color: #f2cb68;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.resultCard h2 {
+  margin: 0 0 12px;
+  background: linear-gradient(180deg, #fff3bf 0%, #f6d77c 52%, #dca537 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: var(--font-beauty), var(--font-cny-serif), Georgia, serif;
+  font-size: clamp(26px, 6.4vw, 34px);
+  font-weight: 600;
+  line-height: 1.12;
+}
+
+.resultDetails {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 10px;
+  text-align: left;
+}
+
+.resultDetails div {
+  border: 1.5px solid rgba(240, 199, 90, 0.7);
+  border-radius: 16px;
+  padding: 8px 14px;
+  background: rgba(100, 0, 3, 0.55);
+}
+
+.resultDetails dt {
+  color: #f2cb68;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.resultDetails dd {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.showScreen {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.doneButton {
+  min-height: 54px;
+  border: 3px solid #fff1b5;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe58f, #e6b13f);
+  color: #6d0a07;
+  font-family: var(--font-beauty), var(--font-cny-serif), Georgia, serif;
+  font-size: 26px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Tablet / iPad landscape: board on the left, title and controls on the right. */
+@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) {
+  .screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 32vw, 400px);
+    grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
+    column-gap: clamp(16px, 2.4vw, 32px);
+    height: 100svh;
+    height: 100dvh;
+    min-height: 0;
+    padding: 14px clamp(14px, 2vw, 28px);
+  }
+
+  .board {
+    grid-column: 1;
+    grid-row: 1 / 5;
+    align-self: center;
+    justify-self: center;
+    width: min(100%, calc((100dvh - 28px) * 1.612));
+  }
+
+  .titleArea {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 50px 8px 6px;
+  }
+
+  .branch {
+    top: 0;
+    left: 50%;
+    width: 120px;
+    transform: translateX(-50%);
+  }
+
+  .titleArea h1 {
+    font-size: clamp(34px, 3.6vw, 46px);
+  }
+
+  .console {
+    grid-column: 2;
+    grid-row: 3;
+    padding-top: 10px;
+  }
+
+  .resultStack {
+    display: grid;
+    width: min(100%, 960px);
+    grid-template-columns: minmax(0, 300px) minmax(0, 470px);
+    align-items: center;
+    justify-content: center;
+    column-gap: 96px;
+  }
+
+  .mascot {
+    width: min(100%, 280px);
+    margin: 0;
+    justify-self: center;
+  }
+}

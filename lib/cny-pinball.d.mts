@@ -1,0 +1,23 @@
+export const BOARD_WIDTH: number;
+export const BOARD_HEIGHT: number;
+export const SLOT_COUNT: number;
+export const SLOT_WIDTH: number;
+export const SLOT_TOP: number;
+export const BALL_RADIUS: number;
+export const PEG_RADIUS: number;
+export const BUMPER_RADIUS: number;
+export type Peg = { x: number; y: number; r: number; bumper: boolean; divider?: boolean };
+export type PinballHit = { frame: number; peg: number; strength: number };
+export type PinballRun = {
+  seed: number;
+  frames: { x: number; y: number }[];
+  hits: PinballHit[];
+  slot: number;
+  settled: boolean;
+};
+export const PEGS: Peg[];
+export function createPegs(): Peg[];
+export function slotForX(x: number): number;
+export function simulateLaunch(seed: number): PinballRun;
+export function planPinballRun(targetSlot: number, startSeed?: number): PinballRun;
+export function pickRandomSlot(random?: () => number): number;
