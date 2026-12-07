@@ -119,7 +119,7 @@
 .earlyBird {
   position: relative;
   max-width: 520px;
-  margin: 6px auto 0;
+  margin: 30px auto 0;
 }
 
 .ticketArt {
@@ -137,10 +137,10 @@
 /* Text sits in the empty red centre of the ticket artwork (clear of the ribbon and blossoms). */
 .ticketText {
   position: absolute;
-  left: 22%;
-  right: 22%;
-  top: 46%;
-  bottom: 14%;
+  left: 15%;
+  right: 15%;
+  top: 41%;
+  bottom: 11%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -152,18 +152,18 @@
 .artKicker {
   margin: 0;
   color: #e8cf93;
-  font-size: 3.4cqw;
+  font-size: 4.6cqw;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   line-height: 1.2;
 }
 
 .artTitle {
-  margin: 0.6cqw 0 0;
+  margin: 1cqw 0 0;
   font-family: var(--font-beauty), Georgia, serif;
-  font-size: 4.9cqw;
-  font-weight: 600;
-  white-space: nowrap;
+  font-size: 9.4cqw;
+  font-weight: 700;
+  text-wrap: balance;
   line-height: 1.1;
   color: #ffe8a6;
 }
