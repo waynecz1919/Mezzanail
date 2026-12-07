@@ -14,6 +14,8 @@ import {
   type BookingSeason,
   type DayLevel,
   type DayStatus,
+  buildWhatsappLink,
+  buildWhatsappMessage,
 } from "@/lib/cny-booking.mjs";
 import { siteConfig } from "@/lib/site";
 import styles from "./CnyBookingRequest.module.css";
@@ -26,6 +28,7 @@ type SuccessState = {
   reference: string;
   ticket: { code: string; state: string } | null;
   ticketAlreadyHeld: boolean;
+  whatsappLink: string;
 };
 
 const season = settings.season as BookingSeason;
@@ -160,7 +163,28 @@ export default function CnyBookingRequest({ availability, ticketOpen, previewNot
       });
       const data = await response.json().catch(() => null);
       if (response.ok && data?.ok) {
+        const serviceLabels = local.value.services.map((id) => {
+          const entry = settings.services.find((service) => service.id === id);
+          return entry ? entry[language] : id;
+        });
+        const typeEntry = settings.customerTypes.find((type) => type.id === local.value.customerType);
+        const message = buildWhatsappMessage(
+          {
+            reference: data.reference,
+            name: local.value.name,
+            customerType: typeEntry ? typeEntry[language] : local.value.customerType,
+            services: serviceLabels,
+            people: local.value.people,
+            choices: local.value.choices.map((choice) => ({
+              date: dateLabel(choice.date),
+              time: formatSlotTime(choice.time),
+            })),
+            ticketCode: data.ticket?.code ?? null,
+          },
+          copy.whatsappMessage,
+        );
         setSuccess({
+          whatsappLink: buildWhatsappLink(siteConfig.whatsappNumber, message),
           name: local.value.name,
           reference: data.reference,
           ticket: data.ticket ?? null,
@@ -294,9 +318,10 @@ export default function CnyBookingRequest({ availability, ticketOpen, previewNot
               <strong>{success.reference}</strong>
             </p>
 
+            <p className={styles.whatsappNote}>{copy.whatsappSendNote}</p>
             <div className={styles.successActions}>
-              <a className={styles.secondaryButton} href={siteConfig.whatsappUrl} target="_blank" rel="noopener noreferrer">
-                {copy.whatsappCta}
+              <a className={styles.whatsappButton} href={success.whatsappLink} target="_blank" rel="noopener noreferrer">
+                {copy.whatsappSendCta}
               </a>
               <button type="button" className={styles.linkButton} onClick={startOver}>
                 {copy.sendAnother}

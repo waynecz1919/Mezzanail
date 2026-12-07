@@ -726,6 +726,29 @@
   gap: 10px;
 }
 
+.whatsappNote {
+  margin: 14px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-weight: 700;
+}
+
+.whatsappButton {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border-radius: 14px;
+  background: #1fa855;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 900;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(31, 168, 85, 0.35);
+}
+
 .secondaryButton {
   display: flex;
   min-height: 52px;

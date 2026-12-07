@@ -346,3 +346,44 @@ test("the homepage CNY booking slide shares the booking switch and links to /cny
   // Hidden in Production while the flag is off.
   assert.equal(settings.featureFlag.productionEnabled, false);
 });
+
+test("WhatsApp hand-off message carries date, time, services, people and the ticket", async () => {
+  const { buildWhatsappMessage, buildWhatsappLink } = await import("../lib/cny-booking.mjs");
+  for (const language of ["en", "zh"]) {
+    const labels = settings.copy[language].whatsappMessage;
+    for (const key of ["intro", "reference", "name", "customerType", "services", "people", "dates", "ticket", "closing"]) {
+      assert.ok(labels[key]?.length > 0, `${language}.${key}`);
+    }
+    assert.ok(settings.copy[language].whatsappSendCta.length > 5);
+    assert.ok(settings.copy[language].whatsappSendNote.length > 20);
+  }
+  const labels = settings.copy.en.whatsappMessage;
+  const message = buildWhatsappMessage(
+    {
+      reference: "CNY-AB12CD",
+      name: "Mei Ling",
+      customerType: "I am a new customer",
+      services: ["Manicure", "Nail art"],
+      people: 2,
+      choices: [{ date: "Sat 13 Feb", time: "2:00 PM" }, { date: "Mon 15 Feb", time: "11:00 AM" }],
+      ticketCode: "ABCD-EFGH",
+    },
+    labels,
+  );
+  assert.match(message, /Manicure, Nail art/);
+  assert.match(message, /People: 2/);
+  assert.match(message, /Sat 13 Feb 2:00 PM \/ Mon 15 Feb 11:00 AM/);
+  assert.match(message, /ABCD-EFGH/);
+  const without = buildWhatsappMessage(
+    { reference: "R", name: "N", customerType: "C", services: ["A"], people: 1, choices: [{ date: "d", time: "t" }] },
+    labels,
+  );
+  assert.doesNotMatch(without, /Lucky Draw ticket/);
+  const link = buildWhatsappLink("+60 16-212 1332", message);
+  assert.match(link, /^https:\/\/wa\.me\/60162121332\?text=/);
+  assert.equal(decodeURIComponent(link.split("?text=")[1]), message);
+  // The component builds the link from the shop's own number.
+  const component = readFileSync("components/cny/CnyBookingRequest.tsx", "utf8");
+  assert.match(component, /buildWhatsappLink\(siteConfig\.whatsappNumber/);
+  assert.match(component, /success\.whatsappLink/);
+});

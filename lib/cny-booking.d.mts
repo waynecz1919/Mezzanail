@@ -83,3 +83,17 @@ export declare function validateRequest(
   },
 ): { ok: true; value: ValidRequest } | { ok: false; errors: Record<string, string> };
 export declare function buildMonthGrid(year: number, monthIndex: number): (string | null)[];
+
+export declare function buildWhatsappMessage(
+  input: {
+    reference: string;
+    name: string;
+    customerType: string;
+    services: string[];
+    people: number;
+    choices: { date: string; time: string }[];
+    ticketCode?: string | null;
+  },
+  labels: Record<"intro" | "reference" | "name" | "customerType" | "services" | "people" | "dates" | "ticket" | "closing", string>,
+): string;
+export declare function buildWhatsappLink(phone: string, message: string): string;
