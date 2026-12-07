@@ -33,6 +33,8 @@ type SuccessState = {
 
 const season = settings.season as BookingSeason;
 // Empty until Chinese New Year artwork is supplied; typed here so an empty list still compiles.
+type ArtImage = { src: string; width: number; height: number };
+const art = settings.art as Record<"goat-hero" | "bags-cluster" | "ticket-blank" | "corner-blossom" | "clouds-strip", ArtImage>;
 const prizeImages = settings.prizeImages as { src: string; width: number; height: number }[];
 const SLOT_TIMES = listSlotTimes(season);
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -265,10 +267,62 @@ export default function CnyBookingRequest({ availability, ticketOpen, previewNot
 
           {success ? null : ticketOpen ? (
             <>
-              <div className={styles.ticket}>
-                <p className={styles.ticketKicker}>{copy.ticketKicker}</p>
-                <p className={styles.ticketTitle}>{copy.ticketTitle}</p>
-                <p className={styles.ticketBody}>{copy.ticketBody}</p>
+              <div className={styles.earlyBird}>
+                <Image
+                  className={styles.blossom}
+                  src={art["corner-blossom"].src}
+                  width={art["corner-blossom"].width}
+                  height={art["corner-blossom"].height}
+                  alt=""
+                  aria-hidden="true"
+                  sizes="160px"
+                />
+                <div className={styles.ticketArt}>
+                  <Image
+                    className={styles.ticketImage}
+                    src={art["ticket-blank"].src}
+                    width={art["ticket-blank"].width}
+                    height={art["ticket-blank"].height}
+                    alt=""
+                    aria-hidden="true"
+                    priority
+                    sizes="(max-width: 640px) 92vw, 560px"
+                  />
+                  <div className={styles.ticketText}>
+                    <p className={styles.artKicker}>{copy.ticketKicker}</p>
+                    <p className={styles.artTitle}>{copy.ticketTitle}</p>
+                  </div>
+                </div>
+                <div className={styles.earlyRow}>
+                  <Image
+                    className={styles.goat}
+                    src={art["goat-hero"].src}
+                    width={art["goat-hero"].width}
+                    height={art["goat-hero"].height}
+                    alt=""
+                    aria-hidden="true"
+                    sizes="(max-width: 640px) 38vw, 200px"
+                  />
+                  <p className={styles.earlyBody}>{copy.ticketBody}</p>
+                </div>
+                <Image
+                  className={styles.clouds}
+                  src={art["clouds-strip"].src}
+                  width={art["clouds-strip"].width}
+                  height={art["clouds-strip"].height}
+                  alt=""
+                  aria-hidden="true"
+                  sizes="(max-width: 640px) 80vw, 420px"
+                />
+                <Image
+                  className={styles.bags}
+                  src={art["bags-cluster"].src}
+                  width={art["bags-cluster"].width}
+                  height={art["bags-cluster"].height}
+                  alt=""
+                  aria-hidden="true"
+                  sizes="(max-width: 640px) 70vw, 340px"
+                />
               </div>
               {prizeImages.length > 0 ? (
               <div className={styles.prizes}>

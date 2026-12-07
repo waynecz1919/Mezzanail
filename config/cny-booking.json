@@ -460,5 +460,32 @@
       "ms": "Tempah di sini"
     }
   },
-  "delivery": "whatsapp"
+  "delivery": "whatsapp",
+  "art": {
+    "goat-hero": {
+      "src": "/cny/booking/art/goat-hero.webp",
+      "width": 720,
+      "height": 912
+    },
+    "bags-cluster": {
+      "src": "/cny/booking/art/bags-cluster.webp",
+      "width": 1000,
+      "height": 564
+    },
+    "ticket-blank": {
+      "src": "/cny/booking/art/ticket-blank.webp",
+      "width": 1100,
+      "height": 636
+    },
+    "corner-blossom": {
+      "src": "/cny/booking/art/corner-blossom.webp",
+      "width": 560,
+      "height": 425
+    },
+    "clouds-strip": {
+      "src": "/cny/booking/art/clouds-strip.webp",
+      "width": 900,
+      "height": 91
+    }
+  }
 }

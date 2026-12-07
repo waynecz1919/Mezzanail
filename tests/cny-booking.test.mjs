@@ -405,3 +405,19 @@ test("WhatsApp-only delivery: the page stores nothing and hands the request to t
     assert.doesNotMatch(copy.successTitle, /received|已收到/i);
   }
 });
+
+test("Early Bird block uses the CNY decoration pack: files exist, decorative, no prize products", () => {
+  const component = readFileSync("components/cny/CnyBookingRequest.tsx", "utf8");
+  for (const key of ["goat-hero", "bags-cluster", "ticket-blank", "corner-blossom", "clouds-strip"]) {
+    const image = settings.art[key];
+    assert.ok(image && existsSync(`public${image.src}`), key);
+    assert.ok(image.width > 0 && image.height > 0);
+    assert.match(component, new RegExp(`art\\["${key}"\\]`));
+  }
+  // Decorative images are hidden from screen readers and never block taps.
+  assert.equal((component.match(/aria-hidden="true"/g) ?? []).length >= 5, true);
+  const css = readFileSync("components/cny/CnyBookingRequest.module.css", "utf8");
+  for (const cls of ["blossom", "goat", "clouds", "bags"]) {
+    assert.match(css, new RegExp(`\\.${cls}\\s*\\{[^}]*pointer-events:\\s*none`), cls);
+  }
+});

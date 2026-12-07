@@ -116,46 +116,101 @@
 }
 
 /* Lucky Draw ticket stub: pure CSS, no prize named. */
-.ticket {
+.earlyBird {
   position: relative;
-  padding: 18px 22px 20px;
-  border: 2px solid var(--gold);
-  border-radius: 16px;
-  background:
-    radial-gradient(circle at 0 50%, var(--cream) 0 11px, transparent 12px),
-    radial-gradient(circle at 100% 50%, var(--cream) 0 11px, transparent 12px),
-    linear-gradient(135deg, #a70c12 0%, #7a0709 100%);
-  color: #fff0c4;
-  box-shadow: 0 10px 28px rgba(122, 7, 9, 0.22);
+  max-width: 520px;
+  margin: 6px auto 0;
 }
 
-.ticketKicker {
+.ticketArt {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+}
+
+.ticketImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Text sits in the empty red centre of the ticket artwork (clear of the ribbon and blossoms). */
+.ticketText {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 46%;
+  bottom: 14%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #fff0c4;
+}
+
+.artKicker {
   margin: 0;
   color: #e8cf93;
-  font-size: 11px;
+  font-size: 2.7cqw;
   font-weight: 800;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
 }
 
-.ticketTitle {
-  margin: 4px 0 6px;
+.artTitle {
+  margin: 0.6cqw 0 0;
   font-family: var(--font-beauty), Georgia, serif;
-  font-size: 30px;
+  font-size: 6.4cqw;
   font-weight: 600;
   line-height: 1.1;
   color: #ffe8a6;
 }
 
-.zh .ticketTitle {
-  font-family: var(--font-cny-serif), var(--font-cjk), serif;
-  font-weight: 800;
+.blossom {
+  position: absolute;
+  top: -34px;
+  right: 0;
+  z-index: 2;
+  width: 34%;
+  height: auto;
+  pointer-events: none;
 }
 
-.ticketBody {
+.earlyRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.goat {
+  flex: 0 0 38%;
+  width: 38%;
+  height: auto;
+  pointer-events: none;
+}
+
+.earlyBody {
   margin: 0;
-  padding-top: 10px;
-  border-top: 2px dashed rgba(232, 207, 147, 0.55);
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.clouds {
+  display: block;
+  width: 70%;
+  height: auto;
+  margin: 8px auto 0;
+  pointer-events: none;
+}
+
+.bags {
+  display: block;
+  width: 62%;
+  height: auto;
+  margin: 6px auto 0;
+  pointer-events: none;
 }
 
 .prizes {
