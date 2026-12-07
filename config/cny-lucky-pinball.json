@@ -1,0 +1,43 @@
+{
+  "copy": {
+    "en": {
+      "documentTitle": "Lucky Fortune Pinball | Mezzanail Nail Studio",
+      "metaDescription": "Drop the lucky coin and see which fortune bag it lands in.",
+      "pageLabel": "Lucky Fortune Pinball",
+      "pageTitle": "Lucky Fortune Pinball",
+      "boardLabel": "Pinball board",
+      "hints": {
+        "ready": "Tap Draw Now and drop the lucky coin.",
+        "requesting": "Preparing your draw…",
+        "rolling": "The lucky coin is on its way…",
+        "landed": "It landed in a fortune bag!"
+      }
+    },
+    "zh": {
+      "documentTitle": "福袋弹珠 | Mezzanail Nail Studio",
+      "metaDescription": "放下福运金币，看看它落进哪个福袋。",
+      "pageLabel": "福袋弹珠",
+      "pageTitle": "福袋弹珠",
+      "boardLabel": "弹珠机",
+      "hints": {
+        "ready": "点击“开始抽奖”，放下福运金币。",
+        "requesting": "正在准备抽奖…",
+        "rolling": "金币正在滚落…",
+        "landed": "金币落进福袋啦！"
+      }
+    },
+    "ms": {
+      "documentTitle": "Pinball Beg Tuah | Mezzanail Nail Studio",
+      "metaDescription": "Lepaskan syiling bertuah dan lihat beg tuah mana ia jatuh.",
+      "pageLabel": "Pinball Beg Tuah",
+      "pageTitle": "Pinball Beg Tuah",
+      "boardLabel": "Papan pinball",
+      "hints": {
+        "ready": "Tekan Cabut Sekarang dan lepaskan syiling bertuah.",
+        "requesting": "Menyediakan cabutan anda…",
+        "rolling": "Syiling bertuah sedang bergolek…",
+        "landed": "Ia jatuh ke dalam beg tuah!"
+      }
+    }
+  }
+}
