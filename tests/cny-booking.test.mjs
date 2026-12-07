@@ -60,8 +60,12 @@ test("season config matches the recorded CNY 2027 decisions", () => {
   assert.equal(season.dailyCapacity, 35);
   assert.equal(season.eveDate, "2027-02-05");
   assert.equal(season.dayOneDate, "2027-02-06");
-  assert.deepEqual(season.forcedFullDates, ["2027-02-02", "2027-02-03", "2027-02-04", "2027-02-05"]);
-  assert.deepEqual(season.closedDates, ["2027-02-06", "2027-02-07"]);
+  // Wayne, 7 Dec: 2-4 Feb show full; the shop is closed on CNY Eve (5 Feb) and shows closed
+  // for Day 1 to Day 5 (6-10 Feb) for now.
+  assert.deepEqual(season.forcedFullDates, ["2027-02-02", "2027-02-03", "2027-02-04"]);
+  assert.deepEqual(season.closedDates, [
+    "2027-02-05", "2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09", "2027-02-10",
+  ]);
   assert.equal(season.maxDatesPerRequest, 2);
   assert.equal(earlyBird.ticketsPerWhatsappNumber, 1);
   assert.equal(earlyBird.deadline, "2026-12-31T23:59:59+08:00");
@@ -86,7 +90,10 @@ test("busy levels follow the 0-14 / 15-24 / 25-34 / 35+ steps", () => {
 
 test("forced-full, closed and past days cannot be picked, and counts never leave the server", () => {
   assert.deepEqual(getDayStatus("2027-02-03", season, 0, TODAY), { level: "full", selectable: false });
+  assert.deepEqual(getDayStatus("2027-02-05", season, 0, TODAY), { level: "closed", selectable: false });
   assert.deepEqual(getDayStatus("2027-02-06", season, 0, TODAY), { level: "closed", selectable: false });
+  assert.deepEqual(getDayStatus("2027-02-10", season, 0, TODAY), { level: "closed", selectable: false });
+  assert.equal(getDayStatus("2027-02-11", season, 0, TODAY).selectable, true);
   assert.deepEqual(getDayStatus("2027-01-12", season, 0, "2027-01-20"), { level: "closed", selectable: false });
   assert.deepEqual(getDayStatus("2027-01-29", season, 35, TODAY), { level: "full", selectable: false });
   assert.deepEqual(getDayStatus("2027-01-30", season, 33, TODAY), { level: "few", selectable: true });
@@ -177,7 +184,7 @@ test("each missing piece is reported against its own field", () => {
 });
 
 test("full, closed and out-of-window dates are refused on the server", () => {
-  for (const date of ["2027-01-29", "2027-02-03", "2027-02-06", "2027-03-01", "2026-12-01"]) {
+  for (const date of ["2027-01-29", "2027-02-03", "2027-02-05", "2027-02-06", "2027-02-10", "2027-03-01", "2026-12-01"]) {
     const result = validateRequest(goodPayload({ choices: [{ date, time: "11:00" }] }), context);
     assert.equal(result.ok, false, date);
     assert.ok(result.errors.dates, date);
