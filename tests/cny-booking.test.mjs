@@ -280,8 +280,9 @@ test("Terms & Conditions are written in Wayne's order, in both languages", () =>
   assert.equal(validateRequest(goodPayload({ acceptTerms: false }), context).ok, false);
 });
 
-test("the early-bird promise shows prize pictures that exist, and says they are illustrative", () => {
-  assert.ok(settings.prizeImages.length >= 3);
+test("any prize pictures shown on the early-bird block exist and are marked illustrative", () => {
+  // Wayne 7 Dec 13:13: the 7th anniversary prizes must not appear; the block stays hidden until CNY pictures are supplied.
+  assert.ok(!existsSync("public/cny/booking/prize-1.webp"), "7th anniversary prize images removed");
   for (const image of settings.prizeImages) {
     assert.ok(existsSync(`public${image.src}`), image.src);
     assert.ok(image.width > 0 && image.height > 0);

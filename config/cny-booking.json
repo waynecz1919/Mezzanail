@@ -435,23 +435,7 @@
       "ticketPending": "早鸟幸运抽奖券会由我们的团队在确认预约时一并确认。"
     }
   },
-  "prizeImages": [
-    {
-      "src": "/cny/booking/prize-1.webp",
-      "width": 210,
-      "height": 483
-    },
-    {
-      "src": "/cny/booking/prize-2.webp",
-      "width": 529,
-      "height": 626
-    },
-    {
-      "src": "/cny/booking/prize-3.webp",
-      "width": 363,
-      "height": 163
-    }
-  ],
+  "prizeImages": [],
   "heroSlide": {
     "src": "/brand/hero/hero-cny-booking.jpg",
     "width": 1080,

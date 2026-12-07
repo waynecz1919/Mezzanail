@@ -268,6 +268,7 @@ export default function CnyBookingRequest({ availability, ticketOpen, previewNot
                 <p className={styles.ticketTitle}>{copy.ticketTitle}</p>
                 <p className={styles.ticketBody}>{copy.ticketBody}</p>
               </div>
+              {settings.prizeImages.length > 0 ? (
               <div className={styles.prizes}>
                 <p className={styles.prizeKicker}>{copy.prizeKicker}</p>
                 <ul className={styles.prizeGrid}>
@@ -279,6 +280,7 @@ export default function CnyBookingRequest({ availability, ticketOpen, previewNot
                 </ul>
                 <p className={styles.prizeNote}>{copy.prizeNote}</p>
               </div>
+              ) : null}
             </>
           ) : (
             <p className={styles.ticketClosed}>{copy.ticketAfterDeadline}</p>
