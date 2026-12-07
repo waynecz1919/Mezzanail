@@ -156,7 +156,7 @@
       "whatsappHint": "For example 012-345 6789",
       "consent": "I agree that Mezzanail Nail Studio may use my name and WhatsApp number to contact me about this request, as described in the Privacy Policy.",
       "privacyLink": "Privacy Policy",
-      "submit": "Send my request",
+      "submit": "Send my request on WhatsApp",
       "sending": "Sending…",
       "personOne": "{n} person",
       "personMany": "{n} people",
@@ -197,8 +197,8 @@
         "unavailable": "Requests are not open right now.",
         "acceptTerms": "Please tick to agree to the Terms & Conditions."
       },
-      "successTitle": "Request received",
-      "successBody": "Thank you, {name}. Our team will WhatsApp you to confirm your time. Nothing is booked until we confirm.",
+      "successTitle": "Last step: press Send in WhatsApp",
+      "successBody": "Thank you, {name}. Your request is written and ready. Our team only receives it when you press Send in WhatsApp. Nothing is booked until we confirm.",
       "ticketCardKicker": "YOUR LUCKY DRAW TICKET",
       "ticketCardStatus": {
         "reserved": "Reserved. Activated when we confirm your appointment.",
@@ -266,7 +266,7 @@
       "prizeKicker": "LUCKY DRAW PRIZES",
       "prizeNote": "Images are for illustration. Actual prizes may vary.",
       "whatsappSendCta": "Send details to our WhatsApp",
-      "whatsappSendNote": "One more step: tap the button. WhatsApp opens with your date, time, services and number of people already written. Just press send so our team can confirm faster.",
+      "whatsappSendNote": "WhatsApp should have opened with your date, time, services and number of people already written. If it did not, tap the button below, then press Send.",
       "whatsappMessage": {
         "intro": "Hi Mezzanail, I just sent a CNY 2027 appointment request on your website.",
         "reference": "Reference",
@@ -276,8 +276,11 @@
         "people": "People",
         "dates": "Preferred date and time",
         "ticket": "Lucky Draw ticket",
-        "closing": "Please confirm my slot. Thank you!"
-      }
+        "closing": "Please confirm my slot. Thank you!",
+        "whatsapp": "WhatsApp number",
+        "ticketRequested": "Early Bird, please confirm my ticket"
+      },
+      "ticketPending": "Your Early Bird Lucky Draw ticket will be confirmed by our team together with your appointment."
     },
     "zh": {
       "documentTitle": "2027 农历新年早鸟预约 | Mezzanail Nail Studio",
@@ -305,7 +308,7 @@
       "whatsappHint": "例如 012-345 6789",
       "consent": "我同意 Mezzanail Nail Studio 依据隐私政策，使用我的姓名和 WhatsApp 号码就此申请与我联系。",
       "privacyLink": "隐私政策",
-      "submit": "提交预约申请",
+      "submit": "用 WhatsApp 发送我的申请",
       "sending": "提交中…",
       "personOne": "{n} 位",
       "personMany": "{n} 位",
@@ -346,8 +349,8 @@
         "unavailable": "目前暂未开放申请。",
         "acceptTerms": "请先勾选同意条款与细则。"
       },
-      "successTitle": "已收到您的申请",
-      "successBody": "谢谢 {name}。我们的团队会用 WhatsApp 联系您确认时间。确认之前，预约尚未生效。",
+      "successTitle": "最后一步：在 WhatsApp 按发送",
+      "successBody": "谢谢 {name}。您的申请资料已经写好。要在 WhatsApp 里按「发送」，我们的团队才会收到。确认之前，预约尚未生效。",
       "ticketCardKicker": "您的幸运抽奖券",
       "ticketCardStatus": {
         "reserved": "已预留。我们确认您的预约后即生效。",
@@ -415,7 +418,7 @@
       "prizeKicker": "幸运抽奖奖品",
       "prizeNote": "图片仅供参考，实际奖品以现场为准。",
       "whatsappSendCta": "把预约资料发到我们的 WhatsApp",
-      "whatsappSendNote": "还差最后一步：点下面的按钮，WhatsApp 会打开，日期、时间、服务和人数都已经写好，您按发送就可以，我们的团队会更快帮您确认。",
+      "whatsappSendNote": "WhatsApp 应该已经打开，日期、时间、服务和人数都已写好。如果没有打开，请点下面的按钮，再按发送。",
       "whatsappMessage": {
         "intro": "您好 Mezzanail，我刚在官网提交了 2027 新年美甲预约申请。",
         "reference": "申请编号",
@@ -425,8 +428,11 @@
         "people": "人数",
         "dates": "想预约的日期和时间",
         "ticket": "幸运抽奖券",
-        "closing": "请帮我确认时间，谢谢！"
-      }
+        "closing": "请帮我确认时间，谢谢！",
+        "whatsapp": "WhatsApp 号码",
+        "ticketRequested": "早鸟，请帮我确认"
+      },
+      "ticketPending": "早鸟幸运抽奖券会由我们的团队在确认预约时一并确认。"
     }
   },
   "prizeImages": [
@@ -469,5 +475,6 @@
       "zh": "点此预约",
       "ms": "Tempah di sini"
     }
-  }
+  },
+  "delivery": "whatsapp"
 }

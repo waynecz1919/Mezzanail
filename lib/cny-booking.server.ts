@@ -66,7 +66,7 @@ export function getBookingStore(): BookingStore | null {
   return previewStore;
 }
 
-export async function getAvailability(store: BookingStore, now = new Date()) {
+export async function getAvailability(store: Pick<BookingStore, "getDayCounts">, now = new Date()) {
   const dates = Object.keys(buildAvailability(season, {}, undefined));
   const counts = await store.getDayCounts(dates);
   return buildAvailability(season, counts, todayInStudio(now, season));
@@ -114,4 +114,16 @@ export async function submitRequest(
     ticket: granted && ticketCode ? { code: ticketCode, state: "reserved" } : null,
     ticketAlreadyHeld: alreadyHeld || (issueTicket && !saved.ticketGranted),
   };
+}
+
+// WhatsApp-only mode (Wayne, 7 Dec): the website stores nothing. Dates that are full or closed
+// come from config; Preview still shows demo colours, Production shows every other date open.
+const emptyCountsStore: Pick<BookingStore, "getDayCounts"> = {
+  async getDayCounts() {
+    return {};
+  },
+};
+
+export function getAvailabilityStore(): Pick<BookingStore, "getDayCounts"> {
+  return getBookingStore() ?? emptyCountsStore;
 }

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import CnyBookingRequest from "@/components/cny/CnyBookingRequest";
 import settings from "@/config/cny-booking.json";
 import { canIssueTicket, isBookingEnabled } from "@/lib/cny-booking.mjs";
-import { getAvailability, getBookingStore } from "@/lib/cny-booking.server";
+import { getAvailability, getAvailabilityStore } from "@/lib/cny-booking.server";
 
 // Direct-link page: https://www.mezzanail.com/cnybooking (QR code and ad links).
 // Not in the website navigation or sitemap, and noindex. Held off in Production by the
@@ -28,14 +28,11 @@ export default async function CnyBookingPage() {
   const environment = deploymentEnvironment();
   if (!isBookingEnabled(environment, settings.featureFlag)) notFound();
 
-  const store = getBookingStore();
   let availability = null;
-  if (store) {
-    try {
-      availability = await getAvailability(store);
-    } catch (error) {
-      console.error("cny-booking: availability failed", error instanceof Error ? error.message : "unknown");
-    }
+  try {
+    availability = await getAvailability(getAvailabilityStore());
+  } catch (error) {
+    console.error("cny-booking: availability failed", error instanceof Error ? error.message : "unknown");
   }
 
   return (

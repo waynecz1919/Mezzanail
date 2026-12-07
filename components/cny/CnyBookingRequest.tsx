@@ -15,6 +15,7 @@ import {
   type DayLevel,
   type DayStatus,
   buildWhatsappLink,
+  generateReference,
   buildWhatsappMessage,
 } from "@/lib/cny-booking.mjs";
 import { siteConfig } from "@/lib/site";
@@ -26,8 +27,7 @@ type Choice = { date: string; time: string };
 type SuccessState = {
   name: string;
   reference: string;
-  ticket: { code: string; state: string } | null;
-  ticketAlreadyHeld: boolean;
+  ticketRequested: boolean;
   whatsappLink: string;
 };
 
@@ -86,7 +86,6 @@ export default function CnyBookingRequest({ availability, ticketOpen, previewNot
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [sending, setSending] = useState(false);
   const [success, setSuccess] = useState<SuccessState | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -136,9 +135,8 @@ export default function CnyBookingRequest({ availability, ticketOpen, previewNot
     });
   };
 
-  async function onSubmit(event: FormEvent) {
+  function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (sending) return;
 
     const payload = { services, people, choices, customerType, name, whatsapp, consent, acceptTerms };
     const local = validateRequest(payload, {
@@ -154,54 +152,40 @@ export default function CnyBookingRequest({ availability, ticketOpen, previewNot
     }
 
     setErrors({});
-    setSending(true);
-    try {
-      const response = await fetch("/api/cny/booking/request", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, website }),
-      });
-      const data = await response.json().catch(() => null);
-      if (response.ok && data?.ok) {
-        const serviceLabels = local.value.services.map((id) => {
-          const entry = settings.services.find((service) => service.id === id);
-          return entry ? entry[language] : id;
-        });
-        const typeEntry = settings.customerTypes.find((type) => type.id === local.value.customerType);
-        const message = buildWhatsappMessage(
-          {
-            reference: data.reference,
-            name: local.value.name,
-            customerType: typeEntry ? typeEntry[language] : local.value.customerType,
-            services: serviceLabels,
-            people: local.value.people,
-            choices: local.value.choices.map((choice) => ({
-              date: dateLabel(choice.date),
-              time: formatSlotTime(choice.time),
-            })),
-            ticketCode: data.ticket?.code ?? null,
-          },
-          copy.whatsappMessage,
-        );
-        setSuccess({
-          whatsappLink: buildWhatsappLink(siteConfig.whatsappNumber, message),
-          name: local.value.name,
-          reference: data.reference,
-          ticket: data.ticket ?? null,
-          ticketAlreadyHeld: Boolean(data.ticketAlreadyHeld),
-        });
-        topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else if (data?.errors) {
-        setErrors(data.errors);
-        scrollToFirstError(Object.keys(data.errors));
-      } else {
-        setErrors({ form: "generic" });
-      }
-    } catch {
-      setErrors({ form: "generic" });
-    } finally {
-      setSending(false);
-    }
+    // Bots fill the hidden field; they get the normal-looking screen and nothing opens.
+    const reference = generateReference(window.crypto.getRandomValues(new Uint8Array(6)));
+    const serviceLabels = local.value.services.map((id) => {
+      const entry = settings.services.find((service) => service.id === id);
+      return entry ? entry[language] : id;
+    });
+    const typeEntry = settings.customerTypes.find((type) => type.id === local.value.customerType);
+    const message = buildWhatsappMessage(
+      {
+        reference,
+        name: local.value.name,
+        phone: local.value.phone,
+        customerType: typeEntry ? typeEntry[language] : local.value.customerType,
+        services: serviceLabels,
+        people: local.value.people,
+        choices: local.value.choices.map((choice) => ({
+          date: dateLabel(choice.date),
+          time: formatSlotTime(choice.time),
+        })),
+        ticketCode: ticketOpen ? copy.whatsappMessage.ticketRequested : null,
+      },
+      copy.whatsappMessage,
+    );
+    const whatsappLink = buildWhatsappLink(siteConfig.whatsappNumber, message);
+    // Opened straight from the tap, so phones do not block it. The success screen below keeps a
+    // button in case it was blocked or the customer comes back.
+    if (!website) window.open(whatsappLink, "_blank", "noopener");
+    setSuccess({
+      name: local.value.name,
+      reference,
+      ticketRequested: ticketOpen,
+      whatsappLink,
+    });
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function startOver() {
@@ -225,8 +209,6 @@ export default function CnyBookingRequest({ availability, ticketOpen, previewNot
   };
 
   const peopleLabel = (n: number) => fill(n === 1 ? copy.personOne : copy.personMany, { n });
-  const ticketStatusText = (state: string) =>
-    (copy.ticketCardStatus as Record<string, string>)[state] ?? copy.ticketCardStatus.reserved;
 
   return (
     <div className={cx(styles.page, language === "zh" && styles.zh)} ref={topRef}>
@@ -300,18 +282,7 @@ export default function CnyBookingRequest({ availability, ticketOpen, previewNot
             <h2 className={styles.successTitle}>{copy.successTitle}</h2>
             <p className={styles.successBody}>{fill(copy.successBody, { name: success.name })}</p>
 
-            {success.ticket ? (
-              <div className={styles.ticketCard}>
-                <p className={styles.ticketKicker}>{copy.ticketCardKicker}</p>
-                <p className={styles.ticketCode}>{success.ticket.code}</p>
-                <p className={styles.ticketCardStatus}>{ticketStatusText(success.ticket.state)}</p>
-                <p className={styles.ticketCardHow}>{copy.ticketCardHow}</p>
-              </div>
-            ) : (
-              <p className={styles.ticketClosed}>
-                {success.ticketAlreadyHeld ? copy.ticketAlready : copy.ticketNone}
-              </p>
-            )}
+            {success.ticketRequested ? <p className={styles.ticketClosed}>{copy.ticketPending}</p> : null}
 
             <p className={styles.reference}>
               <span>{copy.referenceLabel}</span>
@@ -574,8 +545,8 @@ export default function CnyBookingRequest({ availability, ticketOpen, previewNot
 
             {errors.form && <p className={styles.formError} role="alert">{errorText("form")}</p>}
 
-            <button type="submit" className={styles.submit} disabled={sending}>
-              {sending ? copy.sending : copy.submit}
+            <button type="submit" className={styles.submit}>
+              {copy.submit}
             </button>
           </form>
         )}

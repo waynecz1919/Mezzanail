@@ -351,7 +351,7 @@ test("WhatsApp hand-off message carries date, time, services, people and the tic
   const { buildWhatsappMessage, buildWhatsappLink } = await import("../lib/cny-booking.mjs");
   for (const language of ["en", "zh"]) {
     const labels = settings.copy[language].whatsappMessage;
-    for (const key of ["intro", "reference", "name", "customerType", "services", "people", "dates", "ticket", "closing"]) {
+    for (const key of ["intro", "reference", "name", "whatsapp", "customerType", "services", "people", "dates", "ticket", "closing"]) {
       assert.ok(labels[key]?.length > 0, `${language}.${key}`);
     }
     assert.ok(settings.copy[language].whatsappSendCta.length > 5);
@@ -386,4 +386,21 @@ test("WhatsApp hand-off message carries date, time, services, people and the tic
   const component = readFileSync("components/cny/CnyBookingRequest.tsx", "utf8");
   assert.match(component, /buildWhatsappLink\(siteConfig\.whatsappNumber/);
   assert.match(component, /success\.whatsappLink/);
+});
+
+test("WhatsApp-only delivery: the page stores nothing and hands the request to the shop WhatsApp", () => {
+  assert.equal(settings.delivery, "whatsapp");
+  const component = readFileSync("components/cny/CnyBookingRequest.tsx", "utf8");
+  const page = readFileSync("app/cnybooking/page.tsx", "utf8");
+  assert.doesNotMatch(component, /fetch\(/, "no network save from the form");
+  assert.match(component, /window\.open\(whatsappLink/);
+  assert.match(component, /generateReference\(window\.crypto\.getRandomValues/);
+  assert.match(page, /getAvailabilityStore\(\)/);
+  for (const language of ["en", "zh"]) {
+    const copy = settings.copy[language];
+    for (const key of ["whatsapp", "ticketRequested"]) assert.ok(copy.whatsappMessage[key].length > 0, `${language}.${key}`);
+    assert.ok(copy.ticketPending.length > 20);
+    // The success screen must not claim the team already has the request.
+    assert.doesNotMatch(copy.successTitle, /received|已收到/i);
+  }
 });
