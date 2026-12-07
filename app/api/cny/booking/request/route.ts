@@ -1,11 +1,27 @@
 import settings from "@/config/cny-booking.json";
-import { isBookingEnabled } from "@/lib/cny-booking.mjs";
-import { getBookingStore, submitRequest } from "@/lib/cny-booking.server";
+import { canIssueTicket, isBookingEnabled, todayInStudio, validateRequest, type BookingSeason } from "@/lib/cny-booking.mjs";
+import { sendBookingCopyEmail } from "@/lib/cny-booking-email.server";
+import { generateBookingCopyPdf } from "@/lib/cny-booking-pdf.server";
 
+// Office copy only (Wayne, 7 Dec): the customer sends the request on WhatsApp; this route emails
+// a PDF copy to the company inbox for the record. It stores nothing and never blocks the customer.
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
+const season = settings.season as BookingSeason;
 const NO_STORE = { "Cache-Control": "private, no-store, max-age=0" };
 const MAX_BODY_BYTES = 8 * 1024;
+const REFERENCE = /^CNY-[A-Z0-9]{6}$/;
+
+// Best-effort limit per instance so the form cannot be used to flood the inbox.
+const recent = new Map<string, number[]>();
+function tooMany(ip: string, now: number) {
+  const window = recent.get(ip)?.filter((time) => now - time < 10 * 60_000) ?? [];
+  window.push(now);
+  recent.set(ip, window);
+  if (recent.size > 500) recent.clear();
+  return window.length > 6;
+}
 
 function deploymentEnvironment() {
   if (process.env.VERCEL_ENV === "production") return "production";
@@ -18,34 +34,51 @@ export async function POST(request: Request) {
   if (!isBookingEnabled(deploymentEnvironment(), settings.featureFlag)) {
     return new Response(null, { status: 404 });
   }
-  const store = getBookingStore();
-  if (!store) return Response.json({ ok: false, errors: { form: "unavailable" } }, { status: 503, headers: NO_STORE });
-
   const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) {
-    return Response.json({ ok: false, errors: { form: "generic" } }, { status: 413, headers: NO_STORE });
-  }
-  let payload: unknown;
+  if (text.length > MAX_BODY_BYTES) return Response.json({ ok: false }, { status: 413, headers: NO_STORE });
+  let payload: Record<string, unknown>;
   try {
-    payload = JSON.parse(text);
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object") throw new Error("shape");
+    payload = parsed as Record<string, unknown>;
   } catch {
-    return Response.json({ ok: false, errors: { form: "generic" } }, { status: 400, headers: NO_STORE });
+    return Response.json({ ok: false }, { status: 400, headers: NO_STORE });
   }
 
-  // Hidden field that real customers never fill in. Bots that do get a normal-looking reply
-  // and nothing is saved.
-  if (payload && typeof payload === "object" && "website" in payload && (payload as { website?: unknown }).website) {
-    return Response.json({ ok: true, reference: "CNY-000000", ticket: null, ticketAlreadyHeld: false }, { headers: NO_STORE });
-  }
+  // Hidden field that real customers never fill in: bots get a normal reply and nothing is sent.
+  if (payload.website) return Response.json({ ok: true }, { headers: NO_STORE });
 
-  let result;
+  const now = new Date();
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (tooMany(ip, now.getTime())) return Response.json({ ok: false }, { status: 429, headers: NO_STORE });
+
+  const reference = typeof payload.reference === "string" ? payload.reference : "";
+  if (!REFERENCE.test(reference)) return Response.json({ ok: false }, { status: 422, headers: NO_STORE });
+  const language = payload.language === "zh" ? "zh" : "en";
+
+  const checked = validateRequest(payload, {
+    season,
+    services: settings.services,
+    customerTypes: settings.customerTypes,
+    levels: {},
+    today: todayInStudio(now, season),
+  });
+  if (!checked.ok) return Response.json({ ok: false }, { status: 422, headers: NO_STORE });
+
   try {
-    result = await submitRequest(store, payload);
+    const input = {
+      reference,
+      receivedAt: now,
+      language,
+      request: checked.value,
+      ticketRequested: canIssueTicket(now, settings.earlyBird),
+    } as const;
+    const pdf = await generateBookingCopyPdf(input);
+    await sendBookingCopyEmail(input, pdf);
   } catch (error) {
     // Never log the request itself: it holds a name and a phone number.
-    console.error("cny-booking: save failed", error instanceof Error ? error.message : "unknown");
-    return Response.json({ ok: false, errors: { form: "generic" } }, { status: 502, headers: NO_STORE });
+    console.error("cny-booking: office copy failed", error instanceof Error ? error.message : "unknown");
+    return Response.json({ ok: false }, { status: 502, headers: NO_STORE });
   }
-  if (!result.ok) return Response.json(result, { status: 422, headers: NO_STORE });
-  return Response.json(result, { headers: NO_STORE });
+  return Response.json({ ok: true }, { headers: NO_STORE });
 }

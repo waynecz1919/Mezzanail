@@ -176,6 +176,14 @@ export default function CnyBookingRequest({ availability, ticketOpen, previewNot
       copy.whatsappMessage,
     );
     const whatsappLink = buildWhatsappLink(siteConfig.whatsappNumber, message);
+    // Office copy: the server emails a PDF to the company inbox. It never blocks the customer,
+    // and the WhatsApp message below is the working copy for the team.
+    void fetch("/api/cny/booking/request", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, reference, language, website }),
+    }).catch(() => undefined);
     // Opened straight from the tap, so phones do not block it. The success screen below keeps a
     // button in case it was blocked or the customer comes back.
     if (!website) window.open(whatsappLink, "_blank", "noopener");

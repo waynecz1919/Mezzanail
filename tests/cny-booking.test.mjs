@@ -392,7 +392,7 @@ test("WhatsApp-only delivery: the page stores nothing and hands the request to t
   assert.equal(settings.delivery, "whatsapp");
   const component = readFileSync("components/cny/CnyBookingRequest.tsx", "utf8");
   const page = readFileSync("app/cnybooking/page.tsx", "utf8");
-  assert.doesNotMatch(component, /fetch\(/, "no network save from the form");
+  assert.doesNotMatch(component, /getBookingStore|saveRequest/, "the form saves nothing");
   assert.match(component, /window\.open\(whatsappLink/);
   assert.match(component, /generateReference\(window\.crypto\.getRandomValues/);
   assert.match(page, /getAvailabilityStore\(\)/);

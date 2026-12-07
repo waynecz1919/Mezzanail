@@ -79,7 +79,7 @@ async function readPdfAsset(filename: string) {
   return new Uint8Array(await response.arrayBuffer());
 }
 
-async function loadPdfAssets() {
+export async function loadPdfAssets() {
   pdfAssetSources ??= Promise.all([readPdfAsset(FONT_FILE), readPdfAsset(LOGO_FILE)])
     .then(([font, logo]) => ({ font: new Uint8Array(font), logo: new Uint8Array(logo) }))
     .catch((error) => {
@@ -102,7 +102,7 @@ function formatSubmittedAt(date: Date) {
   }).format(date);
 }
 
-function pdfSafeText(value: string) {
+export function pdfSafeText(value: string) {
   return value
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
     .replace(/\p{Extended_Pictographic}|\uFE0F/gu, "")
