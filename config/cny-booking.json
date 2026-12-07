@@ -31,7 +31,7 @@
     "slotTimes": {
       "start": "10:00",
       "end": "19:00",
-      "stepMinutes": 30
+      "stepMinutes": 60
     },
     "levels": [
       {
@@ -259,7 +259,9 @@
           "body": "All final decisions rest with Mezzanail management."
         }
       ],
-      "acceptTerms": "I have read and agree to the Terms & Conditions."
+      "acceptTerms": "I have read and agree to the Terms & Conditions.",
+      "prizeKicker": "LUCKY DRAW PRIZES",
+      "prizeNote": "Images are for illustration. Actual prizes may vary."
     },
     "zh": {
       "documentTitle": "2027 农历新年早鸟预约 | Mezzanail Nail Studio",
@@ -393,7 +395,26 @@
           "body": "所有最终决定权归 Mezzanail 管理层所有。"
         }
       ],
-      "acceptTerms": "我已阅读并同意以上条款与细则。"
+      "acceptTerms": "我已阅读并同意以上条款与细则。",
+      "prizeKicker": "幸运抽奖奖品",
+      "prizeNote": "图片仅供参考，实际奖品以现场为准。"
     }
-  }
+  },
+  "prizeImages": [
+    {
+      "src": "/cny/booking/prize-1.webp",
+      "width": 210,
+      "height": 483
+    },
+    {
+      "src": "/cny/booking/prize-2.webp",
+      "width": 529,
+      "height": 626
+    },
+    {
+      "src": "/cny/booking/prize-3.webp",
+      "width": 363,
+      "height": 163
+    }
+  ]
 }

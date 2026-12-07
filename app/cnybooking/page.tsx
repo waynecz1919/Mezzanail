@@ -29,7 +29,14 @@ export default async function CnyBookingPage() {
   if (!isBookingEnabled(environment, settings.featureFlag)) notFound();
 
   const store = getBookingStore();
-  const availability = store ? await getAvailability(store) : null;
+  let availability = null;
+  if (store) {
+    try {
+      availability = await getAvailability(store);
+    } catch (error) {
+      console.error("cny-booking: availability failed", error instanceof Error ? error.message : "unknown");
+    }
+  }
 
   return (
     <CnyBookingRequest

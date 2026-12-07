@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import settings from "@/config/cny-booking.json";
+import { createSheetStore } from "@/lib/cny-booking-sheet.server";
 import {
   buildAvailability,
   canIssueTicket,
@@ -24,15 +25,19 @@ export type StoredRequest = ValidRequest & {
 
 /**
  * Where requests are kept, and where the per-day appointment counts come from.
- * Wayne has not chosen either yet, so only the Preview store below exists. A Production store
- * must implement this interface; until then the page stays off in Production (feature flag).
+ * The real store is the Google Sheet in lib/cny-booking-sheet.server.ts. The in-memory store
+ * below exists only so Preview can be reviewed before the sheet is connected.
  */
 export interface BookingStore {
   /** Appointments already on the books per date (the studio's own record). Never sent to the browser. */
   getDayCounts(dates: string[]): Promise<Record<string, number>>;
   /** True when this WhatsApp number already holds a Lucky Draw ticket for the season. */
   hasTicket(phone: string): Promise<boolean>;
-  saveRequest(record: StoredRequest): Promise<void>;
+  /**
+   * Saves the request. The store has the last word on the ticket: if this number already holds
+   * one (checked again under a lock where the store can), the request is kept without a ticket.
+   */
+  saveRequest(record: StoredRequest): Promise<{ ticketGranted: boolean }>;
 }
 
 // Preview only: lives in memory, is lost on every restart, and the day counts are made-up demo
@@ -48,11 +53,16 @@ const previewStore: BookingStore = {
   },
   async saveRequest(record) {
     previewRequests.push(record);
+    return { ticketGranted: record.ticketCode !== null };
   },
 };
 
 export function getBookingStore(): BookingStore | null {
-  if (process.env.VERCEL_ENV === "production") return null; // no real store connected yet
+  // The Google Sheet is the real store (Wayne, 7 Dec). Preview falls back to the in-memory demo
+  // store when the sheet is not connected; Production never does.
+  const sheet = createSheetStore();
+  if (sheet) return sheet;
+  if (process.env.VERCEL_ENV === "production") return null;
   return previewStore;
 }
 
@@ -93,14 +103,15 @@ export async function submitRequest(
     ticketCode,
     ticketState: issueTicket ? "reserved" : null,
   };
-  await store.saveRequest(record);
+  const saved = await store.saveRequest(record);
+  const granted = issueTicket && saved.ticketGranted;
 
   return {
     ok: true,
     reference: record.reference,
     // A number that already holds a ticket is never shown that ticket's code, so nobody can read
     // another customer's ticket by typing their number.
-    ticket: ticketCode ? { code: ticketCode, state: "reserved" } : null,
-    ticketAlreadyHeld: alreadyHeld,
+    ticket: granted && ticketCode ? { code: ticketCode, state: "reserved" } : null,
+    ticketAlreadyHeld: alreadyHeld || (issueTicket && !saved.ticketGranted),
   };
 }

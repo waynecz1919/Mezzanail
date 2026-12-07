@@ -248,11 +248,24 @@ export default function CnyBookingRequest({ availability, ticketOpen, previewNot
           <p className={styles.intro}>{copy.intro}</p>
 
           {success ? null : ticketOpen ? (
-            <div className={styles.ticket}>
-              <p className={styles.ticketKicker}>{copy.ticketKicker}</p>
-              <p className={styles.ticketTitle}>{copy.ticketTitle}</p>
-              <p className={styles.ticketBody}>{copy.ticketBody}</p>
-            </div>
+            <>
+              <div className={styles.ticket}>
+                <p className={styles.ticketKicker}>{copy.ticketKicker}</p>
+                <p className={styles.ticketTitle}>{copy.ticketTitle}</p>
+                <p className={styles.ticketBody}>{copy.ticketBody}</p>
+              </div>
+              <div className={styles.prizes}>
+                <p className={styles.prizeKicker}>{copy.prizeKicker}</p>
+                <ul className={styles.prizeGrid}>
+                  {settings.prizeImages.map((image) => (
+                    <li key={image.src} className={styles.prizeTile}>
+                      <Image src={image.src} alt="" width={image.width} height={image.height} sizes="(max-width: 640px) 30vw, 200px" />
+                    </li>
+                  ))}
+                </ul>
+                <p className={styles.prizeNote}>{copy.prizeNote}</p>
+              </div>
+            </>
           ) : (
             <p className={styles.ticketClosed}>{copy.ticketAfterDeadline}</p>
           )}

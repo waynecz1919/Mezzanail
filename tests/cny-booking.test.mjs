@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import {
   buildAvailability,
@@ -36,7 +36,7 @@ function goodPayload(overrides = {}) {
   return {
     services: ["manicure", "gel-colour"],
     people: 2,
-    choices: [{ date: "2027-01-16", time: "11:30" }],
+    choices: [{ date: "2027-01-16", time: "11:00" }],
     customerType: "member",
     name: "Aileen Tan",
     whatsapp: "012-345 6789",
@@ -107,13 +107,14 @@ test("the window lists every day once and the month grid starts on Monday", () =
   assert.equal(jan.findIndex(Boolean), 4); // 1 Jan 2027 is a Friday
 });
 
-test("start times run 10:00 AM to 7:00 PM in 30-minute steps", () => {
+test("start times run 10:00 AM to 7:00 PM, one every hour", () => {
   const times = listSlotTimes(season);
   assert.equal(times[0], "10:00");
   assert.equal(times.at(-1), "19:00");
-  assert.equal(times.length, 19);
+  assert.equal(times.length, 10);
+  assert.deepEqual(times.slice(0, 3), ["10:00", "11:00", "12:00"]);
   assert.equal(formatSlotTime("10:00"), "10:00 AM");
-  assert.equal(formatSlotTime("12:30"), "12:30 PM");
+  assert.equal(formatSlotTime("12:00"), "12:00 PM");
   assert.equal(formatSlotTime("19:00"), "7:00 PM");
 });
 
@@ -161,7 +162,7 @@ test("a complete request passes and comes back cleaned", () => {
   assert.equal(result.ok, true);
   assert.equal(result.value.name, "Aileen Tan");
   assert.equal(result.value.phone, "+60123456789");
-  assert.deepEqual(result.value.choices, [{ date: "2027-01-16", time: "11:30" }]);
+  assert.deepEqual(result.value.choices, [{ date: "2027-01-16", time: "11:00" }]);
 });
 
 test("each missing piece is reported against its own field", () => {
@@ -203,7 +204,7 @@ test("at most two different dates, each with a valid start time", () => {
   const badTime = validateRequest(goodPayload({ choices: [{ date: "2027-01-16", time: "09:00" }] }), context);
   assert.equal(badTime.ok, false);
   assert.equal(badTime.errors.times, "times");
-  const odd = validateRequest(goodPayload({ choices: [{ date: "2027-01-16", time: "11:10" }] }), context);
+  const odd = validateRequest(goodPayload({ choices: [{ date: "2027-01-16", time: "11:30" }] }), context);
   assert.equal(odd.ok, false);
   const two = validateRequest(
     goodPayload({ choices: [{ date: "2027-01-18", time: "14:00" }, { date: "2027-01-16", time: "11:00" }] }),
@@ -235,7 +236,7 @@ test("the page and API stay unlisted, noindex, and behind the flag", () => {
   assert.doesNotMatch(navigation, /cnybooking/);
 });
 
-test("no prize is named anywhere in the booking copy", () => {
+test("prizes appear as pictures only, never named in the booking copy", () => {
   // The payment term legitimately mentions cash, so the terms are scanned without it.
   const withoutPayment = Object.fromEntries(
     Object.entries(settings.copy).map(([language, text]) => [
@@ -244,9 +245,14 @@ test("no prize is named anywhere in the booking copy", () => {
     ]),
   );
   const copy = JSON.stringify(withoutPayment).toLowerCase();
-  for (const word of ["iphone", "voucher", "cash", "gold bar", "prize", "奖品", "现金", "礼券", "odds", "jackpot"]) {
+  // Prize pictures are allowed (Wayne, 7 Dec); the words are not: no product, brand, value or odds in text.
+  for (const word of [
+    "iphone", "voucher", "cash", "gold bar", "dyson", "xiaomi", "apple", "watch", "vacuum", "dryer",
+    "现金", "礼券", "odds", "jackpot",
+  ]) {
     assert.equal(copy.includes(word), false, word);
   }
+  assert.doesNotMatch(copy, /\brm\s?\d|\$\s?\d/); // no prices or prize values
 });
 
 test("Terms & Conditions are written in Wayne's order, in both languages", () => {
@@ -265,4 +271,34 @@ test("Terms & Conditions are written in Wayne's order, in both languages", () =>
   assert.match(en.payment, /cash, cashless payment and online banking/);
   assert.match(en["final-decision"], /Mezzanail management/);
   assert.equal(validateRequest(goodPayload({ acceptTerms: false }), context).ok, false);
+});
+
+test("the early-bird promise shows prize pictures that exist, and says they are illustrative", () => {
+  assert.ok(settings.prizeImages.length >= 3);
+  for (const image of settings.prizeImages) {
+    assert.ok(existsSync(`public${image.src}`), image.src);
+    assert.ok(image.width > 0 && image.height > 0);
+  }
+  assert.match(settings.copy.en.prizeNote, /illustration/);
+  assert.match(settings.copy.zh.prizeNote, /仅供参考/);
+});
+
+test("requests go to the Google Sheet through a secret-protected Apps Script, never with secrets in code", () => {
+  const sheetStore = readFileSync("lib/cny-booking-sheet.server.ts", "utf8");
+  const script = readFileSync("scripts/google-apps-script/cny-booking-sheet.gs", "utf8");
+  const server = readFileSync("lib/cny-booking.server.ts", "utf8");
+  assert.match(sheetStore, /CNY_BOOKING_SHEET_WEBHOOK_URL/);
+  assert.match(sheetStore, /CNY_BOOKING_SHEET_SECRET/);
+  assert.match(sheetStore, /AbortSignal\.timeout/);
+  assert.doesNotMatch(sheetStore, /script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}/);
+  assert.match(server, /createSheetStore\(\)/);
+  // Production never falls back to the in-memory demo store.
+  assert.match(server, /VERCEL_ENV === "production"\) return null/);
+  // The script refuses a wrong secret, saves the row before emailing, and keeps the row if email fails.
+  assert.match(script, /body\.secret !== secret/);
+  assert.match(script, /appendRow[\s\S]*notify_\(record/);
+  assert.match(script, /MailApp\.sendEmail/);
+  assert.match(script, /'Requests'/);
+  assert.match(script, /'Summary'/);
+  assert.match(script, /LockService/);
 });

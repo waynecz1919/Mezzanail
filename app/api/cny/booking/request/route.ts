@@ -38,7 +38,14 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, reference: "CNY-000000", ticket: null, ticketAlreadyHeld: false }, { headers: NO_STORE });
   }
 
-  const result = await submitRequest(store, payload);
+  let result;
+  try {
+    result = await submitRequest(store, payload);
+  } catch (error) {
+    // Never log the request itself: it holds a name and a phone number.
+    console.error("cny-booking: save failed", error instanceof Error ? error.message : "unknown");
+    return Response.json({ ok: false, errors: { form: "generic" } }, { status: 502, headers: NO_STORE });
+  }
   if (!result.ok) return Response.json(result, { status: 422, headers: NO_STORE });
   return Response.json(result, { headers: NO_STORE });
 }
