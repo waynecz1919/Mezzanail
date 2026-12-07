@@ -981,7 +981,7 @@
   overflow: hidden;
   border: 3px solid transparent;
   border-radius: 999px;
-  padding: 0 40px;
+  padding: 0 24px;
   background:
     linear-gradient(180deg, #e0191f 0%, #b60912 52%, #8a070b 100%) padding-box,
     linear-gradient(180deg, #fff1b5 0%, #e9b344 48%, #a96815 100%) border-box;
@@ -1002,6 +1002,7 @@
   font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1.1;
+  white-space: nowrap;
   -webkit-text-stroke: 0.6px #6d0a07;
 }
 
@@ -1714,6 +1715,116 @@
 
   .secondaryButton {
     min-height: 48px;
+  }
+}
+
+/* Tablet / iPad landscape: machine on the left, title and controls on the right.
+   Phone and portrait layouts are untouched. */
+@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) {
+  .machineScreen {
+    grid-template-columns: minmax(0, 1fr) clamp(380px, 36vw, 430px);
+    grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
+    column-gap: clamp(16px, 2.4vw, 32px);
+    width: min(100vw, 1320px);
+    height: 100svh;
+    height: 100dvh;
+    min-height: 0;
+    padding: 14px clamp(14px, 2vw, 28px);
+  }
+
+  .machineStage {
+    grid-column: 1;
+    grid-row: 1 / 5;
+    align-self: center;
+    justify-self: center;
+    width: min(100%, calc((100dvh - 28px) * 1.12));
+    height: auto;
+    aspect-ratio: 1.12 / 1;
+    max-height: calc(100dvh - 28px);
+  }
+
+  .titleArea {
+    grid-column: 2;
+    grid-row: 2;
+    flex-direction: column;
+    padding: 54px 8px 6px;
+  }
+
+  .headerBranch {
+    top: 0;
+    left: 50%;
+    width: 120px;
+    transform: translateX(-50%);
+  }
+
+  .campaignName {
+    font-size: 12px;
+  }
+
+  .titleArea h1 {
+    font-size: clamp(34px, 3.6vw, 48px);
+    white-space: normal;
+  }
+
+  .console {
+    grid-column: 2;
+    grid-row: 3;
+    gap: 8px;
+    padding: 10px 2px 0;
+  }
+
+  .drawWrap {
+    width: min(100%, 320px);
+  }
+
+  .drawLabel {
+    font-size: 36px;
+  }
+
+  .drawButton {
+    min-height: 60px;
+  }
+
+  .festiveBanner {
+    min-height: 58px;
+  }
+
+  .bannerMain,
+  .bannerSub {
+    white-space: nowrap;
+  }
+
+  /* Result screen: goat on the left, reward card and Done on the right. */
+  .resultScreen {
+    width: min(100vw, 1100px);
+  }
+
+  .resultStack {
+    display: grid;
+    width: min(100%, 960px);
+    grid-template-columns: minmax(0, 300px) minmax(0, 470px);
+    align-items: center;
+    justify-content: center;
+    column-gap: 96px;
+  }
+
+  .resultMascot {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    width: min(100%, 280px);
+    margin: 0;
+    justify-self: center;
+  }
+
+  .resultCard {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .doneWrap {
+    grid-column: 2;
+    grid-row: 2;
+    background: none;
   }
 }
 

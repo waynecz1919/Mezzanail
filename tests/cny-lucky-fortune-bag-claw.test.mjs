@@ -376,3 +376,19 @@ test("the result goat and the stage bag are served straight from /public", () =>
   assert.match(component, /src=\{assets\.ui\.goat\}[^>]*unoptimized/);
   assert.match(component, /src=\{assets\.openBag\.src \?\? assets\.ui\.stageBag\}[\s\S]{0,300}unoptimized/);
 });
+
+test("Draw Now never wraps onto two lines", () => {
+  const drawLabel = styles.match(/\.drawLabel \{[^}]*\}/)?.[0] ?? "";
+  assert.match(drawLabel, /white-space:\s*nowrap/);
+});
+
+test("tablet landscape gets a two-column layout and phone/portrait keep the original one", () => {
+  const query = "@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape)";
+  assert.ok(styles.includes(query), "landscape media query missing");
+  const block = styles.slice(styles.indexOf(query));
+  assert.match(block, /grid-template-columns:\s*minmax\(0, 1fr\) clamp\(/);
+  assert.match(block, /\.machineStage \{[^}]*grid-row:\s*1 \/ 5/);
+  assert.match(block, /\.resultMascot \{[^}]*grid-column:\s*1/);
+  // the portrait phone grid is still defined outside the landscape query
+  assert.match(styles.slice(0, styles.indexOf(query)), /grid-template-rows: clamp\(92px, 12svh, 136px\) minmax\(0, 1fr\) clamp\(316px, 37svh, 392px\)/);
+});
