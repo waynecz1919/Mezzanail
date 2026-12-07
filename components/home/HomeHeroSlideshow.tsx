@@ -98,7 +98,7 @@ export function HomeHeroSlideshow({ images, locale, onActiveIndexChange }: Props
       <div className={styles.slides}>
         {visibleImages.map((image, index) => {
           const active = index === displayedIndex;
-          const picture = (
+          const artwork = (
             <Image
               src={image.src}
               alt={image.alt[locale]}
@@ -110,10 +110,24 @@ export function HomeHeroSlideshow({ images, locale, onActiveIndexChange }: Props
               style={{ objectPosition: image.objectPosition ?? "60% 70%" }}
             />
           );
+          // A poster is drawn inside a box of its own proportions so the button label can sit
+          // exactly over the artwork's round button at every screen size.
+          const picture = image.poster ? (
+            <span className={styles.posterBox}>
+              {artwork}
+              {image.cta ? (
+                <span className={styles.posterCta} aria-hidden="true">
+                  <span className={styles.posterCtaText}>{image.cta[locale]}</span>
+                </span>
+              ) : null}
+            </span>
+          ) : (
+            artwork
+          );
           return (
             <div
               key={image.src}
-              className={active ? styles.slideActive : styles.slide}
+              className={`${active ? styles.slideActive : styles.slide}${image.poster ? ` ${styles.slidePoster}` : ""}`}
               style={image.background ? { background: image.background } : undefined}
               aria-hidden={!active}
             >
@@ -122,7 +136,7 @@ export function HomeHeroSlideshow({ images, locale, onActiveIndexChange }: Props
                   className={styles.slideLink}
                   href={image.href}
                   tabIndex={active ? 0 : -1}
-                  aria-label={image.alt[locale]}
+                  aria-label={image.cta ? `${image.alt[locale]} ${image.cta[locale]}` : image.alt[locale]}
                 >
                   {picture}
                 </Link>

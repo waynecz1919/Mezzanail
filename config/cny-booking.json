@@ -437,6 +437,11 @@
       "en": "Book your CNY nails early.",
       "zh": "提前预约新年美甲",
       "ms": "Tempah awal kuku Tahun Baru Cina anda."
+    },
+    "cta": {
+      "en": "Click here to book",
+      "zh": "点此预约",
+      "ms": "Tempah di sini"
     }
   }
 }

@@ -331,6 +331,14 @@ test("the homepage CNY booking slide shares the booking switch and links to /cny
   assert.match(slideshow, /tabIndex=\{active \? 0 : -1\}/);
   assert.match(styles, /\.posterImage\s*\{\s*object-fit:\s*contain/);
   assert.match(styles, /data-poster="true"\]\s*\.mobileOverlayCopy/);
+  // Customers cannot tell a picture is tappable: a real label sits over the poster's round button.
+  for (const language of ["en", "zh", "ms"]) {
+    assert.ok(slide.cta[language].length >= 4, `cta ${language}`);
+  }
+  assert.match(slideshow, /image\.cta/);
+  assert.match(slideshow, /posterCta/);
+  assert.match(styles, /\.posterCta\s*\{/);
+  assert.match(styles, /prefers-reduced-motion[\s\S]*?\.posterCta::after/);
   // next.config repeats the switch rule; it must agree with isBookingEnabled.
   assert.match(nextConfig, /environment === "production"\) return flag\.productionEnabled === true/);
   assert.match(nextConfig, /environment === "preview"\) return flag\.previewEnabled === true/);
