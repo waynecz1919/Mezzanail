@@ -1,9 +1,32 @@
 import type { NextConfig } from "next";
 import { MEMBER_CENTER_URL } from "./config/member-center";
+import cnyBookingSettings from "./config/cny-booking.json";
+
+// The CNY booking slide on the homepage uses the same switch as /cnybooking, so the homepage
+// never links to a page that is still switched off in Production.
+function cnyBookingEnvironment() {
+  if (process.env.VERCEL_ENV === "production") return "production";
+  if (process.env.VERCEL_ENV === "preview") return "preview";
+  if (process.env.NODE_ENV === "development") return "development";
+  return "production";
+}
+
+// Same rule as isBookingEnabled in lib/cny-booking.mjs (a test keeps the two in step). It is
+// written out here because next.config cannot always import an .mjs file.
+function cnyBookingOpen() {
+  const flag = cnyBookingSettings.featureFlag;
+  const environment = cnyBookingEnvironment();
+  if (environment === "production") return flag.productionEnabled === true;
+  if (environment === "preview") return flag.previewEnabled === true;
+  return flag.developmentEnabled === true;
+}
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  env: {
+    NEXT_PUBLIC_CNY_BOOKING_OPEN: String(cnyBookingOpen()),
+  },
   experimental: { optimizePackageImports: ["lucide-react", "framer-motion"] },
   async redirects() {
     return [
@@ -53,6 +76,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/cny/lucky-draw", headers: clawDrawHeaders },
       { source: "/luckycny", headers: clawDrawHeaders },
+      { source: "/cnybooking", headers: clawDrawHeaders },
+      { source: "/api/cny/booking/:path*", headers: clawDrawHeaders },
       { source: "/api/cny/lucky-draw/:path*", headers: clawDrawHeaders },
       { source: "/tv-slide", headers: tvHeaders },
       { source: "/slideshow", headers: tvHeaders },

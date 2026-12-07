@@ -1,0 +1,850 @@
+.page {
+  --cream: #fbf7f4;
+  --paper: #ffffff;
+  --blush: #f6e8e9;
+  --gold: #c6a46a;
+  --gold-deep: #9c7a3c;
+  --ink: #292321;
+  --muted: #6f6460;
+  --line: #e9deda;
+  --red: #9b0d12;
+  --red-deep: #7a0709;
+  --ok: #2f8f88;
+  --warn: #e0a812;
+  --busy: #e0742a;
+  --stop: #c0262d;
+  min-height: 100dvh;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-manrope), Manrope, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+}
+
+.zh {
+  font-family: var(--font-cjk), "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
+}
+
+.previewBar {
+  padding: 6px 14px;
+  background: #292321;
+  color: #f4ebdd;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: linear-gradient(180deg, var(--red) 0%, var(--red-deep) 100%);
+  border-bottom: 3px solid var(--gold);
+}
+
+.logo {
+  width: 150px;
+  height: auto;
+}
+
+.langToggle {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid rgba(244, 235, 221, 0.45);
+  border-radius: 999px;
+}
+
+.langButton {
+  min-width: 52px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #f4ebdd;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.langActive {
+  background: #f4ebdd;
+  color: var(--red-deep);
+}
+
+.main {
+  width: min(100%, 640px);
+  margin: 0 auto;
+  padding: 24px 18px 56px;
+}
+
+.hero {
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--gold-deep);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-beauty), Georgia, serif;
+  font-size: clamp(32px, 9vw, 44px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.zh .title {
+  font-family: var(--font-cny-serif), var(--font-cjk), "Songti SC", serif;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.intro {
+  margin: 12px 0 18px;
+  color: var(--muted);
+}
+
+/* Lucky Draw ticket stub: pure CSS, no prize named. */
+.earlyBird {
+  position: relative;
+  max-width: 520px;
+  margin: 30px auto 0;
+}
+
+.ticketArt {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+}
+
+.ticketImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Text sits in the empty red centre of the ticket artwork (clear of the ribbon and blossoms). */
+.ticketText {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  top: 41%;
+  bottom: 11%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #fff0c4;
+}
+
+.artKicker {
+  margin: 0;
+  color: #e8cf93;
+  font-size: 4.6cqw;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+.artTitle {
+  margin: 1cqw 0 0;
+  font-family: var(--font-beauty), Georgia, serif;
+  font-size: 9.4cqw;
+  font-weight: 700;
+  text-wrap: balance;
+  line-height: 1.1;
+  color: #ffe8a6;
+}
+
+.blossom {
+  position: absolute;
+  top: -34px;
+  right: 0;
+  z-index: 2;
+  width: 34%;
+  height: auto;
+  pointer-events: none;
+}
+
+.earlyRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.goat {
+  flex: 0 0 38%;
+  width: 38%;
+  height: auto;
+  pointer-events: none;
+}
+
+.earlyBody {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.clouds {
+  display: block;
+  width: 70%;
+  height: auto;
+  margin: 8px auto 0;
+  pointer-events: none;
+}
+
+.bags {
+  display: block;
+  width: 62%;
+  height: auto;
+  margin: 6px auto 0;
+  pointer-events: none;
+}
+
+.prizes {
+  margin-top: 14px;
+  padding: 16px 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.prizeKicker {
+  margin: 0 0 12px;
+  color: var(--gold-deep);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-align: center;
+}
+
+.prizeGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prizeTile {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid rgba(198, 164, 106, 0.55);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fffaf0 0%, var(--blush) 100%);
+}
+
+.prizeTile img {
+  position: absolute;
+  inset: 7px;
+  width: calc(100% - 14px);
+  height: calc(100% - 14px);
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(41, 35, 33, 0.18));
+}
+
+.prizeNote {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.ticketClosed {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.notice {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--gold);
+  border-radius: 4px 12px 12px 4px;
+  background: var(--blush);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form {
+  display: block;
+}
+
+.step {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 18px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.stepTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.stepNumber {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff0c4;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.stepHint {
+  margin: 8px 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.stepHint + .chips {
+  margin-top: 0;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.chipOn {
+  border-color: var(--red);
+  background: var(--red);
+  color: #fff0c4;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.stepperButton {
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stepperButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stepperValue {
+  min-width: 110px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendDot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.months {
+  display: grid;
+  gap: 20px;
+}
+
+.monthTitle {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.weekdays {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.day {
+  position: relative;
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Background tints; the status colour dot sits in the legend and in each cell's bottom bar. */
+.dayAvailable { background: #d9f0ee; }
+.dayFilling { background: #fbefc4; }
+.dayFew { background: #fadcc2; }
+.dayFull { background: #f1c7c9; color: #7b2a2e; text-decoration: line-through; cursor: not-allowed; }
+.dayClosed { background: #ece6e3; color: #9b918d; cursor: not-allowed; }
+
+.day::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  left: 8px;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0;
+}
+
+.dayAvailable::after { background: var(--ok); opacity: 1; }
+.dayFilling::after { background: var(--warn); opacity: 1; }
+.dayFew::after { background: var(--busy); opacity: 1; }
+.dayFull::after { background: var(--stop); opacity: 1; }
+
+.legendDot.dayAvailable { background: var(--ok); }
+.legendDot.dayFilling { background: var(--warn); }
+.legendDot.dayFew { background: var(--busy); }
+.legendDot.dayFull { background: var(--stop); text-decoration: none; }
+.legendDot.dayClosed { background: #cfc6c2; }
+.legendDot::after { display: none; }
+
+.dayOutside {
+  background: transparent;
+  color: #c9bfba;
+  font-weight: 500;
+  cursor: default;
+}
+
+.dayOutside::after { display: none; }
+
+.dayBlocked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dayChosen {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--red);
+}
+
+.dayTick {
+  position: absolute;
+  top: 1px;
+  right: 4px;
+  color: var(--red);
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.placeholder {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.timeRows {
+  display: grid;
+  gap: 10px;
+}
+
+.timeRow {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.timeRow select,
+.field input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.timeRow select:focus,
+.field input:focus {
+  border-color: var(--gold);
+  outline: 3px solid rgba(198, 164, 106, 0.3);
+  outline-offset: 0;
+}
+
+.radioRow {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.radio {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--cream);
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.radio input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--red);
+}
+
+.radioOn {
+  border-color: var(--red);
+  background: var(--blush);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.terms {
+  margin: 0 0 14px;
+  padding: 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.termsTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.termsList {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 22px;
+  font-size: 13.5px;
+}
+
+.termsList li::marker {
+  color: var(--gold-deep);
+  font-weight: 800;
+}
+
+.termsList strong {
+  display: block;
+  font-weight: 800;
+}
+
+.termsList span {
+  color: #4a413e;
+}
+
+.checks {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  accent-color: var(--red);
+}
+
+.check a {
+  color: var(--red);
+  text-decoration: underline;
+}
+
+.fieldError,
+.formError {
+  margin: 8px 0 0;
+  color: #a4263d;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.formError {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fbe9ec;
+}
+
+.submit {
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #b50f15 0%, var(--red-deep) 100%);
+  color: #ffe8a6;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(122, 7, 9, 0.28);
+}
+
+.submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.success {
+  padding: 24px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+}
+
+.successTitle {
+  margin: 0 0 8px;
+  font-family: var(--font-beauty), Georgia, serif;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.zh .successTitle {
+  font-family: var(--font-cny-serif), var(--font-cjk), serif;
+  font-weight: 800;
+}
+
+.successBody {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+.ticketCard {
+  margin: 0 0 16px;
+  padding: 18px 20px;
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  background: linear-gradient(135deg, #a70c12 0%, #7a0709 100%);
+  color: #fff0c4;
+  text-align: center;
+}
+
+.ticketCode {
+  margin: 6px 0 8px;
+  color: #ffe8a6;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticketCardStatus {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ticketCardHow {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 2px dashed rgba(232, 207, 147, 0.55);
+  font-size: 13px;
+}
+
+.reference {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--cream);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.reference strong {
+  color: var(--ink);
+  font-size: 16px;
+  letter-spacing: 0.05em;
+}
+
+.successActions {
+  display: grid;
+  gap: 10px;
+}
+
+.whatsappNote {
+  margin: 14px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-weight: 700;
+}
+
+.whatsappButton {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border-radius: 14px;
+  background: #1fa855;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 900;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(31, 168, 85, 0.35);
+}
+
+.secondaryButton {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--red);
+  border-radius: 14px;
+  color: var(--red);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.linkButton {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (min-width: 900px) {
+  .main {
+    padding-top: 40px;
+  }
+
+  .months {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+  }
+
+  .logo {
+    width: 190px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page * {
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,491 @@
+{
+  "featureFlag": {
+    "developmentEnabled": true,
+    "previewEnabled": true,
+    "productionEnabled": true
+  },
+  "season": {
+    "year": 2027,
+    "label": "CNY 2027",
+    "timezone": "Asia/Kuala_Lumpur",
+    "utcOffsetMinutes": 480,
+    "eveDate": "2027-02-05",
+    "dayOneDate": "2027-02-06",
+    "requestWindow": {
+      "start": "2027-01-11",
+      "end": "2027-02-14"
+    },
+    "dailyCapacity": 35,
+    "forcedFullDates": [
+      "2027-02-02",
+      "2027-02-03",
+      "2027-02-04"
+    ],
+    "closedDates": [
+      "2027-02-05",
+      "2027-02-06",
+      "2027-02-07",
+      "2027-02-08",
+      "2027-02-09",
+      "2027-02-10"
+    ],
+    "maxDatesPerRequest": 2,
+    "maxPeoplePerRequest": 6,
+    "slotTimes": {
+      "start": "10:00",
+      "end": "19:00",
+      "stepMinutes": 60
+    },
+    "levels": [
+      {
+        "id": "available",
+        "from": 0,
+        "to": 14
+      },
+      {
+        "id": "filling",
+        "from": 15,
+        "to": 24
+      },
+      {
+        "id": "few",
+        "from": 25,
+        "to": 34
+      },
+      {
+        "id": "full",
+        "from": 35,
+        "to": null
+      }
+    ]
+  },
+  "earlyBird": {
+    "deadline": "2026-12-31T23:59:59+08:00",
+    "ticketsPerWhatsappNumber": 1,
+    "ticketAfterDeadline": false,
+    "ticketStates": [
+      "reserved",
+      "activated",
+      "redeemed",
+      "expired",
+      "cancelled"
+    ]
+  },
+  "services": [
+    {
+      "id": "manicure",
+      "en": "Manicure",
+      "zh": "修手 Manicure"
+    },
+    {
+      "id": "pedicure",
+      "en": "Pedicure",
+      "zh": "修脚 Pedicure"
+    },
+    {
+      "id": "gel-colour",
+      "en": "Gel colour",
+      "zh": "光疗上色 Gel colour"
+    },
+    {
+      "id": "extension",
+      "en": "Extension",
+      "zh": "接甲 Extension"
+    },
+    {
+      "id": "nail-art",
+      "en": "Nail art",
+      "zh": "美甲造型 Nail art"
+    },
+    {
+      "id": "overlay",
+      "en": "Overlay",
+      "zh": "加固 Overlay"
+    },
+    {
+      "id": "not-sure",
+      "en": "Not sure yet",
+      "zh": "还没决定"
+    }
+  ],
+  "customerTypes": [
+    {
+      "id": "member",
+      "en": "I am a member",
+      "zh": "我是会员"
+    },
+    {
+      "id": "new",
+      "en": "I am a new customer",
+      "zh": "我是新客人"
+    }
+  ],
+  "previewDemoCounts": {
+    "2027-01-16": 8,
+    "2027-01-22": 17,
+    "2027-01-23": 29,
+    "2027-01-29": 35,
+    "2027-01-30": 33,
+    "2027-01-31": 21,
+    "2027-02-01": 26
+  },
+  "copy": {
+    "en": {
+      "documentTitle": "CNY 2027 Early Bird Appointment | Mezzanail Nail Studio",
+      "metaDescription": "Request your Chinese New Year appointment at Mezzanail Nail Studio.",
+      "language": "Language",
+      "eyebrow": "CNY 2027 · EARLY BIRD",
+      "title": "Reserve your Chinese New Year appointment",
+      "intro": "Tell us when you would like to come. Our team will WhatsApp you to confirm.",
+      "ticketKicker": "羊羊得亿 · 福袋满满",
+      "ticketTitle": "CNY Lucky Draw Ticket",
+      "ticketBody": "Every Early Bird request comes with one Lucky Draw ticket. Collect it when you visit and draw at the studio.",
+      "ticketAfterDeadline": "The Early Bird period has ended. You can still send a request, but it no longer includes a Lucky Draw ticket.",
+      "requestNotice": "This is a request, not a confirmed booking. Your time is only confirmed when our team replies on WhatsApp.",
+      "stepServices": "What would you like to do?",
+      "stepServicesHint": "Choose all that apply.",
+      "stepPeople": "How many people?",
+      "stepDates": "Pick up to 2 dates",
+      "stepDatesHint": "Colours show how busy each day is. Full days cannot be requested.",
+      "stepTimes": "Preferred start time",
+      "stepTimesHint": "One start time for each date you picked.",
+      "stepCustomer": "Are you a member?",
+      "stepDetails": "Your details",
+      "name": "Name",
+      "whatsapp": "WhatsApp number",
+      "whatsappHint": "For example 012-345 6789",
+      "consent": "I agree that Mezzanail Nail Studio may use my name and WhatsApp number to contact me about this request, as described in the Privacy Policy.",
+      "privacyLink": "Privacy Policy",
+      "submit": "Send my request on WhatsApp",
+      "sending": "Sending…",
+      "personOne": "{n} person",
+      "personMany": "{n} people",
+      "legendAvailable": "Available",
+      "legendFilling": "Filling up",
+      "legendFew": "Few left",
+      "legendFull": "Full",
+      "legendClosed": "Closed",
+      "dayStatus": {
+        "available": "available",
+        "filling": "filling up",
+        "few": "few left",
+        "full": "full",
+        "closed": "closed"
+      },
+      "pickDateFirst": "Pick a date above to choose a time.",
+      "selectedDate": "Date {n}",
+      "weekdays": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "errors": {
+        "services": "Please choose at least one service.",
+        "people": "Please choose how many people.",
+        "dates": "Please pick at least one date.",
+        "times": "Please choose a start time for every date.",
+        "customerType": "Please tell us if you are a member.",
+        "name": "Please enter your name.",
+        "whatsapp": "Please enter a valid WhatsApp number.",
+        "consent": "Please tick to agree before sending.",
+        "dateFull": "One of your dates just became full. Please pick another date.",
+        "generic": "Something went wrong. Please try again, or message us on WhatsApp.",
+        "unavailable": "Requests are not open right now.",
+        "acceptTerms": "Please tick to agree to the Terms & Conditions."
+      },
+      "successTitle": "Last step: press Send in WhatsApp",
+      "successBody": "Thank you, {name}. Your request is written and ready. Our team only receives it when you press Send in WhatsApp. Nothing is booked until we confirm.",
+      "ticketCardKicker": "YOUR LUCKY DRAW TICKET",
+      "ticketCardStatus": {
+        "reserved": "Reserved. Activated when we confirm your appointment.",
+        "activated": "Ready to collect at the studio.",
+        "redeemed": "Already drawn.",
+        "expired": "Expired.",
+        "cancelled": "Cancelled."
+      },
+      "ticketCardHow": "Show this code or your WhatsApp number at the counter when you visit.",
+      "ticketAlready": "This WhatsApp number already has a Lucky Draw ticket for this season. We will match it when you arrive.",
+      "ticketNone": "This request does not include a Lucky Draw ticket.",
+      "referenceLabel": "Request reference",
+      "sendAnother": "Send another request",
+      "whatsappCta": "Message us on WhatsApp",
+      "termsTitle": "Terms & Conditions",
+      "termsIntro": "Please read these before sending your request.",
+      "terms": [
+        {
+          "id": "confirmation",
+          "title": "Confirmation",
+          "body": "An appointment is confirmed only when it is entered in Mezzanail's official booking record and our team has confirmed it with you on WhatsApp. Sending this form, or choosing a date or time here, does not hold a slot."
+        },
+        {
+          "id": "slot-priority",
+          "title": "Slot allocation",
+          "body": "Appointment slots are allocated with priority given to our members. We will always do our best to offer you a time that suits you."
+        },
+        {
+          "id": "cancellation",
+          "title": "Cancellation and changes",
+          "body": "Please tell us at least 2 weeks (14 days) before your appointment date if you need to cancel. Cancellations requested within 2 weeks of the appointment date cannot be accepted."
+        },
+        {
+          "id": "arrival",
+          "title": "Arrival and late arrival",
+          "body": "CNY time slots are tightly scheduled. Please arrive 30 minutes before your appointment time. If you arrive late, Mezzanail has the right to cancel your appointment."
+        },
+        {
+          "id": "services",
+          "title": "Services",
+          "body": "Your services are those agreed and confirmed with our team when you book. Additional services that were not agreed beforehand may not be approved, and we reserve the right to decline them."
+        },
+        {
+          "id": "prices",
+          "title": "Prices",
+          "body": "Prices follow our price list on the day of your visit. A small CNY price adjustment applies during the festive period."
+        },
+        {
+          "id": "credits",
+          "title": "Credits and promotions",
+          "body": "During the CNY period, bonus credit and member credit cannot be used, and promotions do not apply. All services are charged at the original price."
+        },
+        {
+          "id": "payment",
+          "title": "Payment",
+          "body": "We accept cash, cashless payment and online banking."
+        },
+        {
+          "id": "final-decision",
+          "title": "Final decision",
+          "body": "All final decisions rest with Mezzanail management."
+        }
+      ],
+      "acceptTerms": "I have read and agree to the Terms & Conditions.",
+      "prizeKicker": "LUCKY DRAW PRIZES",
+      "prizeNote": "Images are for illustration. Actual prizes may vary.",
+      "whatsappSendCta": "Send details to our WhatsApp",
+      "whatsappSendNote": "WhatsApp should have opened with your date, time, services and number of people already written. If it did not, tap the button below, then press Send.",
+      "whatsappMessage": {
+        "intro": "Hi Mezzanail, I just sent a CNY 2027 appointment request on your website.",
+        "reference": "Reference",
+        "name": "Name",
+        "customerType": "Customer",
+        "services": "Services",
+        "people": "People",
+        "dates": "Preferred date and time",
+        "ticket": "Lucky Draw ticket",
+        "closing": "Please confirm my slot. Thank you!",
+        "whatsapp": "WhatsApp number",
+        "ticketRequested": "Early Bird, please confirm my ticket"
+      },
+      "ticketPending": "Your Early Bird Lucky Draw ticket will be confirmed by our team together with your appointment."
+    },
+    "zh": {
+      "documentTitle": "2027 农历新年早鸟预约 | Mezzanail Nail Studio",
+      "metaDescription": "在 Mezzanail Nail Studio 提交农历新年预约申请。",
+      "language": "语言",
+      "eyebrow": "CNY 2027 · 早鸟预约",
+      "title": "预约您的新年美甲时间",
+      "intro": "告诉我们您想来的时间，我们的团队会用 WhatsApp 联系您确认。",
+      "ticketKicker": "羊羊得亿 · 福袋满满",
+      "ticketTitle": "新年幸运抽奖券",
+      "ticketBody": "每一个早鸟预约申请，都附带 1 张幸运抽奖券。到店时领取，并在店里抽奖。",
+      "ticketAfterDeadline": "早鸟期已结束。您仍可提交预约申请，但不再附带幸运抽奖券。",
+      "requestNotice": "这是预约申请，不是已确认的预约。要等我们用 WhatsApp 回复，时间才算确认。",
+      "stepServices": "您想做什么服务？",
+      "stepServicesHint": "可多选。",
+      "stepPeople": "几位客人？",
+      "stepDates": "最多选 2 个日期",
+      "stepDatesHint": "颜色代表当天的忙碌程度。已满的日子无法申请。",
+      "stepTimes": "希望的开始时间",
+      "stepTimesHint": "每个日期选一个开始时间。",
+      "stepCustomer": "您是会员吗？",
+      "stepDetails": "您的资料",
+      "name": "姓名",
+      "whatsapp": "WhatsApp 号码",
+      "whatsappHint": "例如 012-345 6789",
+      "consent": "我同意 Mezzanail Nail Studio 依据隐私政策，使用我的姓名和 WhatsApp 号码就此申请与我联系。",
+      "privacyLink": "隐私政策",
+      "submit": "用 WhatsApp 发送我的申请",
+      "sending": "提交中…",
+      "personOne": "{n} 位",
+      "personMany": "{n} 位",
+      "legendAvailable": "有位",
+      "legendFilling": "渐满",
+      "legendFew": "少量名额",
+      "legendFull": "已满",
+      "legendClosed": "休息",
+      "dayStatus": {
+        "available": "有位",
+        "filling": "渐满",
+        "few": "少量名额",
+        "full": "已满",
+        "closed": "休息"
+      },
+      "pickDateFirst": "请先在上方选择日期，再选时间。",
+      "selectedDate": "日期 {n}",
+      "weekdays": [
+        "一",
+        "二",
+        "三",
+        "四",
+        "五",
+        "六",
+        "日"
+      ],
+      "errors": {
+        "services": "请至少选择一项服务。",
+        "people": "请选择人数。",
+        "dates": "请至少选择一个日期。",
+        "times": "请为每个日期选择开始时间。",
+        "customerType": "请告诉我们您是否是会员。",
+        "name": "请填写姓名。",
+        "whatsapp": "请填写有效的 WhatsApp 号码。",
+        "consent": "请先勾选同意再提交。",
+        "dateFull": "您选的其中一个日期刚刚已满，请改选其他日期。",
+        "generic": "出了点问题，请再试一次，或直接 WhatsApp 我们。",
+        "unavailable": "目前暂未开放申请。",
+        "acceptTerms": "请先勾选同意条款与细则。"
+      },
+      "successTitle": "最后一步：在 WhatsApp 按发送",
+      "successBody": "谢谢 {name}。您的申请资料已经写好。要在 WhatsApp 里按「发送」，我们的团队才会收到。确认之前，预约尚未生效。",
+      "ticketCardKicker": "您的幸运抽奖券",
+      "ticketCardStatus": {
+        "reserved": "已预留。我们确认您的预约后即生效。",
+        "activated": "可到店领取。",
+        "redeemed": "已抽过。",
+        "expired": "已过期。",
+        "cancelled": "已取消。"
+      },
+      "ticketCardHow": "到店时，请出示此代码或您的 WhatsApp 号码。",
+      "ticketAlready": "这个 WhatsApp 号码在本季已经有 1 张幸运抽奖券，到店时我们会为您对上。",
+      "ticketNone": "这次申请不附带幸运抽奖券。",
+      "referenceLabel": "申请编号",
+      "sendAnother": "再提交一个申请",
+      "whatsappCta": "WhatsApp 联系我们",
+      "termsTitle": "条款与细则",
+      "termsIntro": "提交申请前，请先阅读以下条款。",
+      "terms": [
+        {
+          "id": "confirmation",
+          "title": "预约确认",
+          "body": "预约必须登记在 Mezzanail 的正式预约记录中，并由我们的团队通过 WhatsApp 向您确认，才算生效。提交此表格，或在此选择日期和时间，并不代表已保留时段。"
+        },
+        {
+          "id": "slot-priority",
+          "title": "时段安排",
+          "body": "预约时段的安排，会优先考虑我们的会员。我们一定会尽力为您安排合适的时间。"
+        },
+        {
+          "id": "cancellation",
+          "title": "取消与更改",
+          "body": "如需取消，请在预约日期前至少 2 个星期（14 天）通知我们。预约日期前 2 个星期内提出的取消，恕不接受。"
+        },
+        {
+          "id": "arrival",
+          "title": "到达与迟到",
+          "body": "农历新年的时段非常紧凑，请在预约时间前 30 分钟到达。如果迟到，Mezzanail 有权取消您的预约。"
+        },
+        {
+          "id": "services",
+          "title": "服务项目",
+          "body": "服务项目以预约时与我们团队商定并确认的为准。事前没有商定的额外服务，可能不获批准，我们保留拒绝的权利。"
+        },
+        {
+          "id": "prices",
+          "title": "价格",
+          "body": "价格以您到店当天的价目表为准。农历新年期间，价格会有小幅度调整。"
+        },
+        {
+          "id": "credits",
+          "title": "储值与优惠",
+          "body": "农历新年期间，不可使用 Bonus Credit 和会员储值（Member Credit），也不适用任何优惠，所有服务一律按原价收费。"
+        },
+        {
+          "id": "payment",
+          "title": "付款方式",
+          "body": "我们接受现金、无现金支付（cashless）和网上银行转账。"
+        },
+        {
+          "id": "final-decision",
+          "title": "最终决定权",
+          "body": "所有最终决定权归 Mezzanail 管理层所有。"
+        }
+      ],
+      "acceptTerms": "我已阅读并同意以上条款与细则。",
+      "prizeKicker": "幸运抽奖奖品",
+      "prizeNote": "图片仅供参考，实际奖品以现场为准。",
+      "whatsappSendCta": "把预约资料发到我们的 WhatsApp",
+      "whatsappSendNote": "WhatsApp 应该已经打开，日期、时间、服务和人数都已写好。如果没有打开，请点下面的按钮，再按发送。",
+      "whatsappMessage": {
+        "intro": "您好 Mezzanail，我刚在官网提交了 2027 新年美甲预约申请。",
+        "reference": "申请编号",
+        "name": "姓名",
+        "customerType": "客人类型",
+        "services": "服务",
+        "people": "人数",
+        "dates": "想预约的日期和时间",
+        "ticket": "幸运抽奖券",
+        "closing": "请帮我确认时间，谢谢！",
+        "whatsapp": "WhatsApp 号码",
+        "ticketRequested": "早鸟，请帮我确认"
+      },
+      "ticketPending": "早鸟幸运抽奖券会由我们的团队在确认预约时一并确认。"
+    }
+  },
+  "prizeImages": [],
+  "heroSlide": {
+    "src": "/brand/hero/hero-cny-booking.jpg",
+    "width": 1080,
+    "height": 1350,
+    "objectPosition": "50% 50%",
+    "href": "/cnybooking",
+    "poster": true,
+    "background": "#8e0408",
+    "alt": {
+      "en": "Chinese New Year 2027: book your CNY nails early and get a free Lucky Draw ticket. Tap to book.",
+      "zh": "2027 农历新年：提前预约新年美甲，即可获得免费幸运抽奖券。点击预约。",
+      "ms": "Tahun Baru Cina 2027: tempah awal kuku Tahun Baru Cina anda dan dapatkan tiket Cabutan Bertuah percuma. Ketik untuk tempah."
+    },
+    "slogan": {
+      "en": "Book your CNY nails early.",
+      "zh": "提前预约新年美甲",
+      "ms": "Tempah awal kuku Tahun Baru Cina anda."
+    },
+    "cta": {
+      "en": "Click here to book",
+      "zh": "点此预约",
+      "ms": "Tempah di sini"
+    }
+  },
+  "delivery": "whatsapp",
+  "art": {
+    "goat-hero": {
+      "src": "/cny/booking/art/goat-hero.webp",
+      "width": 720,
+      "height": 912
+    },
+    "bags-cluster": {
+      "src": "/cny/booking/art/bags-cluster.webp",
+      "width": 1000,
+      "height": 564
+    },
+    "ticket-blank": {
+      "src": "/cny/booking/art/ticket-blank.webp",
+      "width": 1100,
+      "height": 636
+    },
+    "corner-blossom": {
+      "src": "/cny/booking/art/corner-blossom.webp",
+      "width": 560,
+      "height": 425
+    },
+    "clouds-strip": {
+      "src": "/cny/booking/art/clouds-strip.webp",
+      "width": 900,
+      "height": 91
+    }
+  }
+}

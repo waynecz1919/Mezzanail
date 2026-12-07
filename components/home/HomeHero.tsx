@@ -6,11 +6,19 @@ import { useLanguage } from "@/components/providers";
 import { useOfferActive } from "@/components/offer/use-offer-active";
 import { HomeLink } from "@/components/ui/HomeLink";
 import { currentOffer, getOfferWhatsappUrl } from "@/config/current-offer";
+import cnyBookingSettings from "@/config/cny-booking.json";
 import { homepage, homepageContent, type HomepageHeroImage } from "@/config/homepage";
 import type { Locale } from "@/lib/i18n";
 import { siteConfig } from "@/lib/site";
 import { HomeHeroSlideshow } from "./HomeHeroSlideshow";
 import styles from "./HomeHero.module.css";
+
+// The CNY booking poster is the first slide while /cnybooking is open (same switch as the page).
+const cnyBookingSlide = cnyBookingSettings.heroSlide as HomepageHeroImage;
+const heroImages: readonly HomepageHeroImage[] =
+  process.env.NEXT_PUBLIC_CNY_BOOKING_OPEN === "true"
+    ? [cnyBookingSlide, ...homepage.heroImages]
+    : homepage.heroImages;
 
 type HeroSlogansProps = {
   images: readonly HomepageHeroImage[];
@@ -39,7 +47,6 @@ export function HomeHero() {
   const { locale } = useLanguage();
   const offerActive = useOfferActive();
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
-  const heroImages = homepage.heroImages;
   const heroCopy = homepageContent[locale].hero;
   const offer = currentOffer.copy[locale];
 
@@ -107,7 +114,7 @@ export function HomeHero() {
           )}
         </div>
 
-        <div className={styles.mediaWrap}>
+        <div className={styles.mediaWrap} data-poster={heroImages[activeSlideIndex]?.poster ? "true" : undefined}>
           <HomeHeroSlideshow
             images={heroImages}
             locale={locale}

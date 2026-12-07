@@ -90,6 +90,96 @@
   display: none;
 }
 
+/* A slide that is a tappable poster: whole artwork visible, never cropped, link fills the slide. */
+.slideLink {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+}
+
+.posterImage {
+  object-fit: contain;
+  object-position: center;
+}
+
+.slidePoster {
+  container-type: size;
+}
+
+/* Box with the poster's own 4:5 proportions, as large as fits the slide. */
+.posterBox {
+  position: absolute;
+  inset: 0;
+  width: min(100cqw, 80cqh);
+  aspect-ratio: 4 / 5;
+  margin: auto;
+  container-type: inline-size;
+}
+
+/* Real, tappable-looking button laid over the artwork's round red button (Book and Draw). */
+.posterCta {
+  position: absolute;
+  left: 74.1%;
+  top: 66.8%;
+  z-index: 2;
+  display: grid;
+  width: 26.4%;
+  aspect-ratio: 1;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 0.5cqw solid #f6d77a;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #ff5a4d 0%, #d4141b 38%, #8e0408 100%);
+  box-shadow: 0 1.2cqw 2.4cqw rgba(60, 0, 0, 0.45), inset 0 0.8cqw 1.6cqw rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+.posterCta::after {
+  content: "";
+  position: absolute;
+  inset: -1cqw;
+  border: 0.7cqw solid #ffe39a;
+  border-radius: 50%;
+  opacity: 0;
+  animation: ctaPulse 1.9s ease-out infinite;
+}
+
+.posterCtaText {
+  max-width: 82%;
+  color: #ffe39a;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: 3.7cqw;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.12;
+  text-align: center;
+  text-shadow: 0 0.3cqw 0.6cqw rgba(60, 0, 0, 0.6);
+  text-wrap: balance;
+}
+
+@keyframes ctaPulse {
+  0% { opacity: 0.85; transform: scale(0.96); }
+  70%, 100% { opacity: 0; transform: scale(1.28); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .posterCta::after {
+    animation: none;
+  }
+}
+
+/* Dots move to the left on the poster so they do not sit on its Mezzanail wordmark. */
+.mediaWrap[data-poster="true"] .dots {
+  right: auto;
+  left: 14px;
+}
+
+.mediaWrap[data-poster="true"] .topGradient,
+.mediaWrap[data-poster="true"] .mobileOverlayCopy {
+  display: none;
+}
+
 .dots {
   position: absolute;
   z-index: 4;
