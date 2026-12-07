@@ -2,7 +2,7 @@
   "featureFlag": {
     "developmentEnabled": true,
     "previewEnabled": true,
-    "productionEnabled": false
+    "productionEnabled": true
   },
   "season": {
     "year": 2027,
