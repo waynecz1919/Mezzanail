@@ -77,6 +77,10 @@ export async function POST(request: Request) {
       ticketRequested: canIssueTicket(now, settings.earlyBird),
     } as const;
     const pdf = await generateBookingCopyPdf(input);
+    // Preview only: lets the team look at the PDF without sending an email.
+    if (deploymentEnvironment() !== "production" && new URL(request.url).searchParams.get("preview") === "pdf") {
+      return new Response(Buffer.from(pdf), { headers: { ...NO_STORE, "Content-Type": "application/pdf" } });
+    }
     await sendBookingCopyEmail(input, pdf);
   } catch (error) {
     // Never log the request itself: it holds a name and a phone number.
