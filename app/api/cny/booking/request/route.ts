@@ -80,8 +80,13 @@ export async function POST(request: Request) {
     await sendBookingCopyEmail(input, pdf);
   } catch (error) {
     // Never log the request itself: it holds a name and a phone number.
-    console.error("cny-booking: office copy failed", error instanceof Error ? error.message : "unknown");
-    return Response.json({ ok: false }, { status: 502, headers: NO_STORE });
+    const reason = error instanceof Error ? error.message.slice(0, 80) : "unknown";
+    console.error("cny-booking: office copy failed", reason);
+    // The reason is a short internal code (no customer data); shown outside Production only.
+    return Response.json(
+      deploymentEnvironment() === "production" ? { ok: false } : { ok: false, reason },
+      { status: 502, headers: NO_STORE },
+    );
   }
   return Response.json({ ok: true }, { headers: NO_STORE });
 }
