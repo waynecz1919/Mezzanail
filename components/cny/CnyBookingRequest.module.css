@@ -152,17 +152,18 @@
 .artKicker {
   margin: 0;
   color: #e8cf93;
-  font-size: 2.7cqw;
+  font-size: 3.4cqw;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   line-height: 1.2;
 }
 
 .artTitle {
   margin: 0.6cqw 0 0;
   font-family: var(--font-beauty), Georgia, serif;
-  font-size: 6.4cqw;
+  font-size: 4.9cqw;
   font-weight: 600;
+  white-space: nowrap;
   line-height: 1.1;
   color: #ffe8a6;
 }
