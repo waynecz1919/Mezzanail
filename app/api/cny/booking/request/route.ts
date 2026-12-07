@@ -1,5 +1,6 @@
 import settings from "@/config/cny-booking.json";
 import { canIssueTicket, isBookingEnabled, todayInStudio, validateRequest, type BookingSeason } from "@/lib/cny-booking.mjs";
+import { getAvailability, getAvailabilityStore } from "@/lib/cny-booking.server";
 import { sendBookingCopyEmail } from "@/lib/cny-booking-email.server";
 import { generateBookingCopyPdf } from "@/lib/cny-booking-pdf.server";
 
@@ -56,11 +57,13 @@ export async function POST(request: Request) {
   if (!REFERENCE.test(reference)) return Response.json({ ok: false }, { status: 422, headers: NO_STORE });
   const language = payload.language === "zh" ? "zh" : "en";
 
+  const levels = await getAvailability(getAvailabilityStore(), now).catch(() => null);
+  if (!levels) return Response.json({ ok: false }, { status: 503, headers: NO_STORE });
   const checked = validateRequest(payload, {
     season,
     services: settings.services,
     customerTypes: settings.customerTypes,
-    levels: {},
+    levels,
     today: todayInStudio(now, season),
   });
   if (!checked.ok) return Response.json({ ok: false }, { status: 422, headers: NO_STORE });
