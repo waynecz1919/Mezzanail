@@ -32,6 +32,8 @@ type SuccessState = {
 };
 
 const season = settings.season as BookingSeason;
+// Empty until Chinese New Year artwork is supplied; typed here so an empty list still compiles.
+const prizeImages = settings.prizeImages as { src: string; width: number; height: number }[];
 const SLOT_TIMES = listSlotTimes(season);
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTH_LONG = [
@@ -268,11 +270,11 @@ export default function CnyBookingRequest({ availability, ticketOpen, previewNot
                 <p className={styles.ticketTitle}>{copy.ticketTitle}</p>
                 <p className={styles.ticketBody}>{copy.ticketBody}</p>
               </div>
-              {settings.prizeImages.length > 0 ? (
+              {prizeImages.length > 0 ? (
               <div className={styles.prizes}>
                 <p className={styles.prizeKicker}>{copy.prizeKicker}</p>
                 <ul className={styles.prizeGrid}>
-                  {settings.prizeImages.map((image) => (
+                  {prizeImages.map((image) => (
                     <li key={image.src} className={styles.prizeTile}>
                       <Image src={image.src} alt="" width={image.width} height={image.height} sizes="(max-width: 640px) 30vw, 200px" />
                     </li>
