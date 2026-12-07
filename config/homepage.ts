@@ -22,6 +22,11 @@ export type HomepageHeroImage = {
   objectPosition?: string;
   alt: Record<"en" | "zh" | "ms", string>;
   slogan: Record<"en" | "zh" | "ms", string>;
+  // Optional: the whole slide opens this page when tapped.
+  href?: string;
+  // Full poster artwork: shown whole (never cropped) with no text laid over it.
+  poster?: boolean;
+  background?: string;
 };
 
 type HomepageImages = {

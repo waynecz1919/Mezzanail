@@ -309,3 +309,32 @@ test("requests go to the Google Sheet through a secret-protected Apps Script, ne
   assert.match(script, /'Summary'/);
   assert.match(script, /LockService/);
 });
+
+test("the homepage CNY booking slide shares the booking switch and links to /cnybooking", () => {
+  const slide = settings.heroSlide;
+  assert.equal(slide.href, "/cnybooking");
+  assert.equal(slide.poster, true);
+  assert.equal(slide.width, 1080);
+  assert.equal(slide.height, 1350);
+  assert.ok(existsSync(`public${slide.src}`));
+  for (const language of ["en", "zh", "ms"]) {
+    assert.ok(slide.alt[language].length > 20, `alt ${language}`);
+    assert.ok(slide.slogan[language].length > 5, `slogan ${language}`);
+  }
+  const hero = readFileSync("components/home/HomeHero.tsx", "utf8");
+  const slideshow = readFileSync("components/home/HomeHeroSlideshow.tsx", "utf8");
+  const styles = readFileSync("components/home/HomeHero.module.css", "utf8");
+  // First slide only while the switch is on, so Production never links to a 404.
+  assert.match(hero, /NEXT_PUBLIC_CNY_BOOKING_OPEN === "true"[\s\S]*?\[cnyBookingSlide, \.\.\.homepage\.heroImages\]/);
+  assert.match(nextConfig, /NEXT_PUBLIC_CNY_BOOKING_OPEN/);
+  assert.match(slideshow, /image\.href/);
+  assert.match(slideshow, /tabIndex=\{active \? 0 : -1\}/);
+  assert.match(styles, /\.posterImage\s*\{\s*object-fit:\s*contain/);
+  assert.match(styles, /data-poster="true"\]\s*\.mobileOverlayCopy/);
+  // next.config repeats the switch rule; it must agree with isBookingEnabled.
+  assert.match(nextConfig, /environment === "production"\) return flag\.productionEnabled === true/);
+  assert.match(nextConfig, /environment === "preview"\) return flag\.previewEnabled === true/);
+  assert.match(nextConfig, /return flag\.developmentEnabled === true/);
+  // Hidden in Production while the flag is off.
+  assert.equal(settings.featureFlag.productionEnabled, false);
+});

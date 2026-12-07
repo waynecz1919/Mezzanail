@@ -90,6 +90,30 @@
   display: none;
 }
 
+/* A slide that is a tappable poster: whole artwork visible, never cropped, link fills the slide. */
+.slideLink {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+}
+
+.posterImage {
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Dots move to the left on the poster so they do not sit on its Mezzanail wordmark. */
+.mediaWrap[data-poster="true"] .dots {
+  right: auto;
+  left: 14px;
+}
+
+.mediaWrap[data-poster="true"] .topGradient,
+.mediaWrap[data-poster="true"] .mobileOverlayCopy {
+  display: none;
+}
+
 .dots {
   position: absolute;
   z-index: 4;

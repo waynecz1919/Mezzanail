@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { HomepageHeroImage } from "@/config/homepage";
 import type { Locale } from "@/lib/i18n";
@@ -97,22 +98,37 @@ export function HomeHeroSlideshow({ images, locale, onActiveIndexChange }: Props
       <div className={styles.slides}>
         {visibleImages.map((image, index) => {
           const active = index === displayedIndex;
+          const picture = (
+            <Image
+              src={image.src}
+              alt={image.alt[locale]}
+              fill
+              priority={index === 0}
+              loading={index === 0 ? undefined : "lazy"}
+              sizes="(max-width: 430px) 100vw, (max-width: 900px) 520px, 560px"
+              className={image.poster ? styles.posterImage : styles.image}
+              style={{ objectPosition: image.objectPosition ?? "60% 70%" }}
+            />
+          );
           return (
             <div
               key={image.src}
               className={active ? styles.slideActive : styles.slide}
+              style={image.background ? { background: image.background } : undefined}
               aria-hidden={!active}
             >
-              <Image
-                src={image.src}
-                alt={image.alt[locale]}
-                fill
-                priority={index === 0}
-                loading={index === 0 ? undefined : "lazy"}
-                sizes="(max-width: 430px) 100vw, (max-width: 900px) 520px, 560px"
-                className={styles.image}
-                style={{ objectPosition: image.objectPosition ?? "60% 70%" }}
-              />
+              {image.href ? (
+                <Link
+                  className={styles.slideLink}
+                  href={image.href}
+                  tabIndex={active ? 0 : -1}
+                  aria-label={image.alt[locale]}
+                >
+                  {picture}
+                </Link>
+              ) : (
+                picture
+              )}
             </div>
           );
         })}
