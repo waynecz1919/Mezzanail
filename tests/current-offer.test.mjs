@@ -231,9 +231,9 @@ test("the homepage hero slideshow uses the supplied localized images in approved
   assert.match(hero, /<HomeHeroSlideshow[\s\S]*?images=\{heroImages\}[\s\S]*?locale=\{locale\}[\s\S]*?onActiveIndexChange=\{setActiveSlideIndex\}/);
   assert.match(heroSlideshow, /alt=\{image\.alt\[locale\]\}/);
   assert.match(heroSlideshow, /priority=\{index === 0\}/);
-  assert.match(heroSlideshow, /loading=\{index === 0 \? undefined : "lazy"\}/);
+  assert.match(heroSlideshow, /loading=\{index === 0 \|\| pendingSlideSrc === image\.src \? undefined : "lazy"\}/);
   assert.match(heroSlideshow, /onActiveIndexChange\?\.\(reducedMotion \? 0 : activeIndex\)/);
-  assert.match(heroSlideshow, /if \(reducedMotion \|\| paused \|\| !readyForLazySlides \|\| images\.length < 2\) return/);
+  assert.match(heroSlideshow, /if \(reducedMotion \|\| paused \|\| !readyForLazySlides \|\| pendingSlideSrc !== null \|\| images\.length < 2\) return/);
   assert.match(heroStyles, /\.image\s*\{[^}]*object-fit:\s*contain/);
   assert.match(heroStyles, /@media \(max-width: 430px\)\s*\{[\s\S]*?\.image\s*\{\s*object-fit:\s*cover/);
   assert.match(heroStyles, /\.desktopSlogans\s*\{\s*display:\s*grid;[\s\S]*?grid-template-areas:\s*"slogan"/);

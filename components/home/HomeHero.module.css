@@ -62,6 +62,7 @@
   overflow: hidden;
   border-radius: 26px;
   background: #e9dfd6;
+  touch-action: pan-y;
 }
 
 .slides {
