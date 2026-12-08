@@ -48,9 +48,9 @@ function goodPayload(overrides = {}) {
 
 const context = { season, services, customerTypes, levels, today: TODAY };
 
-test("the page is held back from Production until the feature flag is turned on", () => {
-  assert.equal(settings.featureFlag.productionEnabled, false);
-  assert.equal(isBookingEnabled("production", settings.featureFlag), false);
+test("the page follows the feature flag in Production (released 7 Dec, flag on)", () => {
+  assert.equal(typeof settings.featureFlag.productionEnabled, "boolean");
+  assert.equal(isBookingEnabled("production", settings.featureFlag), settings.featureFlag.productionEnabled);
   assert.equal(isBookingEnabled("preview", settings.featureFlag), true);
   assert.equal(isBookingEnabled("development", settings.featureFlag), true);
   assert.equal(isBookingEnabled(undefined, settings.featureFlag), false);
@@ -344,8 +344,8 @@ test("the homepage CNY booking slide shares the booking switch and links to /cny
   assert.match(nextConfig, /environment === "production"\) return flag\.productionEnabled === true/);
   assert.match(nextConfig, /environment === "preview"\) return flag\.previewEnabled === true/);
   assert.match(nextConfig, /return flag\.developmentEnabled === true/);
-  // Hidden in Production while the flag is off.
-  assert.equal(settings.featureFlag.productionEnabled, false);
+  // Hidden in Production only while the flag is off.
+  assert.equal(typeof settings.featureFlag.productionEnabled, "boolean");
 });
 
 test("WhatsApp hand-off message carries date, time, services, people and the ticket", async () => {
@@ -419,5 +419,18 @@ test("Early Bird block uses the CNY decoration pack: files exist, decorative, no
   const css = readFileSync("components/cny/CnyBookingRequest.module.css", "utf8");
   for (const cls of ["blossom", "goat", "clouds", "bags"]) {
     assert.match(css, new RegExp(`\\.${cls}\\s*\\{[^}]*pointer-events:\\s*none`), cls);
+  }
+});
+
+test("email copy is sent first, WhatsApp opens after the email answered", () => {
+  const source = readFileSync(new URL("../components/cny/CnyBookingRequest.tsx", import.meta.url), "utf8");
+  const fetchAt = source.indexOf('fetch("/api/cny/booking/request"');
+  const openAt = source.indexOf("window.open(whatsappLink");
+  assert.ok(fetchAt > 0 && openAt > fetchAt, "email request must come before opening WhatsApp");
+  assert.match(source, /AbortController/);
+  assert.match(source, /email: "pending"/);
+  for (const language of ["en", "zh"]) {
+    const copy = settings.copy[language];
+    for (const key of ["savingNote", "savedNote", "saveFailedNote"]) assert.ok(copy[key].length > 5, key);
   }
 });

@@ -29,6 +29,8 @@ type SuccessState = {
   reference: string;
   ticketRequested: boolean;
   whatsappLink: string;
+  // Office copy email, sent first: the team has the request even if the customer never presses Send.
+  email: "pending" | "sent" | "failed";
 };
 
 const season = settings.season as BookingSeason;
@@ -180,23 +182,34 @@ export default function CnyBookingRequest({ availability, ticketOpen, previewNot
       copy.whatsappMessage,
     );
     const whatsappLink = buildWhatsappLink(siteConfig.whatsappNumber, message);
-    // Office copy: the server emails a PDF to the company inbox. It never blocks the customer,
-    // and the WhatsApp message below is the working copy for the team.
-    void fetch("/api/cny/booking/request", {
-      method: "POST",
-      keepalive: true,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...payload, reference, language, website }),
-    }).catch(() => undefined);
-    // Opened straight from the tap, so phones do not block it. The success screen below keeps a
-    // button in case it was blocked or the customer comes back.
-    if (!website) window.open(whatsappLink, "_blank", "noopener");
     setSuccess({
       name: local.value.name,
       reference,
       ticketRequested: ticketOpen,
       whatsappLink,
+      email: "pending",
     });
+    // Email first: the server emails a PDF copy to the company inbox, so the team has the request
+    // even if the customer closes WhatsApp without pressing Send. WhatsApp opens once the email
+    // answered (or after 8 seconds), and the green button below is there if the phone blocked it.
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    fetch("/api/cny/booking/request", {
+      method: "POST",
+      keepalive: true,
+      signal: controller.signal,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, reference, language, website }),
+    })
+      .then((response) => response.ok)
+      .catch(() => false)
+      .then((saved) => {
+        window.clearTimeout(timer);
+        setSuccess((current) =>
+          current && current.reference === reference ? { ...current, email: saved ? "sent" : "failed" } : current,
+        );
+        if (!website) window.open(whatsappLink, "_blank", "noopener");
+      });
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -355,6 +368,13 @@ export default function CnyBookingRequest({ availability, ticketOpen, previewNot
               <strong>{success.reference}</strong>
             </p>
 
+            {success.email === "failed" ? (
+              <p className={styles.formError} role="alert">{copy.saveFailedNote}</p>
+            ) : (
+              <p className={styles.whatsappNote}>
+                {success.email === "pending" ? copy.savingNote : copy.savedNote}
+              </p>
+            )}
             <p className={styles.whatsappNote}>{copy.whatsappSendNote}</p>
             <div className={styles.successActions}>
               <a className={styles.whatsappButton} href={success.whatsappLink} target="_blank" rel="noopener noreferrer">

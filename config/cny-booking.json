@@ -266,7 +266,10 @@
       "prizeKicker": "LUCKY DRAW PRIZES",
       "prizeNote": "Images are for illustration. Actual prizes may vary.",
       "whatsappSendCta": "Send details to our WhatsApp",
-      "whatsappSendNote": "WhatsApp should have opened with your date, time, services and number of people already written. If it did not, tap the button below, then press Send.",
+      "savingNote": "Saving your request…",
+      "savedNote": "Your request is saved with our team.",
+      "saveFailedNote": "We could not save your request automatically. Please press Send in WhatsApp so our team receives it.",
+      "whatsappSendNote": "WhatsApp opens next, with your date, time, services and number of people already written. If it does not open, tap the button below, then press Send.",
       "whatsappMessage": {
         "intro": "Hi Mezzanail, I just sent a CNY 2027 appointment request on your website.",
         "reference": "Reference",
@@ -418,7 +421,10 @@
       "prizeKicker": "幸运抽奖奖品",
       "prizeNote": "图片仅供参考，实际奖品以现场为准。",
       "whatsappSendCta": "把预约资料发到我们的 WhatsApp",
-      "whatsappSendNote": "WhatsApp 应该已经打开，日期、时间、服务和人数都已写好。如果没有打开，请点下面的按钮，再按发送。",
+      "savingNote": "正在保存您的申请…",
+      "savedNote": "您的申请已经交给我们的团队。",
+      "saveFailedNote": "申请没能自动保存。请务必在 WhatsApp 按「发送」，我们的团队才会收到。",
+      "whatsappSendNote": "接下来会打开 WhatsApp，日期、时间、服务和人数都已写好。如果没有打开，请点下面的按钮，再按发送。",
       "whatsappMessage": {
         "intro": "您好 Mezzanail，我刚在官网提交了 2027 新年美甲预约申请。",
         "reference": "申请编号",
